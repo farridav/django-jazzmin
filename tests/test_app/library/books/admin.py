@@ -66,7 +66,7 @@ class LogEntryAdmin(admin.ModelAdmin):
     def modified(self, obj):
         if not obj.action_time:
             return "Never"
-        return "{} ago".format(timesince(obj.action_time))
+        return f"{timesince(obj.action_time)} ago"
 
 
 @admin.register(User)
@@ -75,7 +75,7 @@ class CustomUserAdmin(UserAdmin):
         """
         Remove our test user from the admin, so it cant be messed with
         """
-        return super(CustomUserAdmin, self).get_queryset(request).exclude(username="test@test.com")
+        return super().get_queryset(request).exclude(username="test@test.com")
 
 
 @admin.register(Genre)

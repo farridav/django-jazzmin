@@ -157,7 +157,7 @@ def test_user_menu(admin_user, client, custom_jazzmin_settings):
         },
         {"link": "/en/admin/auth/user/", "name": "Users"},
         {
-            "link": "/en/admin/auth/user/{}/change/".format(admin_user.pk),
+            "link": f"/en/admin/auth/user/{admin_user.pk}/change/",
             "name": "See Profile",
         },
     ]

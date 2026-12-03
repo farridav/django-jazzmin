@@ -104,6 +104,7 @@ select = [
     "I",    # isort
     "C",    # mccabe
     "T201", # flake8-print
+    "UP",   # pyupgrade
 ]
 
 [tool.ruff.lint.isort]

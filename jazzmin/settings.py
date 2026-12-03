@@ -1,6 +1,6 @@
 import copy
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from django.conf import settings
 from django.templatetags.static import static
@@ -9,7 +9,7 @@ from .utils import get_admin_url, get_model_meta
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_SETTINGS: Dict[str, Any] = {
+DEFAULT_SETTINGS: dict[str, Any] = {
     # title of the window (Will default to current_admin_site.site_title)
     "site_title": None,
     # Title on the login screen (19 chars max) (will default to current_admin_site.site_header)
@@ -107,7 +107,7 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
 # Use the UI builder to generate this #
 #######################################
 
-DEFAULT_UI_TWEAKS: Dict[str, Any] = {
+DEFAULT_UI_TWEAKS: dict[str, Any] = {
     # Small text on the top navbar
     "navbar_small_text": False,
     # Small text on the footer
@@ -211,10 +211,10 @@ def get_search_model_string(search_model: str) -> str:
     """
 
     app, model_name = search_model.split(".")
-    return "{app}.{model_name}".format(app=app, model_name=model_name.lower())
+    return f"{app}.{model_name.lower()}"
 
 
-def get_settings() -> Dict[str, Any]:
+def get_settings() -> dict[str, Any]:
     jazzmin_settings = copy.deepcopy(DEFAULT_SETTINGS)
     user_settings = {x: y for x, y in getattr(settings, "JAZZMIN_SETTINGS", {}).items() if y is not None}
     jazzmin_settings.update(user_settings)
@@ -265,7 +265,7 @@ def get_settings() -> Dict[str, Any]:
     return jazzmin_settings
 
 
-def get_ui_tweaks() -> Dict[str, Any]:
+def get_ui_tweaks() -> dict[str, Any]:
     raw_tweaks = copy.deepcopy(DEFAULT_UI_TWEAKS)
     user_tweaks = getattr(settings, "JAZZMIN_UI_TWEAKS", {})
     raw_tweaks.update(user_tweaks)
@@ -316,7 +316,7 @@ def get_ui_tweaks() -> Dict[str, Any]:
 
     theme = tweaks["theme"]
     if theme not in THEMES:
-        logger.warning("{} not found in {}, using default".format(theme, THEMES.keys()))
+        logger.warning(f"{theme} not found in {THEMES.keys()}, using default")
         theme = "default"
 
     default_theme_mode = tweaks.get("default_theme_mode", "light")
@@ -324,7 +324,7 @@ def get_ui_tweaks() -> Dict[str, Any]:
         logger.warning("default_theme_mode must be light, dark, or auto; using light")
         default_theme_mode = "light"
 
-    theme_body_classes = " theme-{}".format(theme)
+    theme_body_classes = f" theme-{theme}"
 
     ret = {
         "raw": raw_tweaks,
