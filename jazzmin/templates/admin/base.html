@@ -21,17 +21,18 @@
     <link rel="stylesheet" href="{% static "vendor/fontawesome-free/css/all.min.css" %}">
 
     <!-- Bootstrap and adminLTE -->
-    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte.min.css" %}" id="adminlte-css">
+    {% with min_css=LANGUAGE_BIDI|yesno:".rtl.min.css,.min.css" %}
+    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte"|add:min_css %}" id="adminlte-css">
 
     <!-- Bootswatch theme -->
-    <link rel="stylesheet" {% if jazzmin_ui.theme.name != 'default' %}href="{{ jazzmin_ui.theme.src }}"{% endif %} id="jazzmin-theme" data-theme-base="{% static 'vendor/bootswatch' %}" />
+    <link rel="stylesheet" {% if jazzmin_ui.theme.name != 'default' %}href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}"{% endif %} id="jazzmin-theme" data-theme-base="{% static 'vendor/bootswatch' %}" data-theme-file="bootstrap{{ min_css }}" />
     {% if jazzmin_settings.show_theme_chooser %}
     <script>
         (function() {
             var savedTheme = localStorage.getItem('jazzmin-theme');
             if (savedTheme && savedTheme !== 'default') {
                 var link = document.getElementById('jazzmin-theme');
-                link.setAttribute('href', link.getAttribute('data-theme-base') + '/' + savedTheme + '/bootstrap.min.css');
+                link.setAttribute('href', link.getAttribute('data-theme-base') + '/' + savedTheme + '/' + link.getAttribute('data-theme-file'));
             }
         })();
     </script>
@@ -57,7 +58,8 @@
     {% block extrastyle %} {% endblock %}
     {% block extrahead %} {% endblock %}
     {# After extrahead so it also wins over Django's own Select2 CSS from autocomplete_fields media #}
-    <link rel="stylesheet" href="{% static 'vendor/adminlte/css/adminlte-select2.min.css' %}">
+    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-select2"|add:min_css %}">
+    {% endwith %}
 </head>
 <body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg{% else %} no-sidebar{% endif %} bg-body-tertiary {% sidebar_status request %} {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
 
@@ -306,7 +308,7 @@
         {% endblock %}
     {% endif %}
 
-    <main class="app-main" {% if is_popup %}style="margin-left:0; padding-top: 20px;"{% endif %}>
+    <main class="app-main" {% if is_popup %}style="margin-inline-start:0; padding-top: 20px;"{% endif %}>
         {% block page_content %}
             {% if not is_popup %}
             <div class="app-content-header">
