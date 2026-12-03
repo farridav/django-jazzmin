@@ -62,6 +62,11 @@ dev = [
     "ruff>=0.8.1",
     "whitenoise>=6.0",
     "pytest-playwright>=0.10.0",
+    "django-import-export>=4.4.6",
+    "django-filer>=3.6.0",
+    "django-solo>=2.8.0",
+    "django-simple-history>=3.13.0",
+    "django-reversion>=6.5.2",
 ]
 
 [tool.uv]

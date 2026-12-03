@@ -12,6 +12,8 @@ def test_side_menu(admin_client, custom_jazzmin_settings):
     All menu tweaking settings work as expected
     """
     url = reverse("admin:index")
+    # Third-party apps installed for their own tests
+    custom_jazzmin_settings["hide_apps"] = ["filer", "extras"]
 
     response = admin_client.get(url)
 

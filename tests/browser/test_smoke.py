@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils import translation
 from playwright.sync_api import expect
 
+from ..test_app.library.extras.models import Publisher
 from ..test_app.library.factories import AuthorFactory, BookFactory
 
 pytestmark = pytest.mark.browser
@@ -252,3 +253,27 @@ def test_changeform_opens_unicode_section_from_url_hash(
 
     expect(page.locator("#id_isbn")).to_be_visible()
     expect(page.locator("#id_title")).to_be_hidden()
+
+
+@pytest.mark.ignore_template_errors
+def test_third_party_pages_load_without_js_errors(visit, third_party_urls):
+    """
+    Third-party admin pages render inside jazzmin without JavaScript errors
+    """
+    for url in third_party_urls.values():
+        expect(visit(url).locator("#jazzy-sidebar")).to_be_visible()
+
+
+@pytest.mark.ignore_template_errors
+def test_import_export_exports_selected_rows(visit):
+    """
+    The import-export "Export selected" action reaches the export page with the selection (#459)
+    """
+    Publisher.objects.create(name="Penguin")
+    page = visit(reverse("admin:extras_publisher_changelist"))
+
+    page.locator("input.action-select").first.check()
+    page.select_option("select[name=action]", "export_admin_action")
+    page.click("button[name=index]")
+
+    expect(page.get_by_text("Export 1 selected item")).to_be_visible()
