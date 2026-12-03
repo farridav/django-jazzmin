@@ -3,6 +3,7 @@ import re
 import django
 import pytest
 from bs4 import BeautifulSoup
+from django.contrib import messages
 from django.urls import reverse
 
 from .test_app.library.books.models import Book
@@ -258,3 +259,16 @@ def test_delete(admin_client):
     # We deleted our object, and are now back on the changelist
     assert not Book.objects.all().exists()
     assert response.resolver_match.url_name == "books_book_changelist"
+
+
+@pytest.mark.django_db
+def test_messages_styled_by_level(admin_client, settings):
+    """
+    Messages are styled by level, so projects that rename them with MESSAGE_TAGS keep their alert colours
+    """
+    settings.MESSAGE_TAGS = {messages.SUCCESS: "ok"}
+    url = reverse("admin:books_book_change", args=(BookFactory().pk,))
+
+    response = admin_client.post(url, data=form_data(admin_client.get(url), "book_form"), follow=True)
+
+    assert BeautifulSoup(response.content, "html.parser").select(".alert-success")
