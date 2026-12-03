@@ -572,6 +572,7 @@ dev = [
     { name = "django-reversion" },
     { name = "django-simple-history" },
     { name = "django-solo" },
+    { name = "django-stubs" },
     { name = "factory-boy" },
     { name = "faker" },
     { name = "ipdb" },
@@ -583,6 +584,8 @@ dev = [
     { name = "pytest-django" },
     { name = "pytest-playwright" },
     { name = "ruff" },
+    { name = "types-factory-boy" },
+    { name = "types-polib" },
     { name = "werkzeug" },
     { name = "whitenoise" },
 ]
@@ -602,6 +605,7 @@ dev = [
     { name = "django-reversion", specifier = ">=6.5.2" },
     { name = "django-simple-history", specifier = ">=3.13.0" },
     { name = "django-solo", specifier = ">=2.8.0" },
+    { name = "django-stubs", specifier = ">=6.1.2" },
     { name = "factory-boy", specifier = ">=3.3.1" },
     { name = "faker", specifier = ">=33.1.0" },
     { name = "ipdb", specifier = ">=0.13.13" },
@@ -613,6 +617,8 @@ dev = [
     { name = "pytest-django", specifier = ">=4.9.0" },
     { name = "pytest-playwright", specifier = ">=0.10.0" },
     { name = "ruff", specifier = ">=0.8.1" },
+    { name = "types-factory-boy", specifier = ">=0.4.1" },
+    { name = "types-polib", specifier = ">=1.2.0.20261202" },
     { name = "werkzeug", specifier = ">=3.1.3" },
     { name = "whitenoise", specifier = ">=6.0" },
 ]
@@ -668,6 +674,36 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/8a/cd/a2e2103aabde67f4814a2768bc8cfd5a07c1b4c94b2daede45a166336456/django_solo-2.8.0.tar.gz", hash = "sha256:e739c8e04065608c4dae52f7564acce3abebba19dfcc09f5b54a91493a8162c0", size = 17139, upload-time = "2026-11-17T13:38:16.828Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/22/39/6b7476217a8caecfee12bc31cd6abe3e83fff16b3b4793d0310ee27cf55c/django_solo-2.8.0-py3-none-any.whl", hash = "sha256:79b5d05d6a9fd077254ac6b38163a42f82ecde8033962d74bc068fa4755ff1d7", size = 20395, upload-time = "2026-11-17T13:38:15.494Z" },
+]
+
+[[package]]
+name = "django-stubs"
+version = "6.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django", version = "5.2.20", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "django", version = "6.1.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "django-stubs-ext" },
+    { name = "types-pyyaml" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/56/d0/00a9af43bf65ee54706e29b1c41b3a00d7a97157fbf97ed3038dcc73d584/django_stubs-6.1.2.tar.gz", hash = "sha256:d62b15fa5cbae79b1922d015e1454d299959d230221dadb23f65c749480b97ec", size = 295860, upload-time = "2026-10-05T06:47:17.595Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/96/36/206be00ba6aaf21c72cf61fd38cee492c7dcf51eac72fd61a9f7ddd0f916/django_stubs-6.1.2-py3-none-any.whl", hash = "sha256:ffb6e74f54b8c1f9b2f3bc4852c5abbaa2324b2a7cb1c51854c5f95abe67165c", size = 559846, upload-time = "2026-10-05T06:47:15.889Z" },
+]
+
+[[package]]
+name = "django-stubs-ext"
+version = "6.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django", version = "5.2.20", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "django", version = "6.1.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d9/62/de532d58736d671b9ac0c0467909a9429758ae579d636e868ce74519566b/django_stubs_ext-6.1.2.tar.gz", hash = "sha256:2142da7fffbbe897ccecf9b4c97e09ea1a2e9291760b0a824b4c402b375ce6f9", size = 7221, upload-time = "2026-10-05T06:46:43.717Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/21/bb/393c3c1e24aaf37d62918ea50f3ea22e30d5f3162fc62f4c3bf3275e5ed3/django_stubs_ext-6.1.2-py3-none-any.whl", hash = "sha256:7334e687ab6dc78a6c3da90ab1ccb0e412efd827ea11de8d3f85adbad948abb1", size = 10850, upload-time = "2026-10-05T06:46:42.647Z" },
 ]
 
 [[package]]
@@ -2151,6 +2187,37 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f4/8f/4583099c74623e04610d9df01ff58a9217935e88fdbd4b14167ebe99c134/typer-0.29.3.tar.gz", hash = "sha256:8189a53bb9684dc551e0b61e71904b323214884f2eb14bfe71aa859ae980d10a", size = 205982, upload-time = "2026-11-26T08:20:50.693Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d9/43/a3e7ce867dc4fa852f4223ada99d29bc9ba5faf32496b63ec587cd10a0d7/typer-0.29.3-py3-none-any.whl", hash = "sha256:1fd37275046faecc86caa2e0e313978c10db71533fc0fe1a48f4e03a60efc23c", size = 121082, upload-time = "2026-11-26T08:20:49.527Z" },
+]
+
+[[package]]
+name = "types-factory-boy"
+version = "0.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "factory-boy" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cd/27/5247f2ccdf0f5764ad33fe695499e387e812c009501acbd0a0fa4871a042/types_factory_boy-0.4.1.tar.gz", hash = "sha256:275b9e17a6ad79992bec77b956bb707770f7b0256e4172265e2139e48faf6faf", size = 9552, upload-time = "2023-03-12T19:25:37.361Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4a/b9/6ee0008ca399df8209e7c6eee242fb150dff831589ebd12a375d02898545/types_factory_boy-0.4.1-py3-none-any.whl", hash = "sha256:a1fa265fad8b24ddf2d4363227d675d0c4cd44951b71d68ea8fc58aa90b0f85d", size = 12974, upload-time = "2023-03-12T19:25:36.176Z" },
+]
+
+[[package]]
+name = "types-polib"
+version = "1.2.0.20261202"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/a0/4c24907cbe0a709a5c4f9f2dbf555ce75580d194aed2c3660ffbef8352f3/types_polib-1.2.0.20261202.tar.gz", hash = "sha256:d10cae3359b3e08c262f5ea16511a8521074529d388d2812ebca262b2851473a", size = 9769, upload-time = "2026-12-02T23:28:51.563Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cd/1f/afe14650f3e2c1625728139a0bcf90e1e414db8783408bf9cbefaabf9396/types_polib-1.2.0.20261202-py3-none-any.whl", hash = "sha256:701497059e081bab409d7453e6ee3fa65c1fde59c7bd1564761656739e8ccca9", size = 8787, upload-time = "2026-12-02T23:28:50.788Z" },
+]
+
+[[package]]
+name = "types-pyyaml"
+version = "6.0.12.20261122"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/fe/e4d32b089d06f3b5d2f3f1909b1cb450ce2e18ea6e2c1863d2b29ad0090e/types_pyyaml-6.0.12.20261122.tar.gz", hash = "sha256:7fa577c893a1db255cbb02320884ffcb97b7a219fe515bec6c5f15d5d3af41ed", size = 19093, upload-time = "2026-11-22T08:57:28.481Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4c/71/8dc5553ca25c3a4799ce789f8300d2c3933d427585222c431c77450ed60d/types_pyyaml-6.0.12.20261122-py3-none-any.whl", hash = "sha256:689fbbe883b60471166dede9dba6ac0dbdbcf0ea98062d7ec195430f5bbdb009", size = 21356, upload-time = "2026-11-22T08:57:27.509Z" },
 ]
 
 [[package]]

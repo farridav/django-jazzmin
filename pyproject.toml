@@ -67,6 +67,9 @@ dev = [
     "django-solo>=2.8.0",
     "django-simple-history>=3.13.0",
     "django-reversion>=6.5.2",
+    "django-stubs>=6.1.2",
+    "types-factory-boy>=0.4.1",
+    "types-polib>=1.2.0.20261202",
 ]
 
 [tool.uv]
@@ -131,42 +134,10 @@ fail_under = 90
 
 [tool.mypy]
 python_version = "3.11"
-disallow_any_generics = true
-disallow_untyped_calls = true
-disallow_untyped_defs = true
-disallow_untyped_decorators = true
-ignore_errors = false
-ignore_missing_imports = true
-implicit_reexport = false
-strict_optional = true
-strict_equality = true
-no_implicit_optional = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-warn_unused_configs = true
+strict = true
 warn_unreachable = true
-warn_no_return = true
-warn_return_any = true
 explicit_package_bases = true
+plugins = ["mypy_django_plugin.main"]
 
-[[tool.mypy.overrides]]
-module = ["pkg_resources.*"]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["django.*"]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["factory", "factory.*"]
-follow_imports = "skip"
-
-# Django, factory_boy and the template tag registry ship no type information, so their decorators are untyped
-[[tool.mypy.overrides]]
-module = [
-    "jazzmin.templatetags.jazzmin",
-    "tests.test_app.library.factories",
-    "tests.test_app.library.books.admin",
-    "tests.test_app.library.books.receivers",
-]
-disallow_untyped_decorators = false
+[tool.django-stubs]
+django_settings_module = "tests.test_app.library.settings"
