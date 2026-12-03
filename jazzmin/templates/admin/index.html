@@ -98,7 +98,7 @@
 
                                         {% if entry.content_type %}
                                             <span class="mini quiet text-muted">
-                                                {{ entry.content_type.model }}
+                                                {{ entry.content_type.name|capfirst }}
                                             </span>
                                         {% endif %}
                                     </h3>
