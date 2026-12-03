@@ -108,7 +108,7 @@
             if (newTheme === 'default') {
                 $themeCSS.removeAttr('href');
             } else {
-                $themeCSS.attr('href', base + '/' + newTheme + '/bootstrap.min.css');
+                $themeCSS.attr('href', base + '/' + newTheme + '/' + $themeCSS.data('theme-file'));
             }
 
             $body.removeClass(function (index, className) {

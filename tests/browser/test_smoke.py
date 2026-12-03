@@ -3,6 +3,7 @@ import re
 import pytest
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import translation
 from playwright.sync_api import expect
 
 from ..test_app.library.factories import AuthorFactory, BookFactory
@@ -148,3 +149,15 @@ def test_filter_horizontal_is_not_flagged_invalid(visit):
 
     expect(page.locator(".selector .is-invalid")).to_have_count(0)
     expect(page.locator(".selector .invalid-feedback")).to_have_count(0)
+
+
+@pytest.mark.parametrize("theme", ["default", "flatly"])
+def test_rtl_languages_mirror_the_layout(visit, settings, theme):
+    settings.JAZZMIN_UI_TWEAKS = {"theme": theme}
+    with translation.override("ar"):
+        page = visit(reverse("admin:index"))
+
+    sidebar = page.locator(".app-sidebar").bounding_box()
+    assert sidebar["x"] + sidebar["width"] == page.viewport_size["width"]
+    # Bootstrap's directional utilities only flip with its RTL build, for the base sheet and the theme alike
+    expect(page.locator(".app-footer .float-end")).to_have_css("float", "left")

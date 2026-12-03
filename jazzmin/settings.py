@@ -3,7 +3,6 @@ import logging
 from typing import Any
 
 from django.conf import settings
-from django.templatetags.static import static
 
 from .utils import get_admin_url, get_model_meta
 
@@ -160,36 +159,36 @@ DEFAULT_UI_TWEAKS: dict[str, Any] = {
 
 # default brite cerulean cosmo cyborg darkly flatly journal litera lumen lux materia minty morph pulse quartz sandstone
 #  simplex sketchy slate solar spacelab superhero united vapor yeti zephyr
-THEMES = {
+THEMES = [
     # light themes
     # Bootstrap as bundled in AdminLTE, so there is no stylesheet to add
-    "default": None,
-    "brite": "vendor/bootswatch/brite/bootstrap.min.css",
-    "cerulean": "vendor/bootswatch/cerulean/bootstrap.min.css",
-    "cosmo": "vendor/bootswatch/cosmo/bootstrap.min.css",
-    "flatly": "vendor/bootswatch/flatly/bootstrap.min.css",
-    "journal": "vendor/bootswatch/journal/bootstrap.min.css",
-    "litera": "vendor/bootswatch/litera/bootstrap.min.css",
-    "lumen": "vendor/bootswatch/lumen/bootstrap.min.css",
-    "lux": "vendor/bootswatch/lux/bootstrap.min.css",
-    "materia": "vendor/bootswatch/materia/bootstrap.min.css",
-    "minty": "vendor/bootswatch/minty/bootstrap.min.css",
-    "morph": "vendor/bootswatch/morph/bootstrap.min.css",
-    "pulse": "vendor/bootswatch/pulse/bootstrap.min.css",
-    "sandstone": "vendor/bootswatch/sandstone/bootstrap.min.css",
-    "simplex": "vendor/bootswatch/simplex/bootstrap.min.css",
-    "sketchy": "vendor/bootswatch/sketchy/bootstrap.min.css",
-    "spacelab": "vendor/bootswatch/spacelab/bootstrap.min.css",
-    "united": "vendor/bootswatch/united/bootstrap.min.css",
-    "yeti": "vendor/bootswatch/yeti/bootstrap.min.css",
-    "zephyr": "vendor/bootswatch/zephyr/bootstrap.min.css",
-    "darkly": "vendor/bootswatch/darkly/bootstrap.min.css",
-    "cyborg": "vendor/bootswatch/cyborg/bootstrap.min.css",
-    "slate": "vendor/bootswatch/slate/bootstrap.min.css",
-    "solar": "vendor/bootswatch/solar/bootstrap.min.css",
-    "superhero": "vendor/bootswatch/superhero/bootstrap.min.css",
-    "vapor": "vendor/bootswatch/vapor/bootstrap.min.css",
-}
+    "default",
+    "brite",
+    "cerulean",
+    "cosmo",
+    "flatly",
+    "journal",
+    "litera",
+    "lumen",
+    "lux",
+    "materia",
+    "minty",
+    "morph",
+    "pulse",
+    "sandstone",
+    "simplex",
+    "sketchy",
+    "spacelab",
+    "united",
+    "yeti",
+    "zephyr",
+    "darkly",
+    "cyborg",
+    "slate",
+    "solar",
+    "superhero",
+    "vapor",
+]
 
 CHANGEFORM_TEMPLATES = {
     "single": "jazzmin/includes/single.html",
@@ -313,7 +312,7 @@ def get_ui_tweaks() -> dict[str, Any]:
 
     theme = tweaks["theme"]
     if theme not in THEMES:
-        logger.warning(f"{theme} not found in {THEMES.keys()}, using default")
+        logger.warning(f"{theme} not found in {THEMES}, using default")
         theme = "default"
 
     default_theme_mode = tweaks.get("default_theme_mode", "light")
@@ -325,7 +324,7 @@ def get_ui_tweaks() -> dict[str, Any]:
 
     ret = {
         "raw": raw_tweaks,
-        "theme": {"name": theme, "src": static(src) if (src := THEMES[theme]) else None},
+        "theme": {"name": theme},
         "default_theme_mode": default_theme_mode,
         "sidebar_classes": classes("sidebar", "sidebar_disable_expand"),
         "navbar_classes": classes("navbar", "no_navbar_border", "navbar_small_text"),
@@ -344,7 +343,7 @@ def get_ui_tweaks() -> dict[str, Any]:
         "brand_classes": classes("brand_small_text", "brand_colour"),
         "footer_classes": classes("footer_small_text"),
         "button_classes": tweaks["button_classes"],
-        "theme_list": list(THEMES.keys()),
+        "theme_list": THEMES,
     }
 
     return ret

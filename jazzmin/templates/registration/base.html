@@ -19,12 +19,14 @@
     <link rel="stylesheet" href="{% static "vendor/fontawesome-free/css/all.min.css" %}">
 
     <!-- Bootstrap and adminLTE -->
-    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte.min.css" %}">
+    {% with min_css=LANGUAGE_BIDI|yesno:".rtl.min.css,.min.css" %}
+    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte"|add:min_css %}">
 
     <!-- Bootswatch theme -->
     {% if jazzmin_ui.theme.name != 'default' %}
-        <link rel="stylesheet" href="{{ jazzmin_ui.theme.src }}" id="jazzmin-theme" />
+        <link rel="stylesheet" href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}" id="jazzmin-theme" />
     {% endif %}
+    {% endwith %}
 
     <!-- Custom fixes for django -->
     <link rel="stylesheet" href="{% static "jazzmin/css/main.css" %}">

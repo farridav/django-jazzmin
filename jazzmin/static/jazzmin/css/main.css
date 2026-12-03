@@ -363,13 +363,13 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
 .djn-checkbox-select-all {
     width: 1.5em;
     text-align: center;
-    padding-right: 0 !important;
+    padding-inline-end: 0 !important;
 }
 
 .table td.action-checkbox {
     width: 1.5em;
     text-align: center;
-    padding-right: 0 !important;
+    padding-inline-end: 0 !important;
 }
 
 
@@ -384,5 +384,5 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
 .user-panel .info {
     display: flex;
     align-items: center;
-    padding-left: 0.5rem;
+    padding-inline-start: 0.5rem;
 }

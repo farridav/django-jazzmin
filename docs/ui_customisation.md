@@ -55,6 +55,9 @@ JAZZMIN_UI_TWEAKS = {
 
 **Migration from `dark_mode_theme`:** If you had `dark_mode_theme` set (e.g. `"darkly"`), it is deprecated and no longer used. For the same behaviour (dark theme when the user’s system prefers dark), set `default_theme_mode": "auto"` and remove `dark_mode_theme`. If you do not update your config, Jazzmin will treat existing `dark_mode_theme` as `default_theme_mode": "auto"` and log a deprecation warning.
 
+Right-to-left languages such as Arabic and Hebrew work out of the box: when Django's active language is RTL, jazzmin
+loads the RTL builds of AdminLTE and your Bootswatch theme, so the sidebar, menus and spacing all mirror.
+
 You can preview any of the available themes on your site using the UI Customizer (see above), or view them on bootswatch
 below.
 

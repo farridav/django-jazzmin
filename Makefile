@@ -75,4 +75,6 @@ download_bootswatch_css: ## Download the Bootswatch CSS and source map files
 		mkdir -p jazzmin/static/vendor/bootswatch/$${theme}; \
 		curl -s https://bootswatch.com/5/$${theme}/bootstrap.min.css -o jazzmin/static/vendor/bootswatch/$${theme}/bootstrap.min.css; \
 		curl -s https://bootswatch.com/5/$${theme}/bootstrap.min.css.map -o jazzmin/static/vendor/bootswatch/$${theme}/bootstrap.min.css.map; \
+		curl -s https://bootswatch.com/5/$${theme}/bootstrap.rtl.min.css -o jazzmin/static/vendor/bootswatch/$${theme}/bootstrap.rtl.min.css; \
+		curl -s https://bootswatch.com/5/$${theme}/bootstrap.rtl.min.css.map -o jazzmin/static/vendor/bootswatch/$${theme}/bootstrap.rtl.min.css.map; \
 	done
