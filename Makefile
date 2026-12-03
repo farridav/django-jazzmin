@@ -1,7 +1,7 @@
 CYAN ?= \033[0;36m
 COFF ?= \033[0m
 
-.PHONY: deps lint check messages test help test_app test_user build publish publish-test publish-test-only version
+.PHONY: deps lint check messages test test_browser help test_app test_user build publish publish-test publish-test-only version
 .EXPORT_ALL_VARIABLES:
 
 .DEFAULT: help
@@ -30,6 +30,11 @@ messages: ## Compile translations (.po to .mo)
 test: ## Run the test suite
 	@printf "$(CYAN)Running test suite$(COFF)\n"
 	uv run pytest
+
+test_browser: ## Run the browser smoke tests (installs Chromium on first run)
+	@printf "$(CYAN)Running browser tests$(COFF)\n"
+	uv run playwright install chromium
+	uv run pytest -m browser --no-cov
 
 test_app: ## Run the test app
 	@printf "$(CYAN)Running test app$(COFF)\n"

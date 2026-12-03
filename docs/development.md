@@ -39,6 +39,10 @@ but keep it clean, concise and simple, leave the magic to the wizards.
 Run the test suite with `make test` or target an individual test
 with `uv run pytest -k my_test_name`
 
+Browser smoke tests live in `tests/browser`. They drive Chromium with [Playwright](https://playwright.dev/python/)
+against a live server, and catch the CSS and JavaScript breakage the rest of the suite can't see. They're left out of
+`make test`; run them with `make test_browser`, or add `--headed` to watch.
+
 ## Contribution guidelines
 
 - Fork the project
