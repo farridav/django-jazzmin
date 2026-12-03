@@ -290,3 +290,17 @@ def test_sections_with_errors_are_flagged(admin_client, custom_jazzmin_settings,
         el.get_text(strip=True) for el in page.select("#jazzy-tabs .text-danger, #jazzy-collapsible .text-danger")
     ]
     assert flagged == ["other"], flagged
+
+
+@pytest.mark.django_db
+@pytest.mark.skipif(django.VERSION < (6, 1), reason="Change form actions are new in Django 6.1")
+def test_change_form_actions(admin_client):
+    book = BookFactory()
+    url = reverse("admin:books_author_change", args=(book.author.pk,))
+
+    page = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    assert page.select_one("#author_form select[name='CHANGE_FORM-action'] option[value='count_books']")
+
+    data = {"CHANGE_FORM-action": "count_books", "_selected_action": book.author.pk, "index": 0}
+    response = admin_client.post(url, data, follow=True)
+    assert "1 books" in response.content.decode()

@@ -30,7 +30,7 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
-from ..settings import CHANGEFORM_TEMPLATES, clean_ui_builder_tweaks, get_settings, get_ui_tweaks
+from ..settings import CHANGEFORM_TEMPLATES, THEMES, clean_ui_builder_tweaks, get_settings, get_ui_tweaks
 from ..utils import (
     get_admin_url,
     get_filter_id,
@@ -186,6 +186,15 @@ def get_jazzmin_ui_tweaks(context: Context) -> dict[str, Any]:
         except ValueError:
             pass
     return get_ui_tweaks(clean_ui_builder_tweaks(overrides))
+
+
+@register.simple_tag
+def get_theme_urls(min_css: str) -> dict[str, str]:
+    """
+    Each Bootswatch theme's stylesheet URL, for the theme chooser. Built file by file, so hashed static storages
+    can find every one
+    """
+    return {name: static(f"vendor/bootswatch/{name}/bootstrap{min_css}") for name in THEMES if name != "default"}
 
 
 @register.simple_tag

@@ -25,16 +25,17 @@
     <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte"|add:min_css %}" id="adminlte-css">
 
     <!-- Bootswatch theme -->
-    <link rel="stylesheet" {% if jazzmin_ui.theme.name != 'default' %}href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}"{% endif %} id="jazzmin-theme" data-theme-base="{% static 'vendor/bootswatch' %}" data-theme-file="bootstrap{{ min_css }}" />
+    <link rel="stylesheet" {% if jazzmin_ui.theme.name != 'default' %}href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}"{% endif %} id="jazzmin-theme" />
     {# AdminLTE 3's colour names (navy, lightblue, olive...), used by the UI tweaks #}
     <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors-v3"|add:min_css %}">
     {% if jazzmin_settings.show_theme_chooser %}
+    {% get_theme_urls min_css as theme_urls %}
+    {{ theme_urls|json_script:"jazzmin-theme-urls" }}
     <script>
         (function() {
-            var savedTheme = localStorage.getItem('jazzmin-theme');
-            if (savedTheme && savedTheme !== 'default') {
-                var link = document.getElementById('jazzmin-theme');
-                link.setAttribute('href', link.getAttribute('data-theme-base') + '/' + savedTheme + '/' + link.getAttribute('data-theme-file'));
+            var url = JSON.parse(document.getElementById('jazzmin-theme-urls').textContent)[localStorage.getItem('jazzmin-theme')];
+            if (url) {
+                document.getElementById('jazzmin-theme').setAttribute('href', url);
             }
         })();
     </script>
@@ -315,7 +316,7 @@
             {% if not is_popup %}
             <div class="app-content-header">
                 <div class="container-fluid">
-                    <div class="row">
+                    <div class="row g-2 align-items-center">
                         <div class="col-sm-6">
                             <h3 class="mb-0">{% block content_title %}{% endblock %}</h3>
                         </div>
