@@ -38,6 +38,17 @@ def test_changeform_tabs_switch(visit, book, custom_jazzmin_settings, changeform
     expect(page.locator("#general-tab")).to_be_hidden()
 
 
+@pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
+def test_changeform_inline_tab_opens_on_first_click(visit, book, custom_jazzmin_settings, changeform_format):
+    custom_jazzmin_settings["changeform_format"] = changeform_format
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    page.locator("#jazzy-tabs a", has_text="Book loans").click()
+
+    expect(page.locator("#book-loans-tab")).to_be_visible()
+    expect(page.locator("#general-tab")).to_be_hidden()
+
+
 def test_changeform_collapsible_expands(visit, book, custom_jazzmin_settings):
     custom_jazzmin_settings["changeform_format"] = "collapsible"
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))

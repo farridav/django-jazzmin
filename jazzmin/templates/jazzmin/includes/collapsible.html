@@ -6,8 +6,8 @@
     {% for fieldset in forms %}
         <div class="card card-default {{ fieldset.classes }}">
             <div class="card-header collapsible-header" data-bs-toggle="collapse" data-bs-parent="#jazzy-collapsible" data-bs-target="#{{ fieldset.name|default:general_tab|unicode_slugify }}-tab">
-                <h4 class="card-title">
-                    {{ fieldset.name|default:general_tab }}
+                <h4 class="card-title{% if fieldset|has_errors %} text-danger{% endif %}">
+                    {{ fieldset.name|default:general_tab }}{% if fieldset|has_errors %} <i class="fas fa-circle-exclamation" title="{% trans 'Please correct the errors below.' %}"></i>{% endif %}
                 </h4>
             </div>
             <div id="{{ fieldset.name|default:general_tab|unicode_slugify }}-tab" class="panel-collapse in {% if forloop.first %}show{% else %}collapse{% endif %}">

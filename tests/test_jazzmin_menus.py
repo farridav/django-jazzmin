@@ -185,3 +185,20 @@ def test_hide_apps_ignores_case(admin_client, custom_jazzmin_settings, monkeypat
     response = admin_client.get(reverse("admin:index"))
 
     assert "Books" not in parse_sidemenu(response)
+
+
+@pytest.mark.django_db
+def test_is_visible_decides_per_request(admin_client, custom_jazzmin_settings):
+    """
+    A link's is_visible callable gets the request, so menus can depend on anything about it
+    """
+    custom_jazzmin_settings["topmenu_links"] = [
+        {"name": "Always", "url": "admin:index"},
+        {"name": "Changelists only", "url": "admin:index", "is_visible": lambda request: "/books/" in request.path},
+    ]
+
+    on_index = [link["name"] for link in parse_topmenu(admin_client.get(reverse("admin:index")))]
+    on_books = [link["name"] for link in parse_topmenu(admin_client.get(reverse("admin:books_book_changelist")))]
+
+    assert on_index == ["Always"]
+    assert on_books == ["Always", "Changelists only"]

@@ -231,7 +231,10 @@ Example:
             "icon": "fas fa-comments",
 
             # a list of permissions the user must have to see this link (optional)
-            "permissions": ["books.view_book"]
+            "permissions": ["books.view_book"],
+
+            # a callable that gets the request and returns whether to show this link (optional)
+            "is_visible": lambda request: request.user.groups.filter(name="editors").exists(),
         }],
         # Add/Or a new group (name must not conflict with an installed app)
         "custom_group": [{
@@ -242,6 +245,10 @@ Example:
         }]
     },
 ```
+
+Any menu link (`topmenu_links`, `usermenu_links` or `custom_links`) can take `is_visible`, a callable that gets the
+request and returns `True` or `False`. It's checked as well as `permissions`, so use it for anything permissions can't
+express: group membership, feature flags, or only showing a link on certain pages.
 
 #### note
 

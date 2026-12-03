@@ -272,3 +272,21 @@ def test_messages_styled_by_level(admin_client, settings):
     response = admin_client.post(url, data=form_data(admin_client.get(url), "book_form"), follow=True)
 
     assert BeautifulSoup(response.content, "html.parser").select(".alert-success")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs", "collapsible"])
+def test_sections_with_errors_are_flagged(admin_client, custom_jazzmin_settings, changeform_format):
+    """
+    Every tab holding a validation error says so, not just the one opened first
+    """
+    custom_jazzmin_settings["changeform_format"] = changeform_format
+    url = reverse("admin:books_book_change", args=(BookFactory().pk,))
+    data = {**form_data(admin_client.get(url), "book_form"), "isbn": ""}
+
+    page = BeautifulSoup(admin_client.post(url, data=data).content, "html.parser")
+
+    flagged = [
+        el.get_text(strip=True) for el in page.select("#jazzy-tabs .text-danger, #jazzy-collapsible .text-danger")
+    ]
+    assert flagged == ["other"], flagged

@@ -9,6 +9,7 @@ from django.contrib.admin.helpers import AdminForm
 from django.contrib.auth.models import AbstractUser
 from django.db.models.base import Model, ModelBase
 from django.db.models.options import Options
+from django.http import HttpRequest
 from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext
 
@@ -157,9 +158,11 @@ def make_menu(
     options: dict[str, Any],
     allow_appmenus: bool = True,
     admin_site: str = "admin",
+    request: HttpRequest | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Make a menu from a list of user supplied links
+    Make a menu from a list of user supplied links. A link's optional is_visible callable gets the request and
+    decides whether it shows, on top of its permissions.
     """
     if not user:
         return []
@@ -168,11 +171,10 @@ def make_menu(
 
     menu = []
     for link in links:
-        perm_matches = []
-        for perm in link.get("permissions", []):
-            perm_matches.append(user.has_perm(perm))
+        if not all(user.has_perm(perm) for perm in link.get("permissions", [])):
+            continue
 
-        if not all(perm_matches):
+        if "is_visible" in link and not link["is_visible"](request):
             continue
 
         # Url links
