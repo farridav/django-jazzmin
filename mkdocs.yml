@@ -13,3 +13,7 @@ theme: readthedocs
 markdown_extensions:
   - toc:
       permalink: true
+
+exclude_docs: |
+  _config.yml
+  changes/
