@@ -86,4 +86,4 @@ project were possible, but this project is taking a slightly different direction
 
 - Based on AdminLTE 4: <https://adminlte.io/>
 - Using Bootstrap 5: <https://getbootstrap.com/>
-- Using Font Awesome 6: <https://fontawesome.com/>
+- Using Font Awesome 7: <https://fontawesome.com/>

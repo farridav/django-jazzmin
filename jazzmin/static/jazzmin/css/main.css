@@ -221,9 +221,8 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
 
 .date-icon::before,
 .clock-icon::before {
-    font-family: "Font Awesome 5 Free" !important;
     display: inline-block;
-    font: normal normal normal 14px/1 FontAwesome !important;
+    font: normal 900 14px/1 var(--fa-family-classic) !important;
     content: "\f073";
 }
 
@@ -333,7 +332,7 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
 }
 
 .selector ul.selector-chooser a::before {
-    font-family: "Font Awesome 5 Free";
+    font-family: var(--fa-family-classic);
     font-weight: 900;
     font-size: 0.75rem;
 }
