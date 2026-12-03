@@ -218,7 +218,7 @@ def make_menu(
         if not all(user.has_perm(perm) for perm in link.get("permissions", [])):
             continue
 
-        if "is_visible" in link and request is not None and not link["is_visible"](request):
+        if "is_visible" in link and (request is None or not link["is_visible"](request)):
             continue
 
         # Url links
