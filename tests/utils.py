@@ -61,3 +61,35 @@ def parse_usermenu(response):
         menu.append(item)
 
     return menu
+
+
+def templates_used(response):
+    """
+    Names of the templates a response rendered, ignoring Django's form widget internals (which vary by Django version)
+    """
+    return {t.name for t in response.templates if not t.name.startswith("django/forms/")}
+
+
+def form_data(response, form_id):
+    """
+    The data a browser would submit for the given form, as rendered
+    """
+    form = BeautifulSoup(response.content, "html.parser").find("form", id=form_id)
+    data = {}
+
+    for field in form.find_all(["input", "select", "textarea"]):
+        name, kind = field.get("name"), field.get("type")
+        if not name or kind in ("submit", "button", "file"):
+            continue
+        if kind in ("checkbox", "radio") and not field.has_attr("checked"):
+            continue
+
+        if field.name == "select":
+            selected = [o.get("value", "") for o in field.find_all("option") if o.has_attr("selected")]
+            data[name] = selected if field.has_attr("multiple") else (selected or [""])[0]
+        elif field.name == "textarea":
+            data[name] = field.text
+        else:
+            data[name] = field.get("value", "")
+
+    return data

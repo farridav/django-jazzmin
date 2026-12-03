@@ -8,9 +8,8 @@ from django.contrib.admin.helpers import AdminForm
 from django.contrib.auth.models import AbstractUser
 from django.db.models.base import Model, ModelBase
 from django.db.models.options import Options
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext
-
-from jazzmin.compat import NoReverseMatch, reverse
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")

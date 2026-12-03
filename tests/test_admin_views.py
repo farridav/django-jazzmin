@@ -2,11 +2,12 @@ import re
 
 import django
 import pytest
-
-from jazzmin.compat import reverse
+from bs4 import BeautifulSoup
+from django.urls import reverse
 
 from .test_app.library.books.models import Book
-from .test_app.library.factories import BookFactory
+from .test_app.library.factories import BookFactory, BookLoanFactory
+from .utils import form_data, templates_used
 
 
 @pytest.mark.django_db
@@ -17,13 +18,9 @@ def test_login(client, admin_user):
     url = reverse("admin:login")
 
     response = client.get(url)
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
-    assert templates_used == [
-        "admin/login.html",
-        "registration/base.html",
-    ]
+    assert templates_used(response) == {"admin/login.html", "registration/base.html"}
 
     response = client.post(
         url + "?next=/admin/",
@@ -43,13 +40,9 @@ def test_logout(admin_client):
     url = reverse("admin:logout")
 
     response = admin_client.post(url)
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
-    assert templates_used == [
-        "registration/logged_out.html",
-        "registration/base.html",
-    ]
+    assert templates_used(response) == {"registration/logged_out.html", "registration/base.html"}
 
 
 @pytest.mark.django_db
@@ -61,13 +54,9 @@ def test_reset_password(client, admin_user):
     url = reverse("admin_password_reset")
 
     response = client.get(url)
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
-    assert templates_used == [
-        "registration/password_reset_form.html",
-        "registration/base.html",
-    ]
+    assert templates_used(response) == {"registration/password_reset_form.html", "registration/base.html"}
 
     # Step 2: Password reset done
     response = client.post(
@@ -75,14 +64,10 @@ def test_reset_password(client, admin_user):
         data={"email": admin_user.email},
         follow=True,
     )
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
     assert response.resolver_match.url_name == "password_reset_done"
-    assert templates_used == [
-        "registration/password_reset_done.html",
-        "registration/base.html",
-    ]
+    assert templates_used(response) == {"registration/password_reset_done.html", "registration/base.html"}
     assert "We’ve emailed you instructions for setting your password" in response.content.decode()
 
     # Get password reset link from reset email
@@ -91,14 +76,10 @@ def test_reset_password(client, admin_user):
 
     # Step 3: Password reset confirm
     response = client.get(url, follow=True)
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
     assert response.resolver_match.url_name == "password_reset_confirm"
-    assert templates_used == [
-        "registration/password_reset_confirm.html",
-        "registration/base.html",
-    ]
+    assert templates_used(response) == {"registration/password_reset_confirm.html", "registration/base.html"}
 
     # Step 4: Password reset complete
     response = client.post(
@@ -106,14 +87,10 @@ def test_reset_password(client, admin_user):
         data={"username": admin_user.username, "new_password1": "new_password", "new_password2": "new_password"},
         follow=True,
     )
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
     assert response.resolver_match.url_name == "password_reset_complete"
-    assert templates_used == [
-        "registration/password_reset_complete.html",
-        "registration/base.html",
-    ]
+    assert templates_used(response) == {"registration/password_reset_complete.html", "registration/base.html"}
     assert "Your password has been set." in response.content.decode()
 
 
@@ -125,36 +102,22 @@ def test_password_change(admin_client):
     url = reverse("admin:password_change")
 
     response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
-    expected_templates_used = {
+
+    assert response.status_code == 200
+    assert templates_used(response) == {
         "registration/password_change_form.html",
         "admin/base_site.html",
         "admin/base.html",
-        "django/forms/widgets/password.html",
-        "django/forms/widgets/input.html",
-        "django/forms/widgets/attrs.html",
-        "django/forms/widgets/password.html",
-        "django/forms/widgets/input.html",
-        "django/forms/widgets/attrs.html",
-        "django/forms/widgets/password.html",
-        "django/forms/widgets/input.html",
-        "django/forms/widgets/attrs.html",
-        "django/forms/errors/list/default.html",
-        "django/forms/errors/list/ul.html",
     }
-
-    assert response.status_code == 200
-    assert set(templates_used) == expected_templates_used
 
     response = admin_client.post(
         url,
         data={"old_password": "password", "new_password1": "PickleRick123!!", "new_password2": "PickleRick123!!"},
         follow=True,
     )
-    templates_used = [t.name for t in response.templates]
 
     assert "Password change successful" in response.content.decode()
-    assert set(templates_used) == {
+    assert templates_used(response) == {
         "registration/password_change_done.html",
         "admin/base.html",
         "admin/base_site.html",
@@ -166,66 +129,24 @@ def test_dashboard(admin_client):
     """
     We can render the dashboard
     """
-    url = reverse("admin:index")
-
-    response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
+    response = admin_client.get(reverse("admin:index"))
 
     assert response.status_code == 200
-    assert templates_used == [
-        "admin/index.html",
-        "admin/base_site.html",
-        "admin/base.html",
-    ]
+    assert templates_used(response) == {"admin/index.html", "admin/base_site.html", "admin/base.html"}
 
 
 @pytest.mark.django_db
 def test_detail(admin_client):
     """
-    We can render the detail view
+    We can render the detail view, and saving the form as rendered changes our object
     """
     book = BookFactory()
     url = reverse("admin:books_book_change", args=(book.pk,))
 
     response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
-    render_counts = {x: templates_used.count(x) for x in set(templates_used)}
-
-    expected_render_counts = {
-        "admin/base.html": 1,
-        "admin/base_site.html": 1,
-        "admin/change_form.html": 1,
-        "admin/change_form_object_tools.html": 1,
-        "admin/edit_inline/stacked.html": 1,
-        "admin/includes/fieldset.html": 4,
-        "admin/prepopulated_fields_js.html": 1,
-        "admin/submit_line.html": 1,
-        "admin/widgets/foreign_key_raw_id.html": 1,
-        "admin/widgets/related_widget_wrapper.html": 4,
-        "admin/widgets/split_datetime.html": 2,
-        "django/forms/widgets/attrs.html": 47 if django.VERSION < (5, 1) else 49,
-        "django/forms/widgets/date.html": 5,
-        "django/forms/widgets/hidden.html": 6 if django.VERSION < (5, 1) else 8,
-        "django/forms/widgets/input.html": 19 if django.VERSION < (5, 1) else 21,
-        "django/forms/widgets/number.html": 1,
-        "django/forms/widgets/select.html": 6,
-        "django/forms/widgets/select_option.html": 21,
-        "django/forms/widgets/text.html": 4,
-        "django/forms/widgets/textarea.html": 1,
-        "django/forms/widgets/time.html": 2,
-        "jazzmin/includes/horizontal_tabs.html": 1,
-        "django/forms/div.html": 1,
-        "django/forms/errors/list/default.html": 2,
-        "admin/widgets/date.html": 3,
-        "django/forms/errors/list/ul.html": 56,
-    }
-
-    # The number of times each template was rendered
-    assert render_counts == expected_render_counts
-
-    expected_templates_used = {
+    assert templates_used(response) == {
         "admin/base.html",
         "admin/base_site.html",
         "admin/change_form.html",
@@ -234,30 +155,20 @@ def test_detail(admin_client):
         "admin/includes/fieldset.html",
         "admin/prepopulated_fields_js.html",
         "admin/submit_line.html",
+        "admin/widgets/date.html",
         "admin/widgets/foreign_key_raw_id.html",
         "admin/widgets/related_widget_wrapper.html",
         "admin/widgets/split_datetime.html",
-        "django/forms/widgets/attrs.html",
-        "django/forms/widgets/date.html",
-        "django/forms/widgets/hidden.html",
-        "django/forms/widgets/input.html",
-        "django/forms/widgets/number.html",
-        "django/forms/widgets/select.html",
-        "django/forms/widgets/select_option.html",
-        "django/forms/widgets/text.html",
-        "django/forms/widgets/textarea.html",
-        "django/forms/widgets/time.html",
         "jazzmin/includes/horizontal_tabs.html",
-        "django/forms/div.html",
-        "django/forms/errors/list/default.html",
-        "admin/widgets/date.html",
-        "django/forms/errors/list/ul.html",
     }
 
-    # The templates that were used
-    assert set(templates_used) == expected_templates_used
+    data = form_data(response, "book_form")
+    data["title"] = "A changed title"
+    response = admin_client.post(url, data=data, follow=True)
 
-    # TODO: post data and confirm we can change model instances
+    assert response.resolver_match.url_name == "books_book_changelist"
+    book.refresh_from_db()
+    assert book.title == "A changed title"
 
 
 @pytest.mark.django_db
@@ -267,39 +178,10 @@ def test_list(admin_client):
     """
     BookFactory.create_batch(5)
 
-    url = reverse("admin:books_book_changelist")
-
-    response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
+    response = admin_client.get(reverse("admin:books_book_changelist"))
 
     assert response.status_code == 200
-    render_counts = {x: templates_used.count(x) for x in set(templates_used)}
-
-    expected_render_counts = {
-        "admin/actions.html": 2,
-        "admin/base.html": 1,
-        "admin/base_site.html": 1,
-        "admin/change_list.html": 1,
-        "admin/change_list_object_tools.html": 1,
-        "admin/change_list_results.html": 1,
-        "admin/date_hierarchy.html": 1,
-        "admin/pagination.html": 1,
-        "django/forms/widgets/attrs.html": 27,
-        "django/forms/widgets/checkbox.html": 5,
-        "django/forms/widgets/hidden.html": 11,
-        "django/forms/widgets/input.html": 21,
-        "django/forms/widgets/select.html": 2,
-        "django/forms/widgets/select_option.html": 4,
-        "django/forms/widgets/text.html": 5,
-        "django/forms/div.html": 1,
-        "django/forms/errors/list/default.html": 6,
-        "django/forms/errors/list/ul.html": 6,
-    }
-
-    # The number of times each template was rendered
-    assert render_counts == expected_render_counts
-
-    expected_templates = {
+    assert templates_used(response) == {
         "admin/actions.html",
         "admin/base.html",
         "admin/base_site.html",
@@ -308,20 +190,40 @@ def test_list(admin_client):
         "admin/change_list_results.html",
         "admin/date_hierarchy.html",
         "admin/pagination.html",
-        "django/forms/widgets/attrs.html",
-        "django/forms/widgets/checkbox.html",
-        "django/forms/widgets/hidden.html",
-        "django/forms/widgets/input.html",
-        "django/forms/widgets/select.html",
-        "django/forms/widgets/select_option.html",
-        "django/forms/widgets/text.html",
-        "django/forms/div.html",
-        "django/forms/errors/list/default.html",
-        "django/forms/errors/list/ul.html",
     }
 
-    # The templates that were used
-    assert set(templates_used) == expected_templates
+
+@pytest.mark.django_db
+def test_list_pagination(admin_client):
+    """
+    Pagination renders previous/next links around the page numbers, with the current page active (#655)
+    """
+    BookFactory.create_batch(45)  # 3 pages at list_per_page = 20
+
+    response = admin_client.get(reverse("admin:books_book_changelist") + "?p=2")
+    items = BeautifulSoup(response.content, "html.parser").select("ul.pagination li")
+
+    assert [li.text.strip() for li in items] == ["«", "1", "2", "3", "»"]
+    assert "active" in items[2]["class"]
+    assert items[0].a["href"] == "?p=1"
+    assert items[-1].a["href"] == "?p=3"
+
+
+@pytest.mark.django_db
+def test_list_filters(admin_client):
+    """
+    List filters render as dropdowns with the active choice selected, and other query params are kept
+    """
+    BookLoanFactory()
+
+    response = admin_client.get(reverse("admin:loans_bookloan_changelist") + "?status__exact=a&o=1")
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    status = soup.find("select", attrs={"data-name": "status"})
+    selected = status.find("option", selected=True)
+    assert (selected["data-name"], selected["value"]) == ("status__exact", "a")
+    assert soup.find("select", attrs={"data-name": "due_back"}) is not None
+    assert soup.find("input", attrs={"type": "hidden", "name": "o", "value": "1"}) is not None
 
 
 @pytest.mark.django_db
@@ -330,27 +232,11 @@ def test_history(admin_client):
     We can render the object history page
     """
     book = BookFactory()
-    url = reverse("admin:books_book_history", args=(book.pk,))
 
-    response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
+    response = admin_client.get(reverse("admin:books_book_history", args=(book.pk,)))
 
     assert response.status_code == 200
-    render_counts = {x: templates_used.count(x) for x in set(templates_used)}
-
-    # The number of times each template was rendered
-    assert render_counts == {
-        "admin/object_history.html": 1,
-        "admin/base.html": 1,
-        "admin/base_site.html": 1,
-    }
-
-    # The templates that were used
-    assert set(templates_used) == {
-        "admin/object_history.html",
-        "admin/base.html",
-        "admin/base_site.html",
-    }
+    assert templates_used(response) == {"admin/object_history.html", "admin/base.html", "admin/base_site.html"}
 
 
 @pytest.mark.django_db
@@ -362,21 +248,9 @@ def test_delete(admin_client):
     url = reverse("admin:books_book_delete", args=(book.pk,))
 
     response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
 
     assert response.status_code == 200
-    render_counts = {x: templates_used.count(x) for x in set(templates_used)}
-
-    # The number of times each template was rendered
-    assert render_counts == {
-        "admin/delete_confirmation.html": 1,
-        "admin/base_site.html": 1,
-        "admin/base.html": 1,
-        "admin/includes/object_delete_summary.html": 1,
-    }
-
-    # The templates that were used
-    assert set(templates_used) == {
+    assert templates_used(response) == {
         "admin/delete_confirmation.html",
         "admin/base_site.html",
         "admin/base.html",
