@@ -2,7 +2,7 @@
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
 <div class="col-5">
-    <div class="dataTables_info" role="status" aria-live="polite">
+    <div role="status" aria-live="polite">
         {{ cl.result_count }}
         {% if cl.result_count == 1 %}
             {{ cl.opts.verbose_name }}
@@ -22,9 +22,21 @@
 <div class="col-7">
     <ul class="pagination pagination-sm m-0 float-end">
         {% if pagination_required %}
+            <li class="page-item{% if cl.page_num <= 1 %} disabled{% endif %}">
+                <a class="page-link" href="{% if cl.page_num > 1 %}{% jazzmin_page_url cl cl.page_num|add:-1 %}{% else %}#{% endif %}" aria-label="{% trans 'Previous' %}">«</a>
+            </li>
             {% for i in page_range %}
-                {% jazzmin_paginator_number cl i %}
+                {% if i == cl.page_num %}
+                    <li class="page-item active" aria-current="page"><span class="page-link">{{ i }}</span></li>
+                {% elif i == cl.paginator.ELLIPSIS %}
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="{% jazzmin_page_url cl i %}">{{ i }}</a></li>
+                {% endif %}
             {% endfor %}
+            <li class="page-item{% if cl.page_num >= cl.paginator.num_pages %} disabled{% endif %}">
+                <a class="page-link" href="{% if cl.page_num < cl.paginator.num_pages %}{% jazzmin_page_url cl cl.page_num|add:1 %}{% else %}#{% endif %}" aria-label="{% trans 'Next' %}">»</a>
+            </li>
         {% endif %}
     </ul>
 </div>

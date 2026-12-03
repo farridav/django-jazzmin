@@ -11,6 +11,7 @@ from django.db.models.base import Model, ModelBase
 from django.db.models.options import Options
 from django.http import HttpRequest
 from django.urls import NoReverseMatch, reverse
+from django.utils.text import capfirst
 from django.utils.translation import gettext
 
 logger = logging.getLogger(__name__)
@@ -132,7 +133,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, An
             {
                 "url": url,
                 "model": f"{model._meta.app_label}.{model._meta.model_name}",
-                "name": model._meta.verbose_name_plural.title(),
+                "name": capfirst(model._meta.verbose_name_plural),
             }
         )
 
@@ -141,15 +142,15 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, An
 
 def get_view_permissions(user: AbstractUser) -> set[str]:
     """
-    Get model names based on a users view/change permissions
+    Get "app_label.model_name" for every model the user can view or change
     """
-    perms = user.get_all_permissions()
-    # the perm codenames should always be lower case
-    lower_perms = []
-    for perm in perms:
-        app, perm_codename = perm.split(".")
-        lower_perms.append(f"{app}.{perm_codename.lower()}")
-    return {x.replace("view_", "") for x in lower_perms if "view" in x or "change" in x}
+    models = set()
+    for perm in user.get_all_permissions():
+        app, codename = perm.split(".", 1)
+        action, _, model = codename.lower().partition("_")
+        if action in ("view", "change"):
+            models.add(f"{app}.{model}")
+    return models
 
 
 def make_menu(
@@ -196,7 +197,7 @@ def make_menu(
 
             _meta = get_model_meta(link["model"])
 
-            name = _meta.verbose_name_plural.title() if _meta else link["model"]
+            name = capfirst(_meta.verbose_name_plural) if _meta else link["model"]
             menu.append(
                 {
                     "name": name,
@@ -219,7 +220,7 @@ def make_menu(
 
             menu.append(
                 {
-                    "name": getattr(apps.app_configs[link["app"]], "verbose_name", link["app"]).title(),
+                    "name": capfirst(getattr(apps.app_configs[link["app"]], "verbose_name", link["app"])),
                     "url": "#",
                     "children": children,
                     "icon": options["icons"].get(link["app"], options["default_icon_children"]),

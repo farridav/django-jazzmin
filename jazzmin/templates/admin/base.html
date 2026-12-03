@@ -272,7 +272,7 @@
                                     {% for model in app.models %}
                                         <li class="nav-item">
                                             {% if model.url %}
-                                            <a href="{{ model.url }}" class="nav-link">
+                                            <a href="{{ model.url }}" class="nav-link" {% if model.new_window %}target="_blank"{% endif %}>
                                                 <i class="nav-icon {{ model.icon }}"></i> <p>{{ model.name }}</p>
                                             </a>
                                         {% else %}
@@ -293,7 +293,7 @@
                                         <ul class="nav nav-treeview">
                                             {% for model in app.models %}
                                                 <li class="nav-item">
-                                                    <a href="{% if model.url %}{{ model.url }}{% else %}javascript:void(0){% endif %}" class="nav-link">
+                                                    <a href="{% if model.url %}{{ model.url }}{% else %}javascript:void(0){% endif %}" class="nav-link" {% if model.new_window %}target="_blank"{% endif %}>
                                                         <i class="nav-icon {{ model.icon }}"></i>
                                                         <p>{{ model.name }}</p>
                                                     </a>

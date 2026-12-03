@@ -2,9 +2,7 @@
     'use strict';
 
     function setCookie(key, value) {
-        const expires = new Date();
-        expires.setTime(expires.getTime() + (value * 24 * 60 * 60 * 1000));
-        document.cookie = key + '=' + value + ';expires=' + expires.toUTCString() + '; SameSite=Strict;path=/';
+        document.cookie = key + '=' + value + ';max-age=31536000;SameSite=Strict;path=/';
     }
 
     function getCookie(key) {
@@ -13,7 +11,7 @@
     }
 
     function handleMenu() {
-        $('[data-widget=pushmenu], [data-lte-toggle=sidebar]').on('click', function () {
+        $('[data-lte-toggle=sidebar]').on('click', function () {
             const menuClosed = getCookie('jazzy_menu') === 'closed';
             if (!menuClosed) {
                 setCookie('jazzy_menu', 'closed');
