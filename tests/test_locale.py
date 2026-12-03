@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-import polib  # type: ignore[import-untyped]
+import polib
 import pytest
 
 import jazzmin
