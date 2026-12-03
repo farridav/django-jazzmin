@@ -29,7 +29,7 @@ class GroupFactory(DjangoModelFactory):
 
 
 class UserFactory(DjangoModelFactory):
-    username = factory.Faker("name")
+    username = factory.Sequence(lambda n: f"user{n}")
     email = factory.Faker("email")
     is_staff = True
     is_active = True
