@@ -161,3 +161,27 @@ def test_user_menu(admin_user, client, custom_jazzmin_settings):
             "name": "See Profile",
         },
     ]
+
+
+@pytest.mark.django_db
+def test_hide_apps_ignores_case(admin_client, custom_jazzmin_settings, monkeypatch):
+    """
+    hide_apps matches app labels that aren't lower case, as AppConfig.label allows
+    """
+    from django.contrib.admin import AdminSite
+
+    get_app_list = AdminSite.get_app_list
+
+    def with_mixed_case_label(self, request, app_label=None):
+        apps = get_app_list(self, request, app_label)
+        for app in apps:
+            if app["app_label"] == "books":
+                app["app_label"] = "Books"
+        return apps
+
+    monkeypatch.setattr(AdminSite, "get_app_list", with_mixed_case_label)
+    custom_jazzmin_settings["hide_apps"] = ["Books"]
+
+    response = admin_client.get(reverse("admin:index"))
+
+    assert "Books" not in parse_sidemenu(response)

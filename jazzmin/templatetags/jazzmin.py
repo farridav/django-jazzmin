@@ -103,7 +103,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
     menu: list[dict[str, Any]] = []
     for app in available_apps:
         app_label = app["app_label"]
-        if app_label in options["hide_apps"]:
+        if app_label.lower() in options["hide_apps"]:
             continue
         app_custom_links = custom_links.get(app_label, [])
         app["icon"] = options["icons"].get(app_label, options["default_icon_parents"])
