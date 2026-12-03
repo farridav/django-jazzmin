@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
+from django.contrib.auth.models import User
 from django.db.models.functions import Upper
 from django.urls import reverse
 
@@ -17,12 +18,12 @@ from .test_app.library.books.models import Book
 from .test_app.library.factories import BookFactory, UserFactory
 
 
-def test_order_with_respect_to():
+def test_order_with_respect_to() -> None:
     """
     When we ask for ordering, we get it as expected
     """
 
-    def apps(*args):
+    def apps(*args: str) -> list[dict[str, str]]:
         return [{"app_label": x} for x in args]
 
     original_list = apps("b", "c", "a")
@@ -40,7 +41,7 @@ def test_order_with_respect_to():
 
 
 @pytest.mark.django_db
-def test_get_admin_url(admin_user):
+def test_get_admin_url(admin_user: User) -> None:
     """
     We can get admin urls for Model classes, instances, or app.model strings
     """
@@ -58,7 +59,7 @@ def test_get_admin_url(admin_user):
     assert get_admin_url(1) == "#"
 
 
-def test_get_custom_url():
+def test_get_custom_url() -> None:
     """
     We handle urls that can be reversed, and that cant, and external links
     """
@@ -68,7 +69,7 @@ def test_get_custom_url():
 
 
 @pytest.mark.django_db
-def test_get_model_meta(admin_user):
+def test_get_model_meta(admin_user: User) -> None:
     """
     We can fetch model meta
     """
@@ -79,7 +80,7 @@ def test_get_model_meta(admin_user):
 
 
 @pytest.mark.django_db
-def test_get_app_admin_urls():
+def test_get_app_admin_urls() -> None:
     """
     We can get all the admin urls for an app
     """
@@ -93,7 +94,7 @@ def test_get_app_admin_urls():
 
 
 @pytest.mark.django_db
-def test_get_model_permissions():
+def test_get_model_permissions() -> None:
     """
     We can create the correct model permissions from user permissions
     """
@@ -109,7 +110,7 @@ def test_get_model_permissions():
 
 
 @pytest.mark.django_db
-def test_get_model_permissions_lowercased():
+def test_get_model_permissions_lowercased() -> None:
     """
     When our permissions are upper cased (we had an app with an upper case letter) we still get user perms in lower case
     """

@@ -1,5 +1,6 @@
 import pytest
 from bs4 import BeautifulSoup
+from django.test import Client
 
 # import-export's plain export page and filer's listing and new-folder pages leave context unset that their own
 # templates read, which Django renders as empty
@@ -23,7 +24,9 @@ PAGES = [
 @pytest.mark.parametrize(
     "page", [pytest.param(p, marks=pytest.mark.ignore_template_errors) if p in UPSTREAM_GAPS else p for p in PAGES]
 )
-def test_third_party_pages_render_inside_jazzmin(admin_client, third_party_urls, page):
+def test_third_party_pages_render_inside_jazzmin(
+    admin_client: Client, third_party_urls: dict[str, str], page: str
+) -> None:
     """
     Each third-party app's admin pages render with jazzmin's sidebar
     """

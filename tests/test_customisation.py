@@ -1,5 +1,8 @@
+from typing import Any
+
 import pytest
 from bs4 import BeautifulSoup
+from django.test import Client
 from django.urls import reverse
 
 from jazzmin.settings import CHANGEFORM_TEMPLATES
@@ -7,11 +10,11 @@ from jazzmin.templatetags.jazzmin import get_sections
 
 from .test_app.library.books.admin import BookAdmin
 from .test_app.library.factories import BookFactory, UserFactory
-from .utils import templates_used
+from .utils import as_tag, templates_used
 
 
 @pytest.mark.django_db
-def test_update_site_logo(admin_client, custom_jazzmin_settings):
+def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     We can add a site logo, and it renders out
     """
@@ -21,11 +24,11 @@ def test_update_site_logo(admin_client, custom_jazzmin_settings):
     response = admin_client.get(url)
     soup = BeautifulSoup(response.content, "html.parser")
 
-    assert soup.find("a", class_="brand-link").find("img")["src"] == "/static/books/img/logo.png"
+    assert as_tag(as_tag(soup.find("a", class_="brand-link")).find("img"))["src"] == "/static/books/img/logo.png"
 
 
 @pytest.mark.django_db
-def test_update_login_logo(client, custom_jazzmin_settings):
+def test_update_login_logo(client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     We can add a login logo, and it renders out
     """
@@ -35,12 +38,16 @@ def test_update_login_logo(client, custom_jazzmin_settings):
     response = client.get(url)
     soup = BeautifulSoup(response.content, "html.parser")
 
-    assert soup.find("div", class_="login-logo").find("img")["src"] == "/static/books/img/logo-login.png"
+    assert (
+        as_tag(as_tag(soup.find("div", class_="login-logo")).find("img"))["src"] == "/static/books/img/logo-login.png"
+    )
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("config_value,template", list(CHANGEFORM_TEMPLATES.items()))
-def test_changeform_templates(config_value, template, admin_client, custom_jazzmin_settings):
+def test_changeform_templates(
+    config_value: str, template: str, admin_client: Client, custom_jazzmin_settings: dict[str, Any]
+) -> None:
     """
     All changeform config values use the correct templates
     """
@@ -54,7 +61,7 @@ def test_changeform_templates(config_value, template, admin_client, custom_jazzm
 
 
 @pytest.mark.django_db
-def test_changeform_template_override(admin_client, custom_jazzmin_settings):
+def test_changeform_template_override(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     We can set a global template, and override it per model
     """
@@ -78,7 +85,7 @@ def test_changeform_template_override(admin_client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_changeform_template_default(admin_client, custom_jazzmin_settings):
+def test_changeform_template_default(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     The horizontal_tabs template is used by default
     """
@@ -93,7 +100,7 @@ def test_changeform_template_default(admin_client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_changeform_single(admin_client, monkeypatch):
+def test_changeform_single(admin_client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     The single template is used when the modeladmin has no fieldsets, or inlines
     """
@@ -109,7 +116,7 @@ def test_changeform_single(admin_client, monkeypatch):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("order", [("Book loans", "general", "other"), ("other", "Book loans", "general")])
-def test_changeform_section_ordering(change_form_context, order):
+def test_changeform_section_ordering(change_form_context: Any, order: tuple[str, ...]) -> None:
     """
     We respect the given order for sections
     """

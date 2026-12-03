@@ -1,14 +1,17 @@
 import json
+from typing import Any
 from unittest.mock import MagicMock, NonCallableMock
 
 import pytest
 from django.conf import settings as django_settings
 from django.contrib.admin.models import CHANGE, LogEntry
+from django.contrib.auth.models import User
+from django.test import RequestFactory
 
 from jazzmin.templatetags import jazzmin
 
 
-def test_app_is_installed(monkeypatch):
+def test_app_is_installed(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Returns True if an app is under INSTALLED_APPS, False otherwise
     """
@@ -23,7 +26,7 @@ def test_app_is_installed(monkeypatch):
 
 
 @pytest.mark.django_db
-def test_action_message_to_list(admin_user):
+def test_action_message_to_list(admin_user: User) -> None:
     """
     We can generate a list of messages from a log entry object
     """
@@ -40,7 +43,7 @@ def test_action_message_to_list(admin_user):
     ]
 
 
-def test_style_bold_first_word():
+def test_style_bold_first_word() -> None:
     """
     Adds <strong> HTML element wrapping first word given a sentence
     """
@@ -81,7 +84,14 @@ def test_style_bold_first_word():
         ),
     ],
 )
-def test_get_user_avatar(test_input, field, expected, log, custom_jazzmin_settings, caplog):
+def test_get_user_avatar(
+    test_input: Any,
+    field: str | None,
+    expected: str,
+    log: str | None,
+    custom_jazzmin_settings: dict[str, Any],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """
     We can specify the name of a charfield or imagefield on our user model, or a callable that receives our user
     """
@@ -102,7 +112,7 @@ def test_get_user_avatar(test_input, field, expected, log, custom_jazzmin_settin
         ("/admin/", "/admin/"),
     ],
 )
-def test_remove_lang(url, expected):
+def test_remove_lang(url: str, expected: str) -> None:
     assert jazzmin.remove_lang(url, "en") == expected
 
 
@@ -117,7 +127,7 @@ def test_remove_lang(url, expected):
         ),
     ],
 )
-def test_action_message_to_list_always_gives_messages(admin_user, change_message, expected):
+def test_action_message_to_list_always_gives_messages(admin_user: User, change_message: str, expected: str) -> None:
     """
     Plain text messages and inline changes come back as message dicts the templates can render
     """
@@ -126,7 +136,9 @@ def test_action_message_to_list_always_gives_messages(admin_user, change_message
     assert jazzmin.action_message_to_list(log_entry) == [{"msg": expected, "icon": "edit", "colour": "blue"}]
 
 
-def test_jazzmin_settings_follow_the_serving_admin_site(rf, custom_jazzmin_settings):
+def test_jazzmin_settings_follow_the_serving_admin_site(
+    rf: RequestFactory, custom_jazzmin_settings: dict[str, Any]
+) -> None:
     """
     With several admin sites, branding defaults come from the one serving the request (#461)
     """

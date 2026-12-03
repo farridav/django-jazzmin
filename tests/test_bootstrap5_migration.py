@@ -25,7 +25,7 @@ DEPRECATED = {
 
 
 @pytest.mark.parametrize("pattern", DEPRECATED.values(), ids=DEPRECATED.keys())
-def test_no_bootstrap4_markup(pattern):
+def test_no_bootstrap4_markup(pattern: str) -> None:
     offenders = sorted(name for name, text in SOURCES.items() if re.search(pattern, text))
 
     assert not offenders

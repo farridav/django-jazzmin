@@ -1,18 +1,22 @@
 import re
+from typing import Any
 
 import django
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib import messages
+from django.contrib.auth.models import User
+from django.test import Client
 from django.urls import reverse
+from pytest_django.fixtures import Settings
 
 from .test_app.library.books.models import Book
 from .test_app.library.factories import BookFactory, BookLoanFactory
-from .utils import form_data, templates_used
+from .utils import as_tag, form_data, templates_used
 
 
 @pytest.mark.django_db
-def test_login(client, admin_user):
+def test_login(client: Client, admin_user: User) -> None:
     """
     We can render the login page, and logging in lands us on the dashboard
     """
@@ -23,14 +27,14 @@ def test_login(client, admin_user):
     assert response.status_code == 200
     assert templates_used(response) == {"admin/login.html", "registration/base.html"}
 
-    next_url = BeautifulSoup(response.content, "html.parser").find("input", attrs={"name": "next"})["value"]
+    next_url = as_tag(BeautifulSoup(response.content, "html.parser").find("input", attrs={"name": "next"}))["value"]
     response = client.post(url, data={"username": admin_user.username, "password": "password", "next": next_url})
 
     assert response.url == reverse("admin:index")
 
 
 @pytest.mark.django_db
-def test_logout(admin_client):
+def test_logout(admin_client: Client) -> None:
     """
     We can log out, and render the logout page
     """
@@ -43,7 +47,7 @@ def test_logout(admin_client):
 
 
 @pytest.mark.django_db
-def test_reset_password(client, admin_user):
+def test_reset_password(client: Client, admin_user: User) -> None:
     """
     We can render the password reset views
     """
@@ -69,7 +73,9 @@ def test_reset_password(client, admin_user):
 
     # Get password reset link from reset email
     email = django.core.mail.outbox[0]
-    url = re.search(r"https?://[^/]*(/.*reset/\S*)", email.body).group(1)
+    match = re.search(r"https?://[^/]*(/.*reset/\S*)", email.body)
+    assert match
+    url = match.group(1)
 
     # Step 3: Password reset confirm
     response = client.get(url, follow=True)
@@ -92,7 +98,7 @@ def test_reset_password(client, admin_user):
 
 
 @pytest.mark.django_db
-def test_password_change(admin_client):
+def test_password_change(admin_client: Client) -> None:
     """
     We can render the password change form, and successfully change our password
     """
@@ -122,7 +128,7 @@ def test_password_change(admin_client):
 
 
 @pytest.mark.django_db
-def test_dashboard(admin_client):
+def test_dashboard(admin_client: Client) -> None:
     """
     We can render the dashboard
     """
@@ -133,7 +139,7 @@ def test_dashboard(admin_client):
 
 
 @pytest.mark.django_db
-def test_detail(admin_client):
+def test_detail(admin_client: Client) -> None:
     """
     We can render the detail view, and saving the form as rendered changes our object
     """
@@ -169,7 +175,7 @@ def test_detail(admin_client):
 
 
 @pytest.mark.django_db
-def test_list(admin_client):
+def test_list(admin_client: Client) -> None:
     """
     We can render the list view
     """
@@ -192,7 +198,7 @@ def test_list(admin_client):
 
 
 @pytest.mark.django_db
-def test_list_pagination(admin_client):
+def test_list_pagination(admin_client: Client) -> None:
     """
     Pagination renders previous/next links around the page numbers, with the current page active (#655)
     """
@@ -203,12 +209,12 @@ def test_list_pagination(admin_client):
 
     assert [li.text.strip() for li in items] == ["«", "1", "2", "3", "»"]
     assert "active" in items[2]["class"]
-    assert items[0].a["href"] == "?p=1"
-    assert items[-1].a["href"] == "?p=3"
+    assert as_tag(items[0].a)["href"] == "?p=1"
+    assert as_tag(items[-1].a)["href"] == "?p=3"
 
 
 @pytest.mark.django_db
-def test_list_filters(admin_client):
+def test_list_filters(admin_client: Client) -> None:
     """
     List filters render as dropdowns with the active choice selected, and other query params are kept
     """
@@ -217,15 +223,15 @@ def test_list_filters(admin_client):
     response = admin_client.get(reverse("admin:loans_bookloan_changelist") + "?status__exact=a&o=1")
     soup = BeautifulSoup(response.content, "html.parser")
 
-    status = soup.find("select", attrs={"data-name": "status"})
-    selected = status.find("option", selected=True)
+    status = as_tag(soup.find("select", attrs={"data-name": "status"}))
+    selected = as_tag(status.find("option", selected=True))
     assert (selected["data-name"], selected["value"]) == ("status__exact", "a")
     assert soup.find("select", attrs={"data-name": "due_back"}) is not None
     assert soup.find("input", attrs={"type": "hidden", "name": "o", "value": "1"}) is not None
 
 
 @pytest.mark.django_db
-def test_history(admin_client):
+def test_history(admin_client: Client) -> None:
     """
     We can render the object history page
     """
@@ -238,7 +244,7 @@ def test_history(admin_client):
 
 
 @pytest.mark.django_db
-def test_delete(admin_client):
+def test_delete(admin_client: Client) -> None:
     """
     We can load the confirm delete page, and POST it, and it deletes our object
     """
@@ -263,7 +269,7 @@ def test_delete(admin_client):
 
 
 @pytest.mark.django_db
-def test_messages_styled_by_level(admin_client, settings):
+def test_messages_styled_by_level(admin_client: Client, settings: Settings) -> None:
     """
     Messages are styled by level, so projects that rename them with MESSAGE_TAGS keep their alert colours
     """
@@ -277,7 +283,9 @@ def test_messages_styled_by_level(admin_client, settings):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs", "collapsible"])
-def test_sections_with_errors_are_flagged(admin_client, custom_jazzmin_settings, changeform_format):
+def test_sections_with_errors_are_flagged(
+    admin_client: Client, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+) -> None:
     """
     Every tab holding a validation error says so, not just the one opened first
     """
@@ -295,7 +303,7 @@ def test_sections_with_errors_are_flagged(admin_client, custom_jazzmin_settings,
 
 @pytest.mark.django_db
 @pytest.mark.skipif(django.VERSION < (6, 1), reason="Change form actions are new in Django 6.1")
-def test_change_form_actions(admin_client):
+def test_change_form_actions(admin_client: Client) -> None:
     book = BookFactory()
     url = reverse("admin:books_author_change", args=(book.author.pk,))
 
@@ -308,18 +316,18 @@ def test_change_form_actions(admin_client):
 
 
 @pytest.mark.django_db
-def test_list_search_box_is_well_formed(admin_client):
+def test_list_search_box_is_well_formed(admin_client: Client) -> None:
     """
     The search box only carries its own attributes, with no stray quote when there is no search_help_text
     """
     response = admin_client.get(reverse("admin:books_book_changelist"))
-    searchbar = BeautifulSoup(response.content, "html.parser").find(id="searchbar")
+    searchbar = as_tag(BeautifulSoup(response.content, "html.parser").find(id="searchbar"))
 
     assert set(searchbar.attrs) == {"class", "style", "type", "name", "value", "id"}
 
 
 @pytest.mark.django_db
-def test_list_filter_input_length_reaches_the_page(admin_client, monkeypatch):
+def test_list_filter_input_length_reaches_the_page(admin_client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     filter_input_length on a ModelAdmin is handed to the page as JSON, and left out when unset
     """
@@ -329,13 +337,13 @@ def test_list_filter_input_length_reaches_the_page(admin_client, monkeypatch):
     assert BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzmin-filter-input-length") is None
 
     monkeypatch.setattr(BookAdmin, "filter_input_length", {"author": 3}, raising=False)
-    script = BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzmin-filter-input-length")
+    script = as_tag(BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzmin-filter-input-length"))
 
     assert script.string == '{"author": 3}'
 
 
 @pytest.mark.django_db
-def test_collapsed_inlines_stay_visible(admin_client, monkeypatch):
+def test_collapsed_inlines_stay_visible(admin_client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Bootstrap hides anything with a collapse class, so it is stripped from inlines as it is from fieldsets (#370)
     """
@@ -344,7 +352,7 @@ def test_collapsed_inlines_stay_visible(admin_client, monkeypatch):
     monkeypatch.setattr(BookLoanInline, "classes", ["collapse", "wide"])
     book = BookFactory()
     response = admin_client.get(reverse("admin:books_book_change", args=(book.pk,)))
-    fieldset = BeautifulSoup(response.content, "html.parser").select_one(".inline-group fieldset.module")
+    fieldset = as_tag(BeautifulSoup(response.content, "html.parser").select_one(".inline-group fieldset.module"))
 
     assert "wide" in fieldset["class"]
     assert "collapse" not in fieldset["class"]
@@ -352,7 +360,9 @@ def test_collapsed_inlines_stay_visible(admin_client, monkeypatch):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
-def test_tab_panes_are_labelled_by_their_tabs(admin_client, custom_jazzmin_settings, changeform_format):
+def test_tab_panes_are_labelled_by_their_tabs(
+    admin_client: Client, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+) -> None:
     """
     Each tab pane's aria-labelledby points at the tab link that opens it
     """
@@ -363,12 +373,12 @@ def test_tab_panes_are_labelled_by_their_tabs(admin_client, custom_jazzmin_setti
     panes = soup.select(".tab-pane")
     assert panes
     for pane in panes:
-        link = soup.find(id=pane["aria-labelledby"])
+        link = as_tag(soup.find(id=pane["aria-labelledby"]))
         assert link.name == "a" and link["href"] == f"#{pane['id']}"
 
 
 @pytest.mark.django_db
-def test_list_filter_facet_counts(admin_client):
+def test_list_filter_facet_counts(admin_client: Client) -> None:
     """
     Django's facet counts can be switched on and off, and show in the filter options (#607)
     """
@@ -376,10 +386,10 @@ def test_list_filter_facet_counts(admin_client):
     url = reverse("admin:loans_bookloan_changelist")
 
     soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
-    assert soup.find("a", string=re.compile("Show counts"))["href"] == "?_facets=True"
+    assert as_tag(soup.find("a", string=re.compile("Show counts")))["href"] == "?_facets=True"
 
     soup = BeautifulSoup(admin_client.get(url + "?_facets=True&status__exact=a").content, "html.parser")
-    status = soup.find("select", attrs={"data-name": "status"})
-    assert re.search(r"\(1\)", status.find("option", selected=True).text)
+    status = as_tag(soup.find("select", attrs={"data-name": "status"}))
+    assert re.search(r"\(1\)", as_tag(status.find("option", selected=True)).text)
     assert soup.find("a", string=re.compile("Hide counts")) is not None
     assert soup.find("a", string=re.compile("Clear all filters")) is not None

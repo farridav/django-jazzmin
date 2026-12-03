@@ -1,16 +1,22 @@
+from typing import Any
+
 import pytest
 from bs4 import BeautifulSoup
+from django.test import Client
 from django.urls import reverse
+from pytest_django.fixtures import Settings
 
 from jazzmin.settings import get_ui_tweaks
 
+from .utils import as_tag
 
-def render_index(client):
+
+def render_index(client: Client) -> BeautifulSoup:
     return BeautifulSoup(client.get(reverse("admin:index")).content, "html.parser")
 
 
 @pytest.mark.django_db
-def test_adminlte_3_tweaks_carry_over(admin_client, settings):
+def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: Settings) -> None:
     """
     UI tweaks written for AdminLTE 3 (as the UI builder generated them) still colour and arrange the admin
     """
@@ -28,32 +34,34 @@ def test_adminlte_3_tweaks_carry_over(admin_client, settings):
 
     page = render_index(admin_client)
 
-    assert page.html["data-lte-primary"] == "olive"
-    assert {"fixed-header", "fixed-footer", "text-sm"} <= set(page.body["class"])
-    navbar = page.select_one("#jazzy-navbar")
+    assert as_tag(page.html)["data-lte-primary"] == "olive"
+    assert {"fixed-header", "fixed-footer", "text-sm"} <= set(as_tag(page.body)["class"])
+    navbar = as_tag(page.select_one("#jazzy-navbar"))
     assert navbar["data-bs-theme"] == "dark"
     assert "bg-primary" in navbar["class"]
-    sidebar = page.select_one("#jazzy-sidebar")
+    sidebar = as_tag(page.select_one("#jazzy-sidebar"))
     assert not sidebar.has_attr("data-bs-theme")
     assert "var(--bs-teal)" in sidebar["style"]
-    brand = page.select_one(".sidebar-brand")
+    brand = as_tag(page.select_one(".sidebar-brand"))
     assert "bg-navy" in brand["class"]
     assert brand["data-bs-theme"] == "dark"
-    assert {"nav-indent", "nav-compact"} <= set(page.select_one("#jazzy-navigation")["class"])
+    assert {"nav-indent", "nav-compact"} <= set(as_tag(page.select_one("#jazzy-navigation"))["class"])
 
 
 @pytest.mark.django_db
-def test_default_tweaks_give_a_dark_sidebar_and_a_header_that_follows_the_colour_mode(admin_client, settings):
+def test_default_tweaks_give_a_dark_sidebar_and_a_header_that_follows_the_colour_mode(
+    admin_client: Client, settings: Settings
+) -> None:
     settings.JAZZMIN_UI_TWEAKS = {}
 
     page = render_index(admin_client)
 
-    assert not page.html.has_attr("data-lte-primary")
-    assert not page.select_one("#jazzy-navbar").has_attr("data-bs-theme")
-    assert page.select_one("#jazzy-sidebar")["data-bs-theme"] == "dark"
+    assert not as_tag(page.html).has_attr("data-lte-primary")
+    assert not as_tag(page.select_one("#jazzy-navbar")).has_attr("data-bs-theme")
+    assert as_tag(page.select_one("#jazzy-sidebar"))["data-bs-theme"] == "dark"
 
 
-def test_tweaks_without_an_adminlte_4_equivalent_warn(settings, caplog):
+def test_tweaks_without_an_adminlte_4_equivalent_warn(settings: Settings, caplog: pytest.LogCaptureFixture) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"layout_boxed": True}
 
     get_ui_tweaks()
@@ -71,17 +79,21 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(settings, caplog):
         (True, '{"navbar": "navbar-navy evil-class", "theme": []}', False),
     ],
 )
-def test_ui_builder_cookie_previews_tweaks(admin_client, custom_jazzmin_settings, show_ui_builder, cookie, applied):
+def test_ui_builder_cookie_previews_tweaks(
+    admin_client: Client, custom_jazzmin_settings: dict[str, Any], show_ui_builder: bool, cookie: str, applied: bool
+) -> None:
     custom_jazzmin_settings["show_ui_builder"] = show_ui_builder
     admin_client.cookies["jazzmin_ui_tweaks"] = cookie
 
-    navbar = render_index(admin_client).select_one("#jazzy-navbar")
+    navbar = as_tag(render_index(admin_client).select_one("#jazzy-navbar"))
 
     assert ("bg-navy" in navbar["class"]) is applied
 
 
 @pytest.mark.django_db
-def test_ui_builder_cookie_cannot_inject_script(admin_client, custom_jazzmin_settings, settings):
+def test_ui_builder_cookie_cannot_inject_script(
+    admin_client: Client, custom_jazzmin_settings: dict[str, Any], settings: Settings
+) -> None:
     """
     The builder's cookie is user input, and its tweaks are rendered inside a <script> tag
     """

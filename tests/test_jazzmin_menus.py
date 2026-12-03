@@ -1,13 +1,18 @@
+from typing import Any
+
 import pytest
 from bs4 import BeautifulSoup
+from django.contrib.auth.models import User
+from django.http import HttpRequest
+from django.test import Client
 from django.urls import reverse
 
 from .test_app.library.factories import UserFactory
-from .utils import parse_sidemenu, parse_topmenu, parse_usermenu
+from .utils import as_tag, parse_sidemenu, parse_topmenu, parse_usermenu
 
 
 @pytest.mark.django_db
-def test_side_menu(admin_client, custom_jazzmin_settings):
+def test_side_menu(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     All menu tweaking settings work as expected
     """
@@ -59,7 +64,7 @@ def test_side_menu(admin_client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_permissions_on_custom_links(client, custom_jazzmin_settings):
+def test_permissions_on_custom_links(client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     we honour permissions for the rendering of custom links
     """
@@ -92,7 +97,7 @@ def test_permissions_on_custom_links(client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_top_menu(admin_client, custom_jazzmin_settings):
+def test_top_menu(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     Top menu renders out as expected
     """
@@ -131,7 +136,7 @@ def test_top_menu(admin_client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_user_menu(admin_user, client, custom_jazzmin_settings):
+def test_user_menu(admin_user: User, client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     The User menu renders out as expected
     """
@@ -167,7 +172,9 @@ def test_user_menu(admin_user, client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_hide_apps_ignores_case(admin_client, custom_jazzmin_settings, monkeypatch):
+def test_hide_apps_ignores_case(
+    admin_client: Client, custom_jazzmin_settings: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     hide_apps matches app labels that aren't lower case, as AppConfig.label allows
     """
@@ -175,8 +182,10 @@ def test_hide_apps_ignores_case(admin_client, custom_jazzmin_settings, monkeypat
 
     get_app_list = AdminSite.get_app_list
 
-    def with_mixed_case_label(self, request, app_label=None):
-        apps = get_app_list(self, request, app_label)
+    def with_mixed_case_label(
+        self: AdminSite, request: HttpRequest, app_label: str | None = None
+    ) -> list[dict[str, Any]]:
+        apps: list[dict[str, Any]] = get_app_list(self, request, app_label)
         for app in apps:
             if app["app_label"] == "books":
                 app["app_label"] = "Books"
@@ -191,7 +200,7 @@ def test_hide_apps_ignores_case(admin_client, custom_jazzmin_settings, monkeypat
 
 
 @pytest.mark.django_db
-def test_is_visible_decides_per_request(admin_client, custom_jazzmin_settings):
+def test_is_visible_decides_per_request(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     A link's is_visible callable gets the request, so menus can depend on anything about it
     """
@@ -208,7 +217,7 @@ def test_is_visible_decides_per_request(admin_client, custom_jazzmin_settings):
 
 
 @pytest.mark.django_db
-def test_side_menu_custom_link_opens_new_window(admin_client, custom_jazzmin_settings):
+def test_side_menu_custom_link_opens_new_window(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     new_window on a custom link is honoured in the side menu, as it is in the top and user menus (#421)
     """
@@ -217,11 +226,11 @@ def test_side_menu_custom_link_opens_new_window(admin_client, custom_jazzmin_set
     }
     soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
 
-    assert soup.select_one('#jazzy-sidebar a[href="https://example.com"]')["target"] == "_blank"
+    assert as_tag(soup.select_one('#jazzy-sidebar a[href="https://example.com"]'))["target"] == "_blank"
 
 
 @pytest.mark.django_db
-def test_menu_names_keep_verbose_name_casing(admin_client, custom_jazzmin_settings):
+def test_menu_names_keep_verbose_name_casing(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
     """
     Model names follow Django's capfirst rather than being forced into title case (#609)
     """
