@@ -6,9 +6,9 @@ readme = "README.md"
 license = "MIT"
 authors = [{ name = "Shipit", email = "packages@shipit.ltd" }]
 maintainers = [{ name = "Shipit", email = "packages@shipit.ltd" }]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-    "django>=4.2",
+    "django>=5.2",
 ]
 keywords = ["django", "dashboard", "theme", "admin", "jazzmin"]
 classifiers = [
@@ -17,18 +17,17 @@ classifiers = [
     "Operating System :: OS Independent",
     "Development Status :: 4 - Beta",
     "Framework :: Django",
-    "Framework :: Django :: 4.2",
-    "Framework :: Django :: 5.0",
-    "Framework :: Django :: 5.1",
     "Framework :: Django :: 5.2",
     "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
     "Topic :: Internet :: WWW/HTTP :: WSGI",
@@ -93,7 +92,7 @@ DJANGO_SETTINGS_MODULE = "tests.test_app.library.settings"
 FAIL_INVALID_TEMPLATE_VARS = 1
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 extend-exclude = ["migrations"]
 
@@ -105,6 +104,7 @@ select = [
     "I",    # isort
     "C",    # mccabe
     "T201", # flake8-print
+    "UP",   # pyupgrade
 ]
 
 [tool.ruff.lint.isort]
@@ -123,7 +123,7 @@ show_missing = true
 fail_under = 90
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 disallow_any_generics = true
 disallow_untyped_calls = true
 disallow_untyped_defs = true

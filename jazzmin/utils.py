@@ -1,5 +1,6 @@
 import logging
-from typing import Any, Callable, Dict, List, Set, TypeVar, Union
+from collections.abc import Callable
+from typing import Any, TypeVar
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
-def order_with_respect_to(original: List[T], reference: List[Any], getter: Callable[[T], Any] = lambda x: x) -> List[T]:
+def order_with_respect_to(original: list[T], reference: list[Any], getter: Callable[[T], Any] = lambda x: x) -> list[T]:
     """
     Order a list based on the location of items in the reference list, optionally, use a getter to pull values out of
     the first list
@@ -44,7 +45,7 @@ def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = Fal
             app_label, model_name = instance.split(".")
             model_name = model_name.lower()
             url = reverse(
-                "admin:{app_label}_{model_name}_changelist".format(app_label=app_label, model_name=model_name),
+                f"admin:{app_label}_{model_name}_changelist",
                 current_app=admin_site,
             )
 
@@ -52,7 +53,7 @@ def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = Fal
         elif instance.__class__ == ModelBase:
             app_label, model_name = instance._meta.app_label, instance._meta.model_name
             url = reverse(
-                "admin:{app_label}_{model_name}_changelist".format(app_label=app_label, model_name=model_name),
+                f"admin:{app_label}_{model_name}_changelist",
                 current_app=admin_site,
             )
 
@@ -60,7 +61,7 @@ def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = Fal
         elif instance.__class__.__class__ == ModelBase and isinstance(instance, instance.__class__):
             app_label, model_name = instance._meta.app_label, instance._meta.model_name
             url = reverse(
-                "admin:{app_label}_{model_name}_change".format(app_label=app_label, model_name=model_name),
+                f"admin:{app_label}_{model_name}_change",
                 args=(instance.pk,),
                 current_app=admin_site,
             )
@@ -71,7 +72,7 @@ def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = Fal
             logger.warning(gettext("Could not reverse url from {instance}".format(instance=instance)))
 
     if kwargs:
-        url += "?{params}".format(params=urlencode(kwargs))
+        url += f"?{urlencode(kwargs)}"
 
     return str(url)
 
@@ -94,11 +95,11 @@ def get_custom_url(url: str, admin_site: str = "admin") -> str:
         resolved = reverse(url.lower(), current_app=admin_site)
         return str(resolved)
     except NoReverseMatch:
-        logger.warning("Couldnt reverse {url}".format(url=url))
+        logger.warning(f"Couldnt reverse {url}")
         return "#" + url
 
 
-def get_model_meta(model_str: str) -> Union[None, Options]:
+def get_model_meta(model_str: str) -> None | Options:
     """
     Get model meta class
     """
@@ -110,12 +111,12 @@ def get_model_meta(model_str: str) -> Union[None, Options]:
         return None
 
 
-def get_app_admin_urls(app: str, admin_site: str = "admin") -> List[Dict[str, Any]]:
+def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, Any]]:
     """
     For the given app string, get links to all the app models admin views
     """
     if app not in apps.app_configs:
-        logger.warning("{app} not found when generating links".format(app=app))
+        logger.warning(f"{app} not found when generating links")
         return []
 
     models = []
@@ -129,7 +130,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> List[Dict[str, An
         models.append(
             {
                 "url": url,
-                "model": "{app}.{model}".format(app=model._meta.app_label, model=model._meta.model_name),
+                "model": f"{model._meta.app_label}.{model._meta.model_name}",
                 "name": model._meta.verbose_name_plural.title(),
             }
         )
@@ -137,7 +138,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> List[Dict[str, An
     return models
 
 
-def get_view_permissions(user: AbstractUser) -> Set[str]:
+def get_view_permissions(user: AbstractUser) -> set[str]:
     """
     Get model names based on a users view/change permissions
     """
@@ -146,17 +147,17 @@ def get_view_permissions(user: AbstractUser) -> Set[str]:
     lower_perms = []
     for perm in perms:
         app, perm_codename = perm.split(".")
-        lower_perms.append("{app}.{perm_codename}".format(app=app, perm_codename=perm_codename.lower()))
+        lower_perms.append(f"{app}.{perm_codename.lower()}")
     return {x.replace("view_", "") for x in lower_perms if "view" in x or "change" in x}
 
 
 def make_menu(
     user: AbstractUser,
-    links: List[Dict[str, Any]],
-    options: Dict[str, Any],
+    links: list[dict[str, Any]],
+    options: dict[str, Any],
     allow_appmenus: bool = True,
     admin_site: str = "admin",
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Make a menu from a list of user supplied links
     """
@@ -244,5 +245,5 @@ def attr(**kwargs: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     return decorator
 
 
-def get_installed_apps() -> List[str]:
+def get_installed_apps() -> list[str]:
     return [app_config.label for app_config in apps.get_app_configs()]

@@ -13,12 +13,12 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         django: [""]
         include:
-          # The lockfile covers the newest Django per Python; this pins the oldest we support.
-          - python-version: "3.10"
-            django: "~=4.2.0"
+          # The lockfile gives Django 5.2 on 3.11 and the newest Django on 3.12+; this covers the release between.
+          - python-version: "3.13"
+            django: "~=6.0.0"
     env:
       COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
       UV_PYTHON: ${{ matrix.python-version }}
@@ -42,7 +42,7 @@ jobs:
         run: make deps
 
       - name: Run checks
-        # Lint and mypy (pinned to python_version 3.10) give the same result in every job
+        # Lint and mypy (pinned to python_version 3.11) give the same result in every job
         if: matrix.python-version == '3.12'
         run: make check
 

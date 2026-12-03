@@ -1,6 +1,7 @@
 import os
-from typing import Any, Dict
+from typing import Any
 
+import django
 from django.conf.global_settings import LANGUAGES as DJANGO_LANGUAGES
 
 ###################
@@ -99,7 +100,11 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Django 6.1 replaces EMAIL_BACKEND with MAILERS
+if django.VERSION >= (6, 1):
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 if DEBUG and not TEST:
     os.environ.setdefault("WERKZEUG_DEBUG_PIN", "off")
@@ -113,7 +118,7 @@ if DEBUG and not TEST:
 # The related modal loads admin pages in an iframe
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
-JAZZMIN_SETTINGS: Dict[str, Any] = {
+JAZZMIN_SETTINGS: dict[str, Any] = {
     # title of the window (Will default to current_admin_site.site_title if absent or None)
     "site_title": "Library Admin",
     # Title on the brand, and login screen (19 chars max) (defaults to current_admin_site.site_header if absent or None)
