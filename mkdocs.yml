@@ -4,6 +4,7 @@ nav:
     - Installation: installation.md
     - Configuration: configuration.md
     - UI Tweaks: ui_customisation.md
+    - Third-party apps: third_party_apps.md
     - Bugs/Features: bugs_and_features.md
     - Upgrading: upgrading.md
     - Development: development.md
