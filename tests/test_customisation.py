@@ -7,6 +7,7 @@ from jazzmin.templatetags.jazzmin import get_sections
 
 from .test_app.library.books.admin import BookAdmin
 from .test_app.library.factories import BookFactory, UserFactory
+from .utils import templates_used
 
 
 @pytest.mark.django_db
@@ -48,9 +49,8 @@ def test_changeform_templates(config_value, template, admin_client, custom_jazzm
     url = reverse("admin:books_book_change", args=(book.pk,))
 
     response = admin_client.get(url)
-    templates_used = [t.name for t in response.templates]
 
-    assert template in templates_used
+    assert template in templates_used(response)
 
 
 @pytest.mark.django_db
@@ -69,14 +69,12 @@ def test_changeform_template_override(admin_client, custom_jazzmin_settings):
     users_url = reverse("admin:auth_user_change", args=(user.pk,))
 
     response = admin_client.get(books_url)
-    templates_used = [t.name for t in response.templates]
 
-    assert CHANGEFORM_TEMPLATES["carousel"] in templates_used
+    assert CHANGEFORM_TEMPLATES["carousel"] in templates_used(response)
 
     response = admin_client.get(users_url)
-    templates_used = [t.name for t in response.templates]
 
-    assert CHANGEFORM_TEMPLATES["vertical_tabs"] in templates_used
+    assert CHANGEFORM_TEMPLATES["vertical_tabs"] in templates_used(response)
 
 
 @pytest.mark.django_db
@@ -90,9 +88,8 @@ def test_changeform_template_default(admin_client, custom_jazzmin_settings):
     books_url = reverse("admin:books_book_change", args=(book.pk,))
 
     response = admin_client.get(books_url)
-    templates_used = [t.name for t in response.templates]
 
-    assert CHANGEFORM_TEMPLATES["horizontal_tabs"] in templates_used
+    assert CHANGEFORM_TEMPLATES["horizontal_tabs"] in templates_used(response)
 
 
 @pytest.mark.django_db
@@ -107,8 +104,7 @@ def test_changeform_single(admin_client, monkeypatch):
 
     response = admin_client.get(books_url)
 
-    templates_used = [t.name for t in response.templates]
-    assert CHANGEFORM_TEMPLATES["single"] in templates_used
+    assert CHANGEFORM_TEMPLATES["single"] in templates_used(response)
 
 
 @pytest.mark.django_db

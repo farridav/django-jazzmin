@@ -84,7 +84,7 @@ exclude = ["tests", "docs"]
 packages = ["jazzmin"]
 
 [tool.pytest.ini_options]
-addopts = "--pdbcls=IPython.terminal.debugger:TerminalPdb -p no:warnings --cov=jazzmin"
+addopts = "--pdbcls=IPython.terminal.debugger:TerminalPdb --cov=jazzmin"
 junit_family = "xunit2"
 norecursedirs = ".git .tox _resource .mypy_cache build dist docs"
 DJANGO_SETTINGS_MODULE = "tests.test_app.library.settings"
@@ -118,6 +118,7 @@ omit = ["*/__init__.py", ".tox", ".mypy_cache", ".reports", ".git"]
 [tool.coverage.report]
 omit = ["*/__init__.py", ".tox", ".mypy_cache", ".reports", ".git"]
 show_missing = true
+fail_under = 90
 
 [tool.mypy]
 python_version = "3.10"

@@ -2,13 +2,13 @@ import json
 from unittest.mock import MagicMock, NonCallableMock
 
 import pytest
+from django.conf import settings as django_settings
 from django.contrib.admin.models import CHANGE, LogEntry
 
 from jazzmin.templatetags import jazzmin
 
 
-@pytest.mark.django_db
-def test_app_is_installed(settings):
+def test_app_is_installed(monkeypatch):
     """
     Returns True if an app is under INSTALLED_APPS, False otherwise
     """
@@ -16,7 +16,8 @@ def test_app_is_installed(settings):
 
     assert jazzmin.app_is_installed(app) is False
 
-    settings.INSTALLED_APPS.append(app)
+    # Patched directly, as the settings fixture would reload the app registry and try to import our fake app
+    monkeypatch.setattr(django_settings, "INSTALLED_APPS", [*django_settings.INSTALLED_APPS, app])
 
     assert jazzmin.app_is_installed(app) is True
 
@@ -50,14 +51,13 @@ def test_style_bold_first_word():
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
-    "case,test_input,field,expected,log",
+    "test_input,field,expected,log",
     [
-        (1, MagicMock(avatar="image.jpg"), "avatar", "image.jpg", None),
-        (2, MagicMock(avatar="image.jpg"), lambda u: u.avatar, "image.jpg", None),
-        (3, MagicMock(avatar=MagicMock(url="image.jpg")), "avatar", "image.jpg", None),
+        (MagicMock(avatar="image.jpg"), "avatar", "image.jpg", None),
+        (MagicMock(avatar="image.jpg"), lambda u: u.avatar, "image.jpg", None),
+        (MagicMock(avatar=MagicMock(url="image.jpg")), "avatar", "image.jpg", None),
         # Properly set file field but empty (no image uploaded)
         (
-            4,
             MagicMock(avatar=MagicMock(__bool__=lambda x: False)),
             "avatar",
             "/static/vendor/adminlte/img/user2-160x160.jpg",
@@ -65,7 +65,6 @@ def test_style_bold_first_word():
         ),
         # No avatar field set
         (
-            5,
             MagicMock(
                 avatar="image.jpg",
             ),
@@ -75,7 +74,6 @@ def test_style_bold_first_word():
         ),
         # No proper avatar field set
         (
-            6,
             MagicMock(avatar=NonCallableMock(spec_set=["__bool__"], __bool__=lambda x: True)),
             "avatar",
             "/static/vendor/adminlte/img/user2-160x160.jpg",
@@ -83,7 +81,7 @@ def test_style_bold_first_word():
         ),
     ],
 )
-def test_get_user_avatar(case, test_input, field, expected, log, custom_jazzmin_settings, caplog):
+def test_get_user_avatar(test_input, field, expected, log, custom_jazzmin_settings, caplog):
     """
     We can specify the name of a charfield or imagefield on our user model, or a callable that receives our user
     """

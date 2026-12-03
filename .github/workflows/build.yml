@@ -10,11 +10,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       max-parallel: 5
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        django: [""]
+        include:
+          # The lockfile covers the newest Django per Python; this pins the oldest we support.
+          - python-version: "3.10"
+            django: "~=4.2.0"
     env:
       COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
+      UV_PYTHON: ${{ matrix.python-version }}
+      DJANGO: ${{ matrix.django }}
 
     steps:
       - uses: actions/checkout@v4
@@ -30,12 +38,18 @@ jobs:
       - name: Install uv
         run: pip install uv
 
-      - name: Run checks and tests
-        run: |
-          make deps
-          make check
-          make test
+      - name: Install dependencies
+        run: make deps
+
+      - name: Run checks
+        # Lint and mypy (pinned to python_version 3.10) give the same result in every job
+        if: matrix.python-version == '3.12'
+        run: make check
+
+      - name: Run tests
+        run: uv run ${DJANGO:+--with "django$DJANGO"} pytest
 
       - name: Upload coverage to Coveralls
-        if: matrix.python-version == '3.12'
+        # Fork PRs get no secrets, so skip the upload there; pytest still enforces the coverage floor
+        if: matrix.python-version == '3.12' && env.COVERALLS_REPO_TOKEN != ''
         run: uv run coveralls

@@ -1,7 +1,7 @@
 CYAN ?= \033[0;36m
 COFF ?= \033[0m
 
-.PHONY: deps lint check test help test_app test_user build publish publish-test publish-test-only version
+.PHONY: deps lint check messages test help test_app test_user build publish publish-test publish-test-only version
 .EXPORT_ALL_VARIABLES:
 
 .DEFAULT: help
@@ -23,6 +23,9 @@ check: ## Check code quality
 	uv run ruff format --check jazzmin tests
 	uv run ruff check jazzmin tests
 	uv run mypy jazzmin tests --ignore-missing-imports
+
+messages: ## Compile translations (.po to .mo)
+	uv run python -c "import pathlib, polib; [polib.pofile(str(p)).save_as_mofile(str(p.with_suffix('.mo'))) for p in pathlib.Path('jazzmin/locale').glob('*/LC_MESSAGES/django.po')]"
 
 test: ## Run the test suite
 	@printf "$(CYAN)Running test suite$(COFF)\n"

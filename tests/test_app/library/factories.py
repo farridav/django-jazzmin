@@ -34,7 +34,12 @@ class UserFactory(DjangoModelFactory):
     is_staff = True
     is_active = True
     is_superuser = False
-    password = factory.PostGenerationMethodCall("set_password", "test")
+
+    @factory.post_generation
+    def password(self, create, extracted, **kwargs):
+        self.set_password(extracted or "test")
+        if create:
+            self.save()
 
     @factory.post_generation
     def groups(self, create, extracted, **kwargs):
@@ -69,6 +74,7 @@ class UserFactory(DjangoModelFactory):
 
     class Meta:
         model = User
+        skip_postgeneration_save = True
 
 
 class GenreFactory(DjangoModelFactory):
@@ -120,6 +126,7 @@ class BookFactory(DjangoModelFactory):
 
     class Meta:
         model = Book
+        skip_postgeneration_save = True
 
 
 class BookLoanFactory(DjangoModelFactory):
