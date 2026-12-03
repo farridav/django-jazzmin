@@ -160,7 +160,9 @@ def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
     """
     settings = get_settings()
 
-    admin_site = {x.name: x for x in all_sites}.get("admin", {})
+    # Admin views set current_app to the serving site's name; fall back to the default site elsewhere
+    sites = {x.name: x for x in all_sites}
+    admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin", {})
     if not settings["site_title"]:
         settings["site_title"] = getattr(admin_site, "site_title", None)
 

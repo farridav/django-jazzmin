@@ -124,3 +124,20 @@ def test_action_message_to_list_always_gives_messages(admin_user, change_message
     log_entry = LogEntry.objects.create(user=admin_user, action_flag=CHANGE, change_message=change_message)
 
     assert jazzmin.action_message_to_list(log_entry) == [{"msg": expected, "icon": "edit", "colour": "blue"}]
+
+
+def test_jazzmin_settings_follow_the_serving_admin_site(rf, custom_jazzmin_settings):
+    """
+    With several admin sites, branding defaults come from the one serving the request (#461)
+    """
+    from django.contrib.admin import AdminSite
+
+    other = AdminSite(name="other")
+    other.site_header = other.site_title = "Other admin"
+    custom_jazzmin_settings.update(site_header=None, site_title=None, site_brand=None)
+    request = rf.get("/")
+    request.current_app = "other"
+
+    settings = jazzmin.get_jazzmin_settings(request)
+
+    assert (settings["site_header"], settings["site_title"], settings["site_brand"]) == ("Other admin",) * 3

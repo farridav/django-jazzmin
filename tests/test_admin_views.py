@@ -365,3 +365,21 @@ def test_tab_panes_are_labelled_by_their_tabs(admin_client, custom_jazzmin_setti
     for pane in panes:
         link = soup.find(id=pane["aria-labelledby"])
         assert link.name == "a" and link["href"] == f"#{pane['id']}"
+
+
+@pytest.mark.django_db
+def test_list_filter_facet_counts(admin_client):
+    """
+    Django's facet counts can be switched on and off, and show in the filter options (#607)
+    """
+    BookLoanFactory(status="a")
+    url = reverse("admin:loans_bookloan_changelist")
+
+    soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    assert soup.find("a", string=re.compile("Show counts"))["href"] == "?_facets=True"
+
+    soup = BeautifulSoup(admin_client.get(url + "?_facets=True&status__exact=a").content, "html.parser")
+    status = soup.find("select", attrs={"data-name": "status"})
+    assert re.search(r"\(1\)", status.find("option", selected=True).text)
+    assert soup.find("a", string=re.compile("Hide counts")) is not None
+    assert soup.find("a", string=re.compile("Clear all filters")) is not None
