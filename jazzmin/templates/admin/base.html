@@ -375,33 +375,11 @@
                 <strong>{% trans 'Copyright' %} &copy; {% now 'Y' %} {{ jazzmin_settings.copyright }}.</strong> {% trans 'All rights reserved.' %}
             {% endautoescape %}
         </footer>
-        {% if jazzmin_settings.show_ui_builder %}
-            {% include 'jazzmin/includes/ui_builder_panel.html' %}
-        {% endif %}
     {% endif %}
 {% endblock %}
 
     </div>
 
-{% if jazzmin_settings.show_ui_builder %}
-<div id="codeBox" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title">{% trans 'UI Configuration' %}</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>{% trans 'Copy this info your settings file to persist these UI changes' %}</p>
-                <pre><code></code></pre>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn {{ jazzmin_ui.button_classes.danger }}" data-bs-dismiss="modal">{% trans 'Close' %}</button>
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
 
 <!-- jQuery -->
 <script src="{% static "admin/js/vendor/jquery/jquery.js" %}"></script>
@@ -416,11 +394,8 @@
 <script src="{% static jazzmin_settings.custom_js %}"></script>
 {% endif %}
 
-{% if jazzmin_settings.show_ui_builder %}
-<script>
-    window.ui_changes = {{ jazzmin_ui.raw|as_json|safe }};
-</script>
-<script src="{% static "jazzmin/js/ui-builder.js" %}"></script>
+{% if jazzmin_settings.show_ui_builder and not is_popup %}
+    {% include 'jazzmin/includes/ui_builder_panel.html' %}
 {% endif %}
 
 {% block extrajs %}{% endblock %}

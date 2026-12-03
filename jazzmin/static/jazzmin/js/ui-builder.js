@@ -5,7 +5,7 @@
     const COOKIE = 'jazzmin_ui_tweaks';
     const OPEN = 'jazzy-ui-builder-open';
     const panel = document.getElementById('jazzy-ui-builder');
-    const changes = window.ui_changes;
+    const changes = JSON.parse(document.getElementById('jazzy-ui-tweaks').textContent);
 
     const get = (key) => key.split('.').reduce((obj, part) => obj && obj[part], changes);
 
@@ -57,12 +57,4 @@
         sessionStorage.removeItem(OPEN);
         bootstrap.Offcanvas.getOrCreateInstance(panel).show();
     }
-
-    document.getElementById('codeBox').addEventListener('show.bs.modal', function () {
-        const code = JSON.stringify(changes, null, 4)
-            .replace(/\btrue\b/g, 'True')
-            .replace(/\bfalse\b/g, 'False')
-            .replace(/\bnull\b/g, 'None');
-        this.querySelector('.modal-body code').textContent = 'JAZZMIN_UI_TWEAKS = ' + code;
-    });
 })();

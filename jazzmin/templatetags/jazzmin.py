@@ -2,6 +2,7 @@ import copy
 import itertools
 import json
 import logging
+import pprint
 import urllib.parse
 from collections.abc import Callable
 from typing import Any
@@ -28,7 +29,7 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
-from ..settings import CHANGEFORM_TEMPLATES, get_settings, get_ui_tweaks
+from ..settings import CHANGEFORM_TEMPLATES, clean_ui_builder_tweaks, get_settings, get_ui_tweaks
 from ..utils import (
     get_admin_url,
     get_filter_id,
@@ -170,12 +171,12 @@ def get_jazzmin_ui_tweaks(context: Context) -> dict[str, Any]:
     """
     request = context.get("request")
     overrides = None
-    if request and request.user.is_staff and get_settings()["show_ui_builder"]:
+    if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
         try:
             overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
         except ValueError:
             pass
-    return get_ui_tweaks(overrides if isinstance(overrides, dict) else None)
+    return get_ui_tweaks(clean_ui_builder_tweaks(overrides))
 
 
 @register.simple_tag
@@ -388,12 +389,7 @@ def debug(value: Any) -> Any:
     return type(value)
 
 
-@register.filter
-def as_json(value: list[Any] | dict[str, Any]) -> str:
-    """
-    Take the given item and dump it out as JSON
-    """
-    return json.dumps(value)
+register.filter("pformat", pprint.pformat)
 
 
 @register.simple_tag

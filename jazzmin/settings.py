@@ -124,6 +124,8 @@ DEFAULT_UI_TWEAKS: dict[str, Any] = {
     "navbar_fixed": False,
     # Make the footer sticky, keeping it in view all the time
     "footer_fixed": False,
+    # Keep the change form's save buttons in view as you scroll
+    "actions_sticky_top": False,
     # sidemenu colour
     "sidebar": "sidebar-dark-primary",
     # sidemenu small text
@@ -307,7 +309,7 @@ def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
         theme = "default"
 
     default_theme_mode = tweaks.get("default_theme_mode", "light")
-    if default_theme_mode not in ("light", "dark", "auto"):
+    if default_theme_mode not in THEME_MODES:
         logger.warning("default_theme_mode must be light, dark, or auto; using light")
         default_theme_mode = "light"
 
@@ -367,6 +369,48 @@ COLOURS = [
     "cyan",
     "gray",
 ]
+
+
+THEME_MODES = ("light", "dark", "auto")
+
+# Every value the UI builder can offer, so its cookie can be checked against them
+UI_BUILDER_CHOICES: dict[str, set[str | bool]] = {
+    "theme": set(THEMES),
+    "default_theme_mode": set(THEME_MODES),
+    "accent": {f"accent-{c}" for c in COLOURS},
+    "navbar": {"navbar-white navbar-light", *(f"navbar-{c}" for c in COLOURS)},
+    "sidebar": {f"sidebar-{mode}-{c}" for mode in ("dark", "light") for c in COLOURS},
+    "brand_colour": {False, *(f"navbar-{c}" for c in COLOURS)},
+}
+
+
+def clean_ui_builder_tweaks(overrides: Any) -> dict[str, Any]:
+    """
+    Keep only the UI builder's own choices from its cookie. The cookie is user input, so anything the builder
+    couldn't have produced is dropped rather than rendered.
+    """
+    if not isinstance(overrides, dict):
+        return {}
+    cleaned: dict[str, Any] = {}
+    for key, value in overrides.items():
+        if not isinstance(value, str | bool):
+            continue
+        if key in UI_BUILDER_CHOICES and value in UI_BUILDER_CHOICES[key]:
+            cleaned[key] = value
+        elif isinstance(DEFAULT_UI_TWEAKS.get(key), bool) and isinstance(value, bool):
+            cleaned[key] = value
+    buttons = overrides.get("button_classes")
+    if isinstance(buttons, dict):
+        cleaned["button_classes"] = {
+            **DEFAULT_UI_TWEAKS["button_classes"],
+            **{
+                k: v
+                for k, v in buttons.items()
+                if k in DEFAULT_UI_TWEAKS["button_classes"] and v in (f"btn-{k}", f"btn-outline-{k}")
+            },
+        }
+    return cleaned
+
 
 # AdminLTE 3 colour names whose text needs to be dark rather than white
 LIGHT_COLOURS = {"light", "white", "warning", "yellow", "lime"}

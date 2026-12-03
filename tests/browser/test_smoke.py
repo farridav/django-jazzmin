@@ -175,9 +175,20 @@ def test_ui_builder_previews_and_prints_tweaks(visit, custom_jazzmin_settings):
     expect(page.locator("#jazzy-navbar")).to_have_attribute("data-bs-theme", "dark")
     expect(page.locator("#jazzy-ui-builder")).to_be_visible()
     page.click("#jazzy-ui-builder [data-bs-target='#codeBox']")
-    expect(page.locator("#codeBox code")).to_contain_text('"navbar": "navbar-navy"')
+    expect(page.locator("#codeBox code")).to_contain_text("'navbar': 'navbar-navy'")
 
     page.click("#codeBox [data-bs-dismiss='modal']")
     with page.expect_navigation():
         page.click("#jazzy-ui-reset")
     expect(page.locator("#jazzy-navbar")).not_to_have_class(re.compile(r"\bbg-navy\b"))
+
+
+def test_ui_builder_stays_out_of_popups(visit, book, custom_jazzmin_settings):
+    custom_jazzmin_settings["show_ui_builder"] = True
+    custom_jazzmin_settings["related_modal_active"] = True
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    page.click("#lookup_id_author")
+
+    expect(page.frame_locator(".modal.show iframe").locator("#result_list")).to_be_visible()
+    expect(page.frame_locator(".modal.show iframe").locator("#jazzy-ui-builder")).to_have_count(0)
