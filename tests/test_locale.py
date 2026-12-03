@@ -10,16 +10,16 @@ PO_FILES = sorted((Path(jazzmin.__file__).parent / "locale").glob("*/LC_MESSAGES
 PLACEHOLDER = re.compile(r"%\(\w+\)[sd]|%[sd]")
 
 
-def newline_ends(text):
+def newline_ends(text: str) -> tuple[bool, bool]:
     return text.startswith("\n"), text.endswith("\n")
 
 
-def translations(entries):
+def translations(entries: list[polib.POEntry]) -> dict[tuple[str | None, str], str]:
     return {(e.msgctxt, e.msgid): e.msgstr for e in entries if not e.msgid_plural}
 
 
 @pytest.mark.parametrize("po_path", PO_FILES, ids=lambda p: p.parts[-3])
-def test_translations_compile(po_path):
+def test_translations_compile(po_path: Path) -> None:
     """
     Each translation would pass msgfmt, and ships an up to date .mo file (Django only reads the .mo)
     """

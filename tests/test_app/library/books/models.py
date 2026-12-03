@@ -5,8 +5,8 @@ from django.urls import reverse
 class Genre(models.Model):
     name = models.CharField(max_length=200, help_text="Enter a book genre (e.g. Science Fiction)")
 
-    def __str__(self):
-        return self.name
+    def __str__(self) -> str:
+        return str(self.name)
 
 
 class Book(models.Model):
@@ -24,11 +24,11 @@ class Book(models.Model):
     last_print = models.DateField(auto_now_add=True)
     pages = models.IntegerField(null=True)
 
-    def get_absolute_url(self):
-        return reverse("admin:books_book_change", args=(self.id,))
+    def get_absolute_url(self) -> str:
+        return str(reverse("admin:books_book_change", args=(self.id,)))
 
-    def __str__(self):
-        return self.title
+    def __str__(self) -> str:
+        return str(self.title)
 
 
 class Author(models.Model):
@@ -40,8 +40,8 @@ class Author(models.Model):
     class Meta:
         ordering = ("last_name", "first_name")
 
-    def get_absolute_url(self):
-        return reverse("admin:books_author_change", args=(self.id,))
+    def get_absolute_url(self) -> str:
+        return str(reverse("admin:books_author_change", args=(self.id,)))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.first_name}, {self.last_name}"

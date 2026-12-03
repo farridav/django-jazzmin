@@ -1,5 +1,6 @@
 from django.contrib import admin
-from django.urls import path
+from django.http import HttpRequest, HttpResponse
+from django.urls import URLPattern, path
 
 from .models import BookLoan, Library
 from .views import CustomView
@@ -32,14 +33,14 @@ class BookLoanAdmin(admin.ModelAdmin):
         ("Availability", {"fields": ("status", "due_back", "duration", "borrower")}),
     )
 
-    def get_urls(self):
+    def get_urls(self) -> list[URLPattern]:
         """
         Add in a custom view to demonstrate =
         """
-        urls = super().get_urls()
+        urls: list[URLPattern] = super().get_urls()
         return urls + [path("custom_view", CustomView.as_view(), name="custom_view")]
 
-    def response_change(self, request, obj):
+    def response_change(self, request: HttpRequest, obj: BookLoan) -> HttpResponse:
         ret = super().response_change(request, obj)
 
         if "reserve" in request.POST:

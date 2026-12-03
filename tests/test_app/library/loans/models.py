@@ -1,3 +1,4 @@
+from typing import Any
 from uuid import uuid4
 
 from django.conf import settings
@@ -13,8 +14,8 @@ class Library(models.Model):
     class Meta:
         verbose_name_plural = "Libraries"
 
-    def __str__(self):
-        return self.address
+    def __str__(self) -> str:
+        return str(self.address)
 
 
 class BookLoan(models.Model):
@@ -48,9 +49,9 @@ class BookLoan(models.Model):
     class Meta:
         ordering = ("due_back",)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "{}, ({})".format(self.id, self.book.title if self.book else "No book")
 
-    def save(self, **kwargs):
+    def save(self, **kwargs: Any) -> None:
         self.duration = self.loan_start - timezone.now()
         super().save(**kwargs)

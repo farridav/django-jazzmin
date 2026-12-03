@@ -1,15 +1,19 @@
 import copy
+from collections.abc import Iterator
+from typing import Any
 
 import pytest
 import reversion
+from django.test import Client
 from django.urls import reverse
+from pytest_django.fixtures import Settings
 
 from .test_app.library.extras.models import Publisher, Review, Shelf
 from .test_app.library.factories import BookFactory
 
 
 @pytest.fixture
-def change_form_context(admin_client):
+def change_form_context(admin_client: Client) -> Iterator[Any]:
     book = BookFactory()
     url = reverse("admin:books_book_change", args=(book.pk,))
     response = admin_client.get(url)
@@ -17,14 +21,14 @@ def change_form_context(admin_client):
 
 
 @pytest.fixture(scope="function")
-def custom_jazzmin_settings(settings):
+def custom_jazzmin_settings(settings: Settings) -> Iterator[dict[str, Any]]:
     original_settings = copy.deepcopy(settings.JAZZMIN_SETTINGS)
     settings.JAZZMIN_SETTINGS = original_settings
     yield original_settings
 
 
 @pytest.fixture
-def third_party_urls(db):
+def third_party_urls(db: None) -> dict[str, str]:
     """
     One admin page per third-party app, with the objects they need
     """

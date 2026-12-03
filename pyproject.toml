@@ -161,14 +161,12 @@ ignore_missing_imports = true
 module = ["factory", "factory.*"]
 follow_imports = "skip"
 
-# Tests and test app: relax strictness so we can fix gradually
+# Django, factory_boy and the template tag registry ship no type information, so their decorators are untyped
 [[tool.mypy.overrides]]
-module = ["tests.*", "tests.test_app.*"]
-disallow_untyped_defs = false
-disallow_untyped_calls = false
-disallow_untyped_decorators = false
-
-# Django template tags use untyped decorators (register.simple_tag etc.)
-[[tool.mypy.overrides]]
-module = ["jazzmin.templatetags.*"]
+module = [
+    "jazzmin.templatetags.jazzmin",
+    "tests.test_app.library.factories",
+    "tests.test_app.library.books.admin",
+    "tests.test_app.library.books.receivers",
+]
 disallow_untyped_decorators = false

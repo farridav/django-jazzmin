@@ -1,11 +1,15 @@
 import re
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
-from playwright.sync_api import expect
+from playwright.sync_api import Page, expect
+from pytest_django.fixtures import Settings
 
+from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Publisher
 from ..test_app.library.factories import AuthorFactory, BookFactory
 
@@ -15,21 +19,23 @@ SIDEBAR_COLLAPSED = re.compile(r"\bsidebar-collapse\b")
 
 
 @pytest.fixture
-def book():
+def book() -> Book:
     return BookFactory()
 
 
 @pytest.mark.parametrize(
     "url_name", ["admin:index", "admin:books_book_changelist", "admin:books_book_add", "admin:auth_user_changelist"]
 )
-def test_pages_load_without_js_errors(visit, url_name):
+def test_pages_load_without_js_errors(visit: Callable[[str], Page], url_name: str) -> None:
     page = visit(reverse(url_name))
 
     expect(page.locator("#jazzy-navbar")).to_be_visible()
 
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
-def test_changeform_tabs_switch(visit, book, custom_jazzmin_settings, changeform_format):
+def test_changeform_tabs_switch(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+) -> None:
     custom_jazzmin_settings["changeform_format"] = changeform_format
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
@@ -40,7 +46,9 @@ def test_changeform_tabs_switch(visit, book, custom_jazzmin_settings, changeform
 
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
-def test_changeform_inline_tab_opens_on_first_click(visit, book, custom_jazzmin_settings, changeform_format):
+def test_changeform_inline_tab_opens_on_first_click(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+) -> None:
     custom_jazzmin_settings["changeform_format"] = changeform_format
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
@@ -50,7 +58,9 @@ def test_changeform_inline_tab_opens_on_first_click(visit, book, custom_jazzmin_
     expect(page.locator("#general-tab")).to_be_hidden()
 
 
-def test_changeform_collapsible_expands(visit, book, custom_jazzmin_settings):
+def test_changeform_collapsible_expands(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
+) -> None:
     custom_jazzmin_settings["changeform_format"] = "collapsible"
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
     summary = page.locator("#id_summary")
@@ -60,7 +70,9 @@ def test_changeform_collapsible_expands(visit, book, custom_jazzmin_settings):
     expect(summary).to_be_visible()
 
 
-def test_related_modal_lookup_fills_raw_id(visit, book, custom_jazzmin_settings):
+def test_related_modal_lookup_fills_raw_id(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
+) -> None:
     custom_jazzmin_settings["related_modal_active"] = True
     author = AuthorFactory()
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
@@ -74,7 +86,7 @@ def test_related_modal_lookup_fills_raw_id(visit, book, custom_jazzmin_settings)
     expect(page.locator("#id_author")).to_have_value(str(author.pk))
 
 
-def test_sidebar_state_survives_reload(visit):
+def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:
     page = visit(reverse("admin:index"))
     body = page.locator("body")
 
@@ -85,7 +97,7 @@ def test_sidebar_state_survives_reload(visit):
     expect(body).to_have_class(SIDEBAR_COLLAPSED)
 
 
-def test_sidebar_avatar_is_round(visit, custom_jazzmin_settings):
+def test_sidebar_avatar_is_round(visit: Callable[[str], Page], custom_jazzmin_settings: dict[str, Any]) -> None:
     avatar = static("vendor/adminlte/img/user2-160x160.jpg")
     custom_jazzmin_settings["user_avatar"] = lambda user: avatar
     page = visit(reverse("admin:index"))
@@ -93,7 +105,7 @@ def test_sidebar_avatar_is_round(visit, custom_jazzmin_settings):
     expect(page.locator(f".user-panel img[src='{avatar}']")).to_have_css("border-radius", "50%")
 
 
-def test_navbar_colour_classes_apply(visit, settings):
+def test_navbar_colour_classes_apply(visit: Callable[[str], Page], settings: Settings) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"navbar": "navbar-dark bg-danger"}
     page = visit(reverse("admin:index"))
     danger = page.evaluate(
@@ -104,14 +116,14 @@ def test_navbar_colour_classes_apply(visit, settings):
     expect(page.locator("#jazzy-navbar")).to_have_css("background-color", danger)
 
 
-def test_hidden_class_hides_elements(visit):
+def test_hidden_class_hides_elements(visit: Callable[[str], Page]) -> None:
     page = visit(reverse("admin:index"))
     page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div id=probe class=hidden>Probe</div>')")
 
     expect(page.locator("#probe")).to_be_hidden()
 
 
-def test_list_filter_select2_filters_changelist(visit):
+def test_list_filter_select2_filters_changelist(visit: Callable[[str], Page]) -> None:
     page = visit(reverse("admin:loans_bookloan_changelist"))
 
     page.click("select[data-name='status'] + .select2-container")
@@ -121,7 +133,9 @@ def test_list_filter_select2_filters_changelist(visit):
     expect(page).to_have_url(re.compile(r"status__exact=a"))
 
 
-def test_colour_mode_switch_applies_to_native_controls(visit, page, custom_jazzmin_settings):
+def test_colour_mode_switch_applies_to_native_controls(
+    visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: dict[str, Any]
+) -> None:
     custom_jazzmin_settings["show_theme_chooser"] = True
     page.add_init_script("localStorage.setItem('lte-theme', 'dark')")
     page = visit(reverse("admin:index"))
@@ -134,28 +148,30 @@ def test_colour_mode_switch_applies_to_native_controls(visit, page, custom_jazzm
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
-def test_default_theme_mode_applies_until_visitor_chooses(visit, settings, mode):
+def test_default_theme_mode_applies_until_visitor_chooses(
+    visit: Callable[[str], Page], settings: Settings, mode: str
+) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"default_theme_mode": mode}
     page = visit(reverse("admin:index"))
 
     expect(page.locator("html")).to_have_attribute("data-bs-theme", mode)
 
 
-def test_colour_mode_saved_before_3_1_is_kept(visit, page):
+def test_colour_mode_saved_before_3_1_is_kept(visit: Callable[[str], Page], page: Page) -> None:
     page.add_init_script("if (!localStorage.getItem('lte-theme')) localStorage.setItem('jazzmin-theme-mode', 'dark')")
     page = visit(reverse("admin:index"))
 
     expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
 
 
-def test_sidebar_starts_closed_on_mobile(visit, page):
+def test_sidebar_starts_closed_on_mobile(visit: Callable[[str], Page], page: Page) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page = visit(reverse("admin:index"))
 
     expect(page.locator("#jazzy-sidebar")).not_to_be_in_viewport()
 
 
-def test_filter_horizontal_is_not_flagged_invalid(visit):
+def test_filter_horizontal_is_not_flagged_invalid(visit: Callable[[str], Page]) -> None:
     # Django's selector probes checkValidity() as it initialises, which AdminLTE used to report as an error
     page = visit(reverse("admin:auth_group_add"))
 
@@ -164,18 +180,21 @@ def test_filter_horizontal_is_not_flagged_invalid(visit):
 
 
 @pytest.mark.parametrize("theme", ["default", "flatly"])
-def test_rtl_languages_mirror_the_layout(visit, settings, theme):
+def test_rtl_languages_mirror_the_layout(visit: Callable[[str], Page], settings: Settings, theme: str) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"theme": theme}
     with translation.override("ar"):
         page = visit(reverse("admin:index"))
 
     sidebar = page.locator(".app-sidebar").bounding_box()
+    assert sidebar and page.viewport_size
     assert sidebar["x"] + sidebar["width"] == page.viewport_size["width"]
     # Bootstrap's directional utilities only flip with its RTL build, for the base sheet and the theme alike
     expect(page.locator(".app-footer .float-end")).to_have_css("float", "left")
 
 
-def test_ui_builder_previews_and_prints_tweaks(visit, custom_jazzmin_settings):
+def test_ui_builder_previews_and_prints_tweaks(
+    visit: Callable[[str], Page], custom_jazzmin_settings: dict[str, Any]
+) -> None:
     custom_jazzmin_settings["show_ui_builder"] = True
     page = visit(reverse("admin:index"))
 
@@ -195,7 +214,9 @@ def test_ui_builder_previews_and_prints_tweaks(visit, custom_jazzmin_settings):
     expect(page.locator("#jazzy-navbar")).not_to_have_class(re.compile(r"\bbg-navy\b"))
 
 
-def test_ui_builder_stays_out_of_popups(visit, book, custom_jazzmin_settings):
+def test_ui_builder_stays_out_of_popups(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
+) -> None:
     custom_jazzmin_settings["show_ui_builder"] = True
     custom_jazzmin_settings["related_modal_active"] = True
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
@@ -206,7 +227,9 @@ def test_ui_builder_stays_out_of_popups(visit, book, custom_jazzmin_settings):
     expect(page.frame_locator(".modal.show iframe").locator("#jazzy-ui-builder")).to_have_count(0)
 
 
-def test_theme_chooser_switches_and_remembers_theme(visit, custom_jazzmin_settings):
+def test_theme_chooser_switches_and_remembers_theme(
+    visit: Callable[[str], Page], custom_jazzmin_settings: dict[str, Any]
+) -> None:
     custom_jazzmin_settings["show_theme_chooser"] = True
     page = visit(reverse("admin:index"))
 
@@ -222,7 +245,7 @@ def test_theme_chooser_switches_and_remembers_theme(visit, custom_jazzmin_settin
     )
 
 
-def test_rtl_sidebar_toggle_hides_the_sidebar(visit):
+def test_rtl_sidebar_toggle_hides_the_sidebar(visit: Callable[[str], Page]) -> None:
     with translation.override("ar"):
         page = visit(reverse("admin:index"))
 
@@ -233,13 +256,18 @@ def test_rtl_sidebar_toggle_hides_the_sidebar(visit):
         "document.querySelector('.app-sidebar').getBoundingClientRect().left >= window.innerWidth - 1"
     )
     main = page.locator(".app-main").bounding_box()
+    assert main and page.viewport_size
     assert main["x"] + main["width"] >= page.viewport_size["width"] - 1
 
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "collapsible"])
 def test_changeform_opens_unicode_section_from_url_hash(
-    visit, book, custom_jazzmin_settings, changeform_format, monkeypatch
-):
+    visit: Callable[[str], Page],
+    book: Book,
+    custom_jazzmin_settings: dict[str, Any],
+    changeform_format: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """
     Browsers percent-encode the URL hash, so it is decoded before matching non-ASCII section ids (#357)
     """
@@ -256,7 +284,9 @@ def test_changeform_opens_unicode_section_from_url_hash(
 
 
 @pytest.mark.ignore_template_errors
-def test_third_party_pages_load_without_js_errors(visit, third_party_urls):
+def test_third_party_pages_load_without_js_errors(
+    visit: Callable[[str], Page], third_party_urls: dict[str, str]
+) -> None:
     """
     Third-party admin pages render inside jazzmin without JavaScript errors
     """
@@ -265,7 +295,7 @@ def test_third_party_pages_load_without_js_errors(visit, third_party_urls):
 
 
 @pytest.mark.ignore_template_errors
-def test_import_export_exports_selected_rows(visit):
+def test_import_export_exports_selected_rows(visit: Callable[[str], Page]) -> None:
     """
     The import-export "Export selected" action reaches the export page with the selection (#459)
     """

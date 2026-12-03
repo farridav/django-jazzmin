@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from django.db.models import QuerySet
+from django.http import HttpRequest
 from django.utils.html import format_html
 from django.utils.timesince import timesince
 
@@ -55,7 +57,7 @@ class AuthorAdmin(admin.ModelAdmin):
             description="Count books",
             location=[admin.ActionLocation.CHANGE_LIST, admin.ActionLocation.CHANGE_FORM],
         )
-        def count_books(self, request, queryset):
+        def count_books(self, request: HttpRequest, queryset: QuerySet[Book]) -> None:
             self.message_user(request, f"{Book.objects.filter(author__in=queryset).count()} books")
 
         actions = ["count_books"]
@@ -70,12 +72,12 @@ class LogEntryAdmin(admin.ModelAdmin):
     list_filter = ("action_flag", "content_type__model")
     list_per_page = 20
 
-    def object(self, obj):
+    def object(self, obj: LogEntry) -> str:
         url = obj.get_admin_url()
-        return format_html('<a href="{}">{} [{}]</a>', url, obj.object_repr, obj.content_type.model)
+        return str(format_html('<a href="{}">{} [{}]</a>', url, obj.object_repr, obj.content_type.model))
 
     @attr(admin_order_field="action_time")
-    def modified(self, obj):
+    def modified(self, obj: LogEntry) -> str:
         if not obj.action_time:
             return "Never"
         return f"{timesince(obj.action_time)} ago"
@@ -83,7 +85,7 @@ class LogEntryAdmin(admin.ModelAdmin):
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
-    def get_queryset(self, request):
+    def get_queryset(self, request: HttpRequest) -> QuerySet[User]:
         """
         Remove our test user from the admin, so it cant be messed with
         """

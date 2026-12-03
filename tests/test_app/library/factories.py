@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from typing import Any
 
 import factory
 from django.contrib.auth.models import Group, Permission, User
@@ -16,7 +17,7 @@ class GroupFactory(DjangoModelFactory):
     name = factory.Faker("job")
 
     @factory.post_generation
-    def permissions(self, create, extracted, **kwargs):
+    def permissions(self: Any, create: bool, extracted: Any, **kwargs: Any) -> None:
         if not create:
             return
 
@@ -36,13 +37,13 @@ class UserFactory(DjangoModelFactory):
     is_superuser = False
 
     @factory.post_generation
-    def password(self, create, extracted, **kwargs):
+    def password(self: Any, create: bool, extracted: Any, **kwargs: Any) -> None:
         self.set_password(extracted or "test")
         if create:
             self.save()
 
     @factory.post_generation
-    def groups(self, create, extracted, **kwargs):
+    def groups(self: Any, create: bool, extracted: Any, **kwargs: Any) -> None:
         if not create:
             return
 
@@ -51,7 +52,7 @@ class UserFactory(DjangoModelFactory):
                 self.groups.add(group)
 
     @factory.post_generation
-    def permissions(self, create, extracted, **kwargs):
+    def permissions(self: Any, create: bool, extracted: Any, **kwargs: Any) -> None:
         """
         Create a user with the given permissions, e.g UserFactory(permissions=('books.view_book', 'auth.change_user'))
         """
@@ -115,7 +116,7 @@ class BookFactory(DjangoModelFactory):
     pages = FuzzyInteger(50, 1000)
 
     @factory.post_generation
-    def genre(self, create, extracted, **kwargs):
+    def genre(self: Any, create: bool, extracted: Any, **kwargs: Any) -> None:
         if not create:
             return
 

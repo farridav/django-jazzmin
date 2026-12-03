@@ -3,6 +3,8 @@ from django import forms
 
 from jazzmin.widgets import JazzminSelect, JazzminSelectMultiple
 
+from .utils import as_tag
+
 CHOICES = [("r", "Red"), ("g", "Green"), ("b", "Blue")]
 
 
@@ -11,7 +13,7 @@ class ColourForm(forms.Form):
     colours = forms.MultipleChoiceField(choices=CHOICES, widget=JazzminSelectMultiple)
 
 
-def test_select_widgets_render_select2():
+def test_select_widgets_render_select2() -> None:
     """
     Our select widgets render plain selects with the right options chosen, initialised with Select2
     """
@@ -19,8 +21,8 @@ def test_select_widgets_render_select2():
     html = str(form)
     soup = BeautifulSoup(html, "html.parser")
 
-    single = soup.find("select", attrs={"name": "colour"})
-    multiple = soup.find("select", attrs={"name": "colours"})
+    single = as_tag(soup.find("select", attrs={"name": "colour"}))
+    multiple = as_tag(soup.find("select", attrs={"name": "colours"}))
 
     assert not single.has_attr("multiple")
     assert [o["value"] for o in single.find_all("option", selected=True)] == ["g"]

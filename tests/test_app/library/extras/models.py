@@ -8,8 +8,8 @@ class Publisher(models.Model):
 
     name = models.CharField(max_length=100)
 
-    def __str__(self):
-        return self.name
+    def __str__(self) -> str:
+        return str(self.name)
 
 
 class Shelf(models.Model):
@@ -21,8 +21,8 @@ class Shelf(models.Model):
     class Meta:
         verbose_name_plural = "shelves"
 
-    def __str__(self):
-        return self.name
+    def __str__(self) -> str:
+        return str(self.name)
 
 
 class Review(models.Model):
@@ -30,8 +30,8 @@ class Review(models.Model):
 
     text = models.TextField()
 
-    def __str__(self):
-        return self.text[:30]
+    def __str__(self) -> str:
+        return str(self.text[:30])
 
 
 class SiteConfiguration(SingletonModel):
@@ -39,5 +39,5 @@ class SiteConfiguration(SingletonModel):
 
     maintenance_mode = models.BooleanField(default=False)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "Site configuration"
