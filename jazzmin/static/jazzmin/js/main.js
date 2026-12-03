@@ -65,12 +65,12 @@
         $themeSelect.on('change', function () {
             const newTheme = $(this).val();
             const $themeCSS = $('#jazzmin-theme');
-            const base = $themeCSS.data('theme-base');
+            const url = JSON.parse($('#jazzmin-theme-urls').text())[newTheme];
 
-            if (newTheme === 'default') {
-                $themeCSS.removeAttr('href');
+            if (url) {
+                $themeCSS.attr('href', url);
             } else {
-                $themeCSS.attr('href', base + '/' + newTheme + '/' + $themeCSS.data('theme-file'));
+                $themeCSS.removeAttr('href');
             }
 
             $('body').removeClass(function (index, className) {

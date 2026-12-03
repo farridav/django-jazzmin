@@ -1,3 +1,4 @@
+import django
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.admin import UserAdmin
@@ -47,6 +48,17 @@ class AuthorAdmin(admin.ModelAdmin):
     list_display = ("last_name", "first_name", "date_of_birth", "date_of_death")
     fields = ("first_name", "last_name", ("date_of_birth", "date_of_death"))
     inlines = (BooksInline,)
+
+    if django.VERSION >= (6, 1):
+
+        @admin.action(
+            description="Count books",
+            location=[admin.ActionLocation.CHANGE_LIST, admin.ActionLocation.CHANGE_FORM],
+        )
+        def count_books(self, request, queryset):
+            self.message_user(request, f"{Book.objects.filter(author__in=queryset).count()} books")
+
+        actions = ["count_books"]
 
 
 @admin.register(LogEntry)

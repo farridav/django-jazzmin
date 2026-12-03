@@ -203,3 +203,33 @@ def test_ui_builder_stays_out_of_popups(visit, book, custom_jazzmin_settings):
 
     expect(page.frame_locator(".modal.show iframe").locator("#result_list")).to_be_visible()
     expect(page.frame_locator(".modal.show iframe").locator("#jazzy-ui-builder")).to_have_count(0)
+
+
+def test_theme_chooser_switches_and_remembers_theme(visit, custom_jazzmin_settings):
+    custom_jazzmin_settings["show_theme_chooser"] = True
+    page = visit(reverse("admin:index"))
+
+    page.click("#jazzy-navbar [title='Theme']")
+    page.select_option("#jazzmin-theme-select", "flatly")
+    expect(page.locator("#jazzmin-theme")).to_have_attribute(
+        "href", re.compile(r"bootswatch/flatly/bootstrap\.min\.css")
+    )
+
+    page.reload()
+    expect(page.locator("#jazzmin-theme")).to_have_attribute(
+        "href", re.compile(r"bootswatch/flatly/bootstrap\.min\.css")
+    )
+
+
+def test_rtl_sidebar_toggle_hides_the_sidebar(visit):
+    with translation.override("ar"):
+        page = visit(reverse("admin:index"))
+
+    page.click("#jazzy-navbar [data-lte-toggle='sidebar']")
+
+    expect(page.locator("body")).to_have_class(SIDEBAR_COLLAPSED)
+    page.wait_for_function(
+        "document.querySelector('.app-sidebar').getBoundingClientRect().left >= window.innerWidth - 1"
+    )
+    main = page.locator(".app-main").bounding_box()
+    assert main["x"] + main["width"] >= page.viewport_size["width"] - 1

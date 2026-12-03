@@ -22,7 +22,7 @@
     <div class="col-4 col-sm-2">
         <div class="nav flex-column nav-tabs h-100" id="tabs-tab" role="tablist" aria-orientation="vertical">
             {% for ns_views in views_by_ns %}
-                <a class="nav-link" id="tabs-{{ ns_views.grouper }}-control" data-bs-toggle="pill" href="#tabs-{{ ns_views.grouper }}" role="tab" aria-controls="tabs-{{ ns_views.grouper }}" aria-selected="true">
+                <a class="nav-link{% if forloop.first %} active{% endif %}" id="tabs-{{ ns_views.grouper }}-control" data-bs-toggle="pill" href="#tabs-{{ ns_views.grouper }}" role="tab" aria-controls="tabs-{{ ns_views.grouper }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
                     <h6>
                         {% if ns_views.grouper %}
                             {% blocktrans with ns_views.grouper as name %}Views by namespace {{ name }}{% endblocktrans %}

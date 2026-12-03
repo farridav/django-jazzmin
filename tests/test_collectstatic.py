@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 from django.test import override_settings
+from django.urls import reverse
 
 import jazzmin
 
@@ -36,3 +37,17 @@ def test_bootswatch_css_map_files_exist_when_referenced():
 
     assert themes
     assert not missing
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("show_theme_chooser", [True, False])
+def test_admin_renders_with_manifest_storage(admin_client, custom_jazzmin_settings, tmp_path, show_theme_chooser):
+    """
+    Regression test for #684: every static URL the admin renders must be a real file, or hashed storages raise
+    """
+    custom_jazzmin_settings["show_theme_chooser"] = show_theme_chooser
+    with override_settings(STATIC_ROOT=str(tmp_path), STORAGES=MANIFEST_STORAGES):
+        call_command("collectstatic", "--noinput", verbosity=0)
+        response = admin_client.get(reverse("admin:index"))
+
+    assert response.status_code == 200

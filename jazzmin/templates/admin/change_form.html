@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n admin_urls static admin_modify jazzmin %}
+{% load i18n l10n admin_urls static admin_modify jazzmin %}
 {% get_jazzmin_settings request as jazzmin_settings %}
 
 {% block extrastyle %}
@@ -49,6 +49,12 @@
         <form {% if has_file_field %}enctype="multipart/form-data" {% endif %}action="{{ form_url }}" method="post" id="{{ opts.model_name }}_form" novalidate>
             {% csrf_token %}
             {% block form_top %}{% endblock %}
+
+            {# Django 6.1+ actions with location=ActionLocation.CHANGE_FORM #}
+            {% if action_form and not is_popup %}
+                <div class="mb-3">{% include "admin/change_form_actions.html" with action_index=0 %}</div>
+                <input type="hidden" name="{{ action_checkbox_name }}" value="{{ original.pk|unlocalize }}">
+            {% endif %}
 
             {% if errors %}
                 <div class="alert alert-danger">
