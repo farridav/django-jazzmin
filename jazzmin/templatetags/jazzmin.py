@@ -12,6 +12,7 @@ from django.contrib.admin import ListFilter
 from django.contrib.admin.helpers import AdminForm, Fieldset, InlineAdminFormSet
 from django.contrib.admin.models import LogEntry
 from django.contrib.admin.sites import all_sites
+from django.contrib.admin.utils import flatten
 from django.contrib.admin.views.main import PAGE_VAR, ChangeList
 from django.contrib.auth import get_user_model
 from django.contrib.auth.context_processors import PermWrapper
@@ -97,7 +98,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
             )
 
     custom_links = {
-        app_name: make_menu(user, links, options, allow_appmenus=False)
+        app_name: make_menu(user, links, options, allow_appmenus=False, request=context.get("request"))
         for app_name, links in options.get("custom_links", {}).items()
     }
 
@@ -120,17 +121,24 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
     return menu
 
 
-@register.simple_tag
-def get_top_menu(user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
+@register.simple_tag(takes_context=True)
+def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
     """
     Produce the menu for the top nav bar
     """
     options = get_settings()
-    return make_menu(user, options.get("topmenu_links", []), options, allow_appmenus=True, admin_site=admin_site)
+    return make_menu(
+        user,
+        options.get("topmenu_links", []),
+        options,
+        allow_appmenus=True,
+        admin_site=admin_site,
+        request=context.get("request"),
+    )
 
 
-@register.simple_tag
-def get_user_menu(user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
+@register.simple_tag(takes_context=True)
+def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
     """
     Produce the menu for the user dropdown
     """
@@ -141,6 +149,7 @@ def get_user_menu(user: AbstractUser, admin_site: str = "admin") -> list[dict[st
         options,
         allow_appmenus=False,
         admin_site=admin_site,
+        request=context.get("request"),
     )
 
 
@@ -370,6 +379,16 @@ def get_sections(
         )
 
     return fieldsets
+
+
+@register.filter
+def has_errors(section: Fieldset | InlineAdminFormSet) -> bool:
+    """
+    Whether a change form section (a fieldset or an inline) has validation errors, so its tab can say so
+    """
+    if isinstance(section, InlineAdminFormSet):
+        return bool(section.formset.total_error_count())
+    return any(name in section.form.errors for name in flatten(section.fields))
 
 
 @register.filter
