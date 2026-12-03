@@ -23,10 +23,10 @@ class Command(BaseCommand):
 
     def handle(self, *args: Any, **options: Any) -> None:
         for Model in [Group, User, Library, Author, Book, BookLoan, Genre]:
-            Model.objects.all().delete()
+            Model._default_manager.all().delete()
 
-        library = LibraryFactory()
-        UserFactory(
+        library = LibraryFactory.create()
+        UserFactory.create(
             username="test@test.com",
             email="test@test.com",
             password="test",
@@ -39,6 +39,6 @@ class Command(BaseCommand):
 
         for author in AuthorFactory.create_batch(10):
             for book in BookFactory.create_batch(5, author=author, library=library):
-                BookLoanFactory(book=book, borrower=choice(users))
+                BookLoanFactory.create(book=book, borrower=choice(users))
 
         self.stdout.write("All Data reset")

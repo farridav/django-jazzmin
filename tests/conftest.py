@@ -3,10 +3,10 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
-import reversion
 from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings
+from reversion.revisions import create_revision
 
 from .test_app.library.extras.models import Publisher, Review, Shelf
 from .test_app.library.factories import BookFactory
@@ -14,7 +14,7 @@ from .test_app.library.factories import BookFactory
 
 @pytest.fixture
 def change_form_context(admin_client: Client) -> Iterator[Any]:
-    book = BookFactory()
+    book = BookFactory.create()
     url = reverse("admin:books_book_change", args=(book.pk,))
     response = admin_client.get(url)
     yield response.context
@@ -36,7 +36,7 @@ def third_party_urls(db: None) -> dict[str, str]:
     shelf = Shelf.objects.create(name="Top")
     shelf.name = "Top shelf"
     shelf.save()
-    with reversion.create_revision():
+    with create_revision():
         review = Review.objects.create(text="Lovely")
 
     return {

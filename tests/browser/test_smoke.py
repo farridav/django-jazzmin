@@ -20,7 +20,7 @@ SIDEBAR_COLLAPSED = re.compile(r"\bsidebar-collapse\b")
 
 @pytest.fixture
 def book() -> Book:
-    return BookFactory()
+    return BookFactory.create()
 
 
 @pytest.mark.parametrize(
@@ -74,7 +74,7 @@ def test_related_modal_lookup_fills_raw_id(
     visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
 ) -> None:
     custom_jazzmin_settings["related_modal_active"] = True
-    author = AuthorFactory()
+    author = AuthorFactory.create()
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
     page.click("#lookup_id_author")

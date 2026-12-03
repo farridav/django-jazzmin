@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from collections.abc import Callable
 from typing import Any, TypeVar
@@ -36,7 +38,9 @@ def order_with_respect_to(original: list[T], reference: list[Any], getter: Calla
     return [y for x, y in sorted(zip(ranking, original), key=lambda x: x[0])]
 
 
-def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = False, **kwargs: str) -> str:
+def get_admin_url(
+    instance: str | type[Model] | Model, admin_site: str = "admin", from_app: bool = False, **kwargs: str
+) -> str:
     """
     Return the admin URL for the given instance, model class or <app>.<model> string
     """
@@ -52,18 +56,18 @@ def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = Fal
             )
 
         # Model class
-        elif instance.__class__ == ModelBase:
-            app_label, model_name = instance._meta.app_label, instance._meta.model_name
+        elif isinstance(instance, ModelBase):
+            opts = instance._meta
             url = reverse(
-                f"admin:{app_label}_{model_name}_changelist",
+                f"admin:{opts.app_label}_{opts.model_name}_changelist",
                 current_app=admin_site,
             )
 
         # Model instance
-        elif instance.__class__.__class__ == ModelBase and isinstance(instance, instance.__class__):
-            app_label, model_name = instance._meta.app_label, instance._meta.model_name
+        elif isinstance(instance, Model):
+            opts = instance._meta
             url = reverse(
-                f"admin:{app_label}_{model_name}_change",
+                f"admin:{opts.app_label}_{opts.model_name}_change",
                 args=(instance.pk,),
                 current_app=admin_site,
             )
@@ -101,13 +105,13 @@ def get_custom_url(url: str, admin_site: str = "admin") -> str:
         return "#" + url
 
 
-def get_model_meta(model_str: str) -> None | Options:
+def get_model_meta(model_str: str) -> None | Options[Model]:
     """
     Get model meta class
     """
     try:
         app, model = model_str.split(".")
-        model_klass: Model = apps.get_registered_model(app, model)
+        model_klass: type[Model] = apps.get_registered_model(app, model)
         return model_klass._meta
     except (ValueError, LookupError):
         return None

@@ -52,7 +52,7 @@ def test_changeform_templates(
     All changeform config values use the correct templates
     """
     custom_jazzmin_settings["changeform_format"] = config_value
-    book = BookFactory()
+    book = BookFactory.create()
     url = reverse("admin:books_book_change", args=(book.pk,))
 
     response = admin_client.get(url)
@@ -69,8 +69,8 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
         {"changeform_format": "vertical_tabs", "changeform_format_overrides": {"books.book": "carousel"}}
     )
 
-    user = UserFactory()
-    book = BookFactory()
+    user = UserFactory.create()
+    book = BookFactory.create()
 
     books_url = reverse("admin:books_book_change", args=(book.pk,))
     users_url = reverse("admin:auth_user_change", args=(user.pk,))
@@ -90,7 +90,7 @@ def test_changeform_template_default(admin_client: Client, custom_jazzmin_settin
     The horizontal_tabs template is used by default
     """
     assert custom_jazzmin_settings["changeform_format"] == "horizontal_tabs"
-    book = BookFactory()
+    book = BookFactory.create()
 
     books_url = reverse("admin:books_book_change", args=(book.pk,))
 
@@ -104,7 +104,7 @@ def test_changeform_single(admin_client: Client, monkeypatch: pytest.MonkeyPatch
     """
     The single template is used when the modeladmin has no fieldsets, or inlines
     """
-    book = BookFactory()
+    book = BookFactory.create()
     books_url = reverse("admin:books_book_change", args=(book.pk,))
     monkeypatch.setattr(BookAdmin, "fieldsets", None)
     monkeypatch.setattr(BookAdmin, "inlines", [])
@@ -126,4 +126,4 @@ def test_changeform_section_ordering(change_form_context: Any, order: tuple[str,
     admin_form.model_admin.jazzmin_section_order = order
     fieldsets = get_sections(admin_form, inline_formsets)
 
-    assert tuple(x.name for x in fieldsets) == order
+    assert tuple(getattr(x, "name") for x in fieldsets) == order

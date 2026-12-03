@@ -68,8 +68,8 @@ def test_permissions_on_custom_links(client: Client, custom_jazzmin_settings: di
     """
     we honour permissions for the rendering of custom links
     """
-    user = UserFactory()
-    user2 = UserFactory(permissions=("books.view_book",))
+    user = UserFactory.create()
+    user2 = UserFactory.create(permissions=("books.view_book",))
 
     url = reverse("admin:index")
 

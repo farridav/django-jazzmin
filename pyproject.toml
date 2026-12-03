@@ -138,6 +138,19 @@ strict = true
 warn_unreachable = true
 explicit_package_bases = true
 plugins = ["mypy_django_plugin.main"]
+# Their decorators and managers are untyped, and a stub can't be supplied
+untyped_calls_exclude = ["reversion", "simple_history"]
+
+# The test app's third-party admin integrations ship no type information
+[[tool.mypy.overrides]]
+module = [
+    "easy_thumbnails.*",
+    "filer.*",
+    "import_export.*",
+    "reversion.*",
+    "simple_history.*",
+]
+follow_untyped_imports = true
 
 [tool.django-stubs]
 django_settings_module = "tests.test_app.library.settings"

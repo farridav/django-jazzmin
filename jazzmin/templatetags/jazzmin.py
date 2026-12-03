@@ -8,7 +8,7 @@ from collections.abc import Callable
 from typing import Any
 
 from django.conf import settings
-from django.contrib.admin import ListFilter
+from django.contrib.admin import ListFilter, ModelAdmin
 from django.contrib.admin.helpers import AdminForm, Fieldset, InlineAdminFormSet
 from django.contrib.admin.models import LogEntry
 from django.contrib.admin.sites import all_sites
@@ -18,14 +18,14 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.auth.models import AbstractUser
 from django.core.handlers.wsgi import WSGIRequest
-from django.db.models.base import ModelBase
+from django.db.models.base import Model
 from django.http import HttpRequest
 from django.template import Context, Library
 from django.template.defaultfilters import capfirst
 from django.template.loader import get_template
 from django.templatetags.static import static
 from django.utils.html import escape
-from django.utils.safestring import SafeText, mark_safe
+from django.utils.safestring import mark_safe
 from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
@@ -89,7 +89,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
     options = get_settings()
     ordering = [x.lower() for x in options.get("order_with_respect_to", [])]
     installed_apps = get_installed_apps()
-    available_apps: list[dict[str, Any]] = copy.deepcopy(context.get(using, []))
+    available_apps: list[dict[str, Any]] = copy.deepcopy(context.get(using) or [])
 
     for app_label in options.get("custom_links", {}):
         if app_label.lower() not in installed_apps:
@@ -162,7 +162,7 @@ def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
 
     # Admin views set current_app to the serving site's name; fall back to the default site elsewhere
     sites = {x.name: x for x in all_sites}
-    admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin", {})
+    admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin")
     if not settings["site_title"]:
         settings["site_title"] = getattr(admin_site, "site_title", None)
 
@@ -262,7 +262,7 @@ def admin_extra_filters(cl: ChangeList) -> dict[str, Any]:
 
 
 @register.simple_tag
-def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> SafeText:
+def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> str:
     """
     Render out our list filter in a dropdown friendly format, for use by filter.html, see original implementation here
 
@@ -270,13 +270,13 @@ def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> SafeText:
 
     """
     tpl = get_template(spec.template)
-    choices = list(spec.choices(cl))
+    choices = [dict(choice) for choice in spec.choices(cl)]
     field_key = get_filter_id(spec)
     matched_key = field_key
 
     for choice in choices:
         qs = choice.get("query_string")
-        if not qs:
+        if not qs or not isinstance(qs, str):
             continue
 
         value = ""
@@ -307,7 +307,7 @@ def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> SafeText:
 
 
 @register.simple_tag
-def jazzy_admin_url(value: str | ModelBase, admin_site: str = "admin") -> str:
+def jazzy_admin_url(value: str | type[Model] | Model, admin_site: str = "admin") -> str:
     """
     Get the admin url for a given object
     """
@@ -334,18 +334,17 @@ def get_sections(
     """
     Get and sort all of the sections that need rendering out in a change form
     """
-    fieldsets = list(admin_form)
+    fieldsets: list[Fieldset | InlineAdminFormSet] = list(admin_form)
 
     # Make inlines behave like formsets
     for fieldset in inline_admin_formsets:
-        fieldset.name = capfirst(fieldset.opts.verbose_name_plural)
-        fieldset.is_inline = True
+        setattr(fieldset, "name", capfirst(fieldset.opts.verbose_name_plural))
+        setattr(fieldset, "is_inline", True)
         fieldsets.append(fieldset)
 
-    if hasattr(admin_form.model_admin, "jazzmin_section_order"):
-        fieldsets = order_with_respect_to(
-            fieldsets, admin_form.model_admin.jazzmin_section_order, getter=lambda x: x.name
-        )
+    section_order = getattr(admin_form.model_admin, "jazzmin_section_order", None)
+    if section_order is not None:
+        fieldsets = order_with_respect_to(fieldsets, section_order, getter=lambda x: getattr(x, "name"))
 
     return fieldsets
 
@@ -357,7 +356,7 @@ def has_errors(section: Fieldset | InlineAdminFormSet) -> bool:
     """
     if isinstance(section, InlineAdminFormSet):
         return bool(section.formset.total_error_count())
-    return any(name in section.form.errors for name in flatten(section.fields))
+    return any(name in section.form.errors for name in flatten(getattr(section, "fields")))
 
 
 @register.filter
@@ -380,9 +379,11 @@ def get_changeform_template(adminform: AdminForm) -> str:
     """
     options = get_settings()
     has_fieldsets = has_fieldsets_check(adminform)
-    inlines = adminform.model_admin.inlines
+    model_admin = adminform.model_admin
+    assert isinstance(model_admin, ModelAdmin)
+    inlines = model_admin.inlines
     has_inlines = inlines and len(inlines) > 0
-    model = adminform.model_admin.model
+    model = model_admin.model
     model_name = f"{model._meta.app_label}.{model._meta.model_name}".lower()
 
     changeform_format = options.get("changeform_format", "")
@@ -521,7 +522,7 @@ def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C
 
 
 @register.filter
-def style_bold_first_word(message: str) -> SafeText:
+def style_bold_first_word(message: str) -> str:
     """
     Wraps first word in a message with <strong> HTML element
     """

@@ -1,9 +1,13 @@
+from __future__ import annotations
+
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from bs4 import BeautifulSoup, Tag
-from django.http import HttpResponse
 from faker import Faker
+
+if TYPE_CHECKING:
+    from django.test.client import _MonkeyPatchedWSGIResponse as TestResponse
 
 fake = Faker()
 
@@ -16,7 +20,7 @@ def as_tag(found: object) -> Tag:
     return found
 
 
-def parse_sidemenu(response: HttpResponse) -> dict[str, list[Any]]:
+def parse_sidemenu(response: TestResponse) -> dict[str, list[Any]]:
     """
     Convert the side menu to a dict keyed on app label, containing a list of links
     """
@@ -35,7 +39,7 @@ def parse_sidemenu(response: HttpResponse) -> dict[str, list[Any]]:
     return menu
 
 
-def parse_topmenu(response: HttpResponse) -> list[dict[str, Any]]:
+def parse_topmenu(response: TestResponse) -> list[dict[str, Any]]:
     """
     Convert the top menu to a list of dicts representing menus, items with submenus will have key 'children'
     """
@@ -59,7 +63,7 @@ def parse_topmenu(response: HttpResponse) -> list[dict[str, Any]]:
     return menu
 
 
-def parse_usermenu(response: HttpResponse) -> list[dict[str, Any]]:
+def parse_usermenu(response: TestResponse) -> list[dict[str, Any]]:
     """
     Convert the user menu to a list of dicts representing menus
     """
@@ -73,14 +77,14 @@ def parse_usermenu(response: HttpResponse) -> list[dict[str, Any]]:
     return menu
 
 
-def templates_used(response: HttpResponse) -> set[str]:
+def templates_used(response: TestResponse) -> set[str]:
     """
     Names of the templates a response rendered, ignoring Django's form widget internals (which vary by Django version)
     """
-    return {t.name for t in response.templates if not t.name.startswith("django/forms/")}
+    return {t.name for t in response.templates if t.name is not None and not t.name.startswith("django/forms/")}
 
 
-def form_data(response: HttpResponse, form_id: str) -> dict[str, Any]:
+def form_data(response: TestResponse, form_id: str) -> dict[str, Any]:
     """
     The data a browser would submit for the given form, as rendered
     """

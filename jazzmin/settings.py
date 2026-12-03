@@ -221,7 +221,7 @@ def get_settings() -> dict[str, Any]:
 
             model_meta = get_model_meta(search_model)
             if model_meta:
-                jazzmin_search_model["search_name"] = capfirst(model_meta.verbose_name_plural)
+                jazzmin_search_model["search_name"] = str(capfirst(model_meta.verbose_name_plural))
             else:
                 jazzmin_search_model["search_name"] = search_model.split(".")[-1] + "s"
             jazzmin_settings["search_models_parsed"].append(jazzmin_search_model)

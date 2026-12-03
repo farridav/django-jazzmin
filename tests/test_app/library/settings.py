@@ -2,7 +2,11 @@ import os
 from typing import Any
 
 import django
+import django_stubs_ext
 from django.conf.global_settings import LANGUAGES as DJANGO_LANGUAGES
+
+# Lets the test app subscript Django generics (ModelAdmin[Book]) at runtime
+django_stubs_ext.monkeypatch()
 
 ###################
 # Django Settings #
