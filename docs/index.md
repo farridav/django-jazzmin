@@ -19,13 +19,21 @@ customise, including a built-in UI customizer
 
 ## Demo
 
-You can view the demo app by cloning the repository, and running the following commands:
+Live demo https://django-jazzmin-test.onrender.com
+
+**Username**: test@test.com
+
+**Password**: test
+
+*Note: Data resets nightly*
+
+*Note: ☕ If the app seems sleepy, give it a minute - it's just having its power nap on the free tier.*
+
+You can also view the demo app by cloning the repository, and running the following commands:
 
 ```bash
-    poetry install
- ./tests/test_app/manage.py migrate
- ./tests/test_app/manage.py reset
- ./tests/test_app/manage.py runserver_plus
+make deps
+make test_app
 ```
 
 ## Screenshots
