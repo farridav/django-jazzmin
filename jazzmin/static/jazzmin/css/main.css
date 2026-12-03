@@ -386,3 +386,12 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     align-items: center;
     padding-inline-start: 0.5rem;
 }
+
+
+/* ============================================================================
+   UI TWEAKS - AdminLTE 3's small text, which AdminLTE 4 dropped
+   ========================================================================== */
+.text-sm {
+    --bs-body-font-size: 0.8125rem;
+    font-size: 0.8125rem;
+}

@@ -1,5 +1,6 @@
 import copy
 import logging
+import re
 from typing import Any
 
 from django.conf import settings
@@ -113,7 +114,7 @@ DEFAULT_UI_TWEAKS: dict[str, Any] = {
     "brand_small_text": False,
     # brand/logo background colour
     "brand_colour": False,
-    # Link colour
+    # Primary colour for links and buttons, from the AdminLTE 3 palette (accent-teal, accent-navy, accent-olive...)
     "accent": "accent-primary",
     # topmenu colour
     "navbar": "navbar-white navbar-light",
@@ -121,26 +122,16 @@ DEFAULT_UI_TWEAKS: dict[str, Any] = {
     "no_navbar_border": False,
     # Make the top navbar sticky, keeping it in view as you scroll
     "navbar_fixed": False,
-    # Whether to constrain the page to a box (leaving big margins at the side)
-    "layout_boxed": False,
     # Make the footer sticky, keeping it in view all the time
     "footer_fixed": False,
-    # Make the sidebar sticky, keeping it in view as you scroll
-    "sidebar_fixed": False,
     # sidemenu colour
     "sidebar": "sidebar-dark-primary",
     # sidemenu small text
     "sidebar_nav_small_text": False,
-    # Disable expanding on hover of collapsed sidebar
-    "sidebar_disable_expand": False,
     # Indent child menu items on sidebar
     "sidebar_nav_child_indent": False,
     # Use a compact sidebar
     "sidebar_nav_compact_style": False,
-    # Use the AdminLTE2 style sidebar
-    "sidebar_nav_legacy_style": False,
-    # Use a flat style sidebar
-    "sidebar_nav_flat_style": False,
     # Bootstrap theme to use (default, or from bootswatch, see THEMES below)
     "theme": "default",
     # Default color scheme: "light", "dark", or "auto" (follow prefers-color-scheme).
@@ -279,10 +270,9 @@ def get_ui_tweaks() -> dict[str, Any]:
     raw_tweaks.pop("dark_mode_theme", None)
     tweaks.pop("dark_mode_theme", None)
 
-    # These options dont work well together
-    if tweaks.get("layout_boxed"):
-        tweaks.pop("navbar_fixed", None)
-        tweaks.pop("footer_fixed", None)
+    for key in ("layout_boxed", "sidebar_disable_expand", "sidebar_nav_legacy_style", "sidebar_nav_flat_style"):
+        if tweaks.pop(key, None):
+            logger.warning(f"JAZZMIN_UI_TWEAKS['{key}'] has no AdminLTE 4 equivalent and is ignored")
 
     bool_map = {
         "navbar_small_text": "text-sm",
@@ -291,21 +281,21 @@ def get_ui_tweaks() -> dict[str, Any]:
         "brand_small_text": "text-sm",
         "sidebar_nav_small_text": "text-sm",
         "no_navbar_border": "border-bottom-0",
-        "sidebar_disable_expand": "sidebar-no-expand",
-        "sidebar_nav_child_indent": "nav-child-indent",
+        "sidebar_nav_child_indent": "nav-indent",
         "sidebar_nav_compact_style": "nav-compact",
-        "sidebar_nav_legacy_style": "nav-legacy",
-        "sidebar_nav_flat_style": "nav-flat",
-        "layout_boxed": "layout-boxed",
-        "sidebar_fixed": "layout-fixed",
-        "navbar_fixed": "layout-navbar-fixed",
-        "footer_fixed": "layout-footer-fixed",
+        "navbar_fixed": "fixed-header",
+        "footer_fixed": "fixed-footer",
         "actions_sticky_top": "sticky-top",
     }
 
     for key, value in bool_map.items():
         if key in tweaks:
             tweaks[key] = value
+
+    navbar_classes, navbar_theme = _translate_navbar(tweaks.get("navbar", ""))
+    sidebar_theme, sidebar_style = _translate_sidebar(tweaks.get("sidebar", ""))
+    tweaks["navbar"] = navbar_classes
+    tweaks["brand_colour"], brand_theme = _translate_navbar(tweaks.get("brand_colour", ""))
 
     def classes(*args: str) -> str:
         return " ".join([tweaks.get(arg, "") for arg in args]).strip()
@@ -326,24 +316,73 @@ def get_ui_tweaks() -> dict[str, Any]:
         "raw": raw_tweaks,
         "theme": {"name": theme},
         "default_theme_mode": default_theme_mode,
-        "sidebar_classes": classes("sidebar", "sidebar_disable_expand"),
+        "accent": _translate_accent(tweaks.get("accent", "")),
+        "sidebar_theme": sidebar_theme,
+        "sidebar_style": sidebar_style,
+        "navbar_theme": navbar_theme,
         "navbar_classes": classes("navbar", "no_navbar_border", "navbar_small_text"),
-        "body_classes": classes(
-            "accent", "body_small_text", "navbar_fixed", "footer_fixed", "sidebar_fixed", "layout_boxed"
-        )
-        + theme_body_classes,
+        "body_classes": classes("body_small_text", "navbar_fixed", "footer_fixed") + theme_body_classes,
         "actions_classes": classes("actions_sticky_top"),
         "sidebar_list_classes": classes(
             "sidebar_nav_small_text",
-            "sidebar_nav_flat_style",
-            "sidebar_nav_legacy_style",
             "sidebar_nav_child_indent",
             "sidebar_nav_compact_style",
         ),
         "brand_classes": classes("brand_small_text", "brand_colour"),
+        "brand_theme": brand_theme,
         "footer_classes": classes("footer_small_text"),
         "button_classes": tweaks["button_classes"],
         "theme_list": THEMES,
     }
 
     return ret
+
+
+# AdminLTE 3 colour names whose text needs to be dark rather than white
+LIGHT_COLOURS = {"light", "white", "warning", "yellow", "lime"}
+
+
+def _translate_navbar(value: str) -> tuple[str, str]:
+    """
+    Turn AdminLTE 3 navbar classes (navbar-dark navbar-primary) into Bootstrap 5 classes and a data-bs-theme
+    value, so text contrasts with the colour. White/light without a colour follows the colour mode.
+    """
+    classes, theme, colour = [], "", ""
+    for token in value.split():
+        if token == "navbar-dark":
+            theme = "dark"
+        elif token in ("navbar-light", "navbar-white"):
+            theme = theme or "light"
+        elif token.startswith("navbar-"):
+            colour = token.removeprefix("navbar-")
+            classes.append("bg-" + colour)
+        else:
+            classes.append(token)
+    if not colour:
+        theme = "dark" if theme == "dark" else ""
+    elif not theme:
+        theme = "light" if colour in LIGHT_COLOURS else "dark"
+    return " ".join(classes), theme
+
+
+def _translate_sidebar(value: str) -> tuple[str, str]:
+    """
+    Turn an AdminLTE 3 sidebar class (sidebar-dark-primary) into a data-bs-theme value and the CSS variables
+    that colour the active menu item. A light sidebar follows the colour mode.
+    """
+    match = re.fullmatch(r"sidebar-(dark|light)-(\w+)", value)
+    theme, colour = match.groups() if match else ("dark", "")
+    text = "#1f2d3d" if colour in LIGHT_COLOURS else "#fff"
+    style = (
+        f"--lte-sidebar-menu-active-bg: var(--bs-{colour}); --lte-sidebar-menu-active-color: {text};" if colour else ""
+    )
+    return ("dark" if theme == "dark" else ""), style
+
+
+def _translate_accent(value: str) -> str:
+    """
+    Turn an AdminLTE 3 accent class (accent-teal) into AdminLTE 4's data-lte-primary value, which makes that colour
+    Bootstrap's primary. accent-primary is the default, so needs nothing.
+    """
+    colour = value.removeprefix("accent-")
+    return "" if colour in ("", "primary") else colour

@@ -6,7 +6,7 @@
 
 <!DOCTYPE html>
 {# default_theme_mode is the declared default; a visitor's own choice, stored by AdminLTE's ColorMode, wins #}
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,8 @@
 
     <!-- Bootswatch theme -->
     <link rel="stylesheet" {% if jazzmin_ui.theme.name != 'default' %}href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}"{% endif %} id="jazzmin-theme" data-theme-base="{% static 'vendor/bootswatch' %}" data-theme-file="bootstrap{{ min_css }}" />
+    {# AdminLTE 3's colour names (navy, lightblue, olive...), used by the UI tweaks #}
+    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors-v3"|add:min_css %}">
     {% if jazzmin_settings.show_theme_chooser %}
     <script>
         (function() {
@@ -67,7 +69,7 @@
 
     {% if not is_popup %}
         {% block top_navbar %}
-        <nav class="app-header navbar navbar-expand {{ jazzmin_ui.navbar_classes }}" id="jazzy-navbar">
+        <nav class="app-header navbar navbar-expand {{ jazzmin_ui.navbar_classes }}" id="jazzy-navbar"{% if jazzmin_ui.navbar_theme %} data-bs-theme="{{ jazzmin_ui.navbar_theme }}"{% endif %}>
         <div class="container-fluid">
             <ul class="navbar-nav">
 
@@ -227,9 +229,9 @@
         {% if jazzmin_settings.show_sidebar %}
             {% get_side_menu as side_menu_list %}
 
-            <aside class="app-sidebar bg-body-secondary shadow {{ jazzmin_ui.sidebar_classes }}" id="jazzy-sidebar" data-bs-theme="dark">
-                <div class="sidebar-brand">
-                    <a href="{% url 'admin:index' %}" class="brand-link {{ jazzmin_ui.brand_classes }}" id="jazzy-logo">
+            <aside class="app-sidebar bg-body-secondary shadow" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}{% if jazzmin_ui.sidebar_style %} style="{{ jazzmin_ui.sidebar_style }}"{% endif %}>
+                <div class="sidebar-brand {{ jazzmin_ui.brand_classes }}"{% if jazzmin_ui.brand_theme %} data-bs-theme="{{ jazzmin_ui.brand_theme }}"{% endif %}>
+                    <a href="{% url 'admin:index' %}" class="brand-link" id="jazzy-logo">
                         <img src="{% static jazzmin_settings.site_logo %}" alt="{{ jazzmin_settings.site_header }} Logo" class="{{ jazzmin_settings.site_logo_classes }} brand-image opacity-75 shadow">
                         <span class="brand-text fw-light">{{ jazzmin_settings.site_brand }}</span>
                     </a>

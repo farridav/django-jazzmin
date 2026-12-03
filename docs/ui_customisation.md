@@ -16,6 +16,31 @@ that allows you to customise the interface.
 When your happy with your customisations, press the "Show Code" button, and it will give you a code snippet to put
 into your settings that will persist these customisations beyond page refresh.
 
+## Colours and layout
+
+Everything is optional; leave `JAZZMIN_UI_TWEAKS` out and you get a dark sidebar, a header that follows light/dark mode,
+and Bootstrap's blue. The colour names are AdminLTE's palette: the Bootstrap ones (`primary`, `success`, `info`,
+`warning`, `danger`, `secondary`, `dark`, `light`) plus `navy`, `lightblue`, `olive`, `lime`, `fuchsia`, `maroon`,
+`teal`, `orange`, `purple`, `pink`, `indigo`, `cyan`, `red`, `green`, `yellow`, `blue` and `gray`.
+
+```python
+JAZZMIN_UI_TWEAKS = {
+    "accent": "accent-teal",                  # primary colour for links, buttons and badges
+    "navbar": "navbar-dark navbar-primary",   # header: colour, and dark or light text
+    "sidebar": "sidebar-dark-teal",           # sidebar: dark or light, and the active item's colour
+    "brand_colour": "navbar-navy",            # background behind the logo
+    "navbar_fixed": True,                     # keep the header in view while scrolling
+    "footer_fixed": True,                     # keep the footer in view
+    "sidebar_nav_child_indent": True,         # indent child menu items
+    "sidebar_nav_compact_style": True,        # tighter sidebar menu
+    "body_small_text": True,                  # also navbar_, footer_, brand_ and sidebar_nav_small_text
+    "no_navbar_border": True,
+    "actions_sticky_top": True,               # keep the change form's save buttons in view
+}
+```
+
+A light navbar or sidebar follows the visitor's light/dark mode, so it stays readable either way.
+
 ## Themes
 
 With the ui customiser enabled (see above), you can try out different bootswatch themes, and combine the theme with our

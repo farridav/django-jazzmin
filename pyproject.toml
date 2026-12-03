@@ -65,6 +65,8 @@ dev = [
 ]
 
 [tool.uv]
+# Dev lock only: soupsieve's security fixes need Python 3.11.5+, and nobody develops on 3.11.0-3.11.4
+environments = ["python_full_version >= '3.11.5'"]
 # Test PyPI index for pre-release publishing
 [[tool.uv.index]]
 name = "testpypi"
