@@ -364,6 +364,9 @@ for a practical example.
 Render django related popups inside a modal using `"related_modal_active": True` instead of the old popup window,
 defaults to `False`
 
+The modal loads the admin page in an iframe, so you need `X_FRAME_OPTIONS = "SAMEORIGIN"` in your settings. Django's
+default of `"DENY"` makes the browser refuse to show it. Jazzmin leaves that setting to you rather than loosening it.
+
 ![Related Modal](./img/related_modal_bootstrap.png)
 
 ### Adding extra actions to model's form view

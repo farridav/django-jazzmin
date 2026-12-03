@@ -110,6 +110,9 @@ if DEBUG and not TEST:
 ########################
 # Third party settings #
 ########################
+# The related modal loads admin pages in an iframe
+X_FRAME_OPTIONS = "SAMEORIGIN"
+
 JAZZMIN_SETTINGS: Dict[str, Any] = {
     # title of the window (Will default to current_admin_site.site_title if absent or None)
     "site_title": "Library Admin",

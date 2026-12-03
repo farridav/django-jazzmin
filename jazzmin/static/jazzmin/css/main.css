@@ -31,6 +31,29 @@ html[data-bs-theme="dark"] .login-logo .logo-dark { display: inline; }
     display: none !important;
 }
 
+/* Default navbar background, left without !important so a bg-* class from the navbar UI tweak wins */
+.app-header {
+    background-color: var(--bs-body-bg);
+}
+
+/* Django's admin JS toggles .hidden, which is defined in admin/css/base.css, and we don't load that */
+.hidden {
+    display: none !important;
+}
+
+/* ============================================================================
+   RELATED MODAL - popups load in an iframe, which has no size of its own
+   ========================================================================== */
+iframe.related-iframe {
+    width: 100%;
+    height: 450px;
+}
+
+/* The iframe is narrow enough for AdminLTE's mobile sidebar overlay, which would cover the page and eat clicks */
+.popup .sidebar-overlay {
+    display: none;
+}
+
 /* Django's .form-row conflicts with Bootstrap - ensure table display */
 .table tr.form-row {
     display: table-row;

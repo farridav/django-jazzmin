@@ -13,7 +13,7 @@ from .utils import form_data, templates_used
 @pytest.mark.django_db
 def test_login(client, admin_user):
     """
-    We can render the login page
+    We can render the login page, and logging in lands us on the dashboard
     """
     url = reverse("admin:login")
 
@@ -22,14 +22,10 @@ def test_login(client, admin_user):
     assert response.status_code == 200
     assert templates_used(response) == {"admin/login.html", "registration/base.html"}
 
-    response = client.post(
-        url + "?next=/admin/",
-        data={"username": admin_user.username, "password": "password"},
-        follow=True,
-    )
+    next_url = BeautifulSoup(response.content, "html.parser").find("input", attrs={"name": "next"})["value"]
+    response = client.post(url, data={"username": admin_user.username, "password": "password", "next": next_url})
 
-    assert response.status_code == 200
-    assert "dashboard" in response.content.decode()
+    assert response.url == reverse("admin:index")
 
 
 @pytest.mark.django_db
