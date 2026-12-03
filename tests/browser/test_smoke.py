@@ -140,3 +140,11 @@ def test_sidebar_starts_closed_on_mobile(visit, page):
     page = visit(reverse("admin:index"))
 
     expect(page.locator("#jazzy-sidebar")).not_to_be_in_viewport()
+
+
+def test_filter_horizontal_is_not_flagged_invalid(visit):
+    # Django's selector probes checkValidity() as it initialises, which AdminLTE used to report as an error
+    page = visit(reverse("admin:auth_group_add"))
+
+    expect(page.locator(".selector .is-invalid")).to_have_count(0)
+    expect(page.locator(".selector .invalid-feedback")).to_have_count(0)

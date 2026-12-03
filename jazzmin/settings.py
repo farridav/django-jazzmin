@@ -162,7 +162,8 @@ DEFAULT_UI_TWEAKS: dict[str, Any] = {
 #  simplex sketchy slate solar spacelab superhero united vapor yeti zephyr
 THEMES = {
     # light themes
-    "default": "vendor/bootswatch/default/bootstrap.min.css",
+    # Bootstrap as bundled in AdminLTE, so there is no stylesheet to add
+    "default": None,
     "brite": "vendor/bootswatch/brite/bootstrap.min.css",
     "cerulean": "vendor/bootswatch/cerulean/bootstrap.min.css",
     "cosmo": "vendor/bootswatch/cosmo/bootstrap.min.css",
@@ -324,7 +325,7 @@ def get_ui_tweaks() -> dict[str, Any]:
 
     ret = {
         "raw": raw_tweaks,
-        "theme": {"name": theme, "src": static(THEMES[theme])},
+        "theme": {"name": theme, "src": static(src) if (src := THEMES[theme]) else None},
         "default_theme_mode": default_theme_mode,
         "sidebar_classes": classes("sidebar", "sidebar_disable_expand"),
         "navbar_classes": classes("navbar", "no_navbar_border", "navbar_small_text"),
