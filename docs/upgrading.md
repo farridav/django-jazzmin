@@ -1,3 +1,4 @@
+<!-- {% raw %} -->
 # Upgrading
 
 Most upgrades need nothing from you. This page lists the ones that do.
@@ -17,3 +18,4 @@ Most upgrades need nothing from you. This page lists the ones that do.
 - **The side menu block is now `nav-sidebar`.** It was called `sidebar`, which in Django means the content sidebar, so third-party templates that emptied `sidebar` (django-filer's, for one) removed jazzmin's menu. If you override `{% block sidebar %}` in your own `admin/base_site.html` to change the menu, rename it to `nav-sidebar`.
 - **django-filer and django-import-export use their own templates.** Jazzmin's copies had fallen behind both apps, so they're gone, and jazzmin themes the apps' own pages instead. If you extended jazzmin's `admin/filer/...` or `admin/import_export/import.html` / `export.html`, extend the app's templates instead.
 - **Templates that moved.** The change list renders its search and filters through `admin/search_form.html`, as Django's does, and the pagination markup now lives in `admin/pagination.html`. If you override either, compare yours with the new ones. Jazzmin no longer ships `admin/popup_response.html`; Django's own is used.
+<!-- {% endraw %} -->
