@@ -59,3 +59,17 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(settings, caplog):
     get_ui_tweaks()
 
     assert "layout_boxed" in caplog.text
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "show_ui_builder,cookie,applied",
+    [(True, '{"navbar": "navbar-navy"}', True), (False, '{"navbar": "navbar-navy"}', False), (True, "not json", False)],
+)
+def test_ui_builder_cookie_previews_tweaks(admin_client, custom_jazzmin_settings, show_ui_builder, cookie, applied):
+    custom_jazzmin_settings["show_ui_builder"] = show_ui_builder
+    admin_client.cookies["jazzmin_ui_tweaks"] = cookie
+
+    navbar = render_index(admin_client).select_one("#jazzy-navbar")
+
+    assert ("bg-navy" in navbar["class"]) is applied

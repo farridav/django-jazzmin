@@ -395,3 +395,26 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     --bs-body-font-size: 0.8125rem;
     font-size: 0.8125rem;
 }
+
+
+/* ============================================================================
+   UI BUILDER - colour swatches
+   ========================================================================== */
+.jazzy-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.jazzy-swatches button {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}
+
+.jazzy-swatches button.active {
+    outline: 2px solid var(--bs-emphasis-color);
+    outline-offset: 2px;
+}

@@ -252,10 +252,11 @@ def get_settings() -> dict[str, Any]:
     return jazzmin_settings
 
 
-def get_ui_tweaks() -> dict[str, Any]:
+def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
     raw_tweaks = copy.deepcopy(DEFAULT_UI_TWEAKS)
     user_tweaks = getattr(settings, "JAZZMIN_UI_TWEAKS", {})
     raw_tweaks.update(user_tweaks)
+    raw_tweaks.update(overrides or {})
     tweaks = {x: y for x, y in raw_tweaks.items() if y not in (None, "", False)}
 
     # Backward compatibility: dark_mode_theme is removed; use default_theme_mode instead
@@ -333,10 +334,39 @@ def get_ui_tweaks() -> dict[str, Any]:
         "footer_classes": classes("footer_small_text"),
         "button_classes": tweaks["button_classes"],
         "theme_list": THEMES,
+        "colours": COLOURS,
     }
 
     return ret
 
+
+# AdminLTE 3's palette, as offered by the UI builder
+COLOURS = [
+    "primary",
+    "secondary",
+    "info",
+    "success",
+    "warning",
+    "danger",
+    "dark",
+    "light",
+    "navy",
+    "lightblue",
+    "indigo",
+    "purple",
+    "fuchsia",
+    "pink",
+    "maroon",
+    "red",
+    "orange",
+    "yellow",
+    "lime",
+    "olive",
+    "green",
+    "teal",
+    "cyan",
+    "gray",
+]
 
 # AdminLTE 3 colour names whose text needs to be dark rather than white
 LIGHT_COLOURS = {"light", "white", "warning", "yellow", "lime"}

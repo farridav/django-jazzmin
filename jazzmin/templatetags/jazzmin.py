@@ -163,12 +163,19 @@ def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
     return settings
 
 
-@register.simple_tag
-def get_jazzmin_ui_tweaks() -> dict[str, Any]:
+@register.simple_tag(takes_context=True)
+def get_jazzmin_ui_tweaks(context: Context) -> dict[str, Any]:
     """
-    Return Jazzmin ui tweaks
+    Return Jazzmin ui tweaks, with any the UI builder has saved for this staff user
     """
-    return get_ui_tweaks()
+    request = context.get("request")
+    overrides = None
+    if request and request.user.is_staff and get_settings()["show_ui_builder"]:
+        try:
+            overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
+        except ValueError:
+            pass
+    return get_ui_tweaks(overrides if isinstance(overrides, dict) else None)
 
 
 @register.simple_tag
