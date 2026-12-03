@@ -1,3 +1,7 @@
+// Pages without form media (some third-party admin views) never load Django's jquery.init.js
+window.django = window.django || {};
+django.jQuery = django.jQuery || jQuery;
+
 (function($) {
     'use strict';
 

@@ -27,6 +27,14 @@ INSTALLED_APPS = [
     # Our apps
     "tests.test_app.library.books.apps.BooksConfig",
     "tests.test_app.library.loans.apps.LoansConfig",
+    # Third-party apps jazzmin ships templates for
+    "tests.test_app.library.extras.apps.ExtrasConfig",
+    "import_export",
+    "filer",
+    "easy_thumbnails",
+    "solo",
+    "simple_history",
+    "reversion",
 ]
 
 MIDDLEWARE = [
