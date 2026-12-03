@@ -245,10 +245,6 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     width: 0;
 }
 
-#jazzy-sidebar .nav-sidebar > .nav-item {
-    width: 100%;
-}
-
 
 
 /* ============================================================================

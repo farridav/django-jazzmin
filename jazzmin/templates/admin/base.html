@@ -10,7 +10,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="x-ua-compatible" content="ie=edge">
     <!--  Prevent admin panel being crawled by search engines -->
     <meta name="robots" content="none, noarchive">
     <script src="{% static "jazzmin/js/colour-mode.js" %}"></script>
@@ -242,7 +241,7 @@
                     <div class="user-panel d-flex">
                         <div class="image">
                             {% if jazzmin_settings|has_jazzmin_setting:"user_avatar" %}
-                                <img src="{% get_user_avatar request.user %}" width="160px" class="rounded-circle elevation-2" alt="User Image">
+                                <img src="{% get_user_avatar request.user %}" width="160px" class="rounded-circle shadow-sm" alt="User Image">
                             {% else %}
                                 <i class="fas fa-inverse user-profile fa-user-circle"></i>
                             {% endif %}

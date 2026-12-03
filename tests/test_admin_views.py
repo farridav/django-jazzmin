@@ -348,3 +348,20 @@ def test_collapsed_inlines_stay_visible(admin_client, monkeypatch):
 
     assert "wide" in fieldset["class"]
     assert "collapse" not in fieldset["class"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
+def test_tab_panes_are_labelled_by_their_tabs(admin_client, custom_jazzmin_settings, changeform_format):
+    """
+    Each tab pane's aria-labelledby points at the tab link that opens it
+    """
+    custom_jazzmin_settings["changeform_format"] = changeform_format
+    book = BookFactory()
+    soup = BeautifulSoup(admin_client.get(reverse("admin:books_book_change", args=(book.pk,))).content, "html.parser")
+
+    panes = soup.select(".tab-pane")
+    assert panes
+    for pane in panes:
+        link = soup.find(id=pane["aria-labelledby"])
+        assert link.name == "a" and link["href"] == f"#{pane['id']}"

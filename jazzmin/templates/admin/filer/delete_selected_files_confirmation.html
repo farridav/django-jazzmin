@@ -1,5 +1,5 @@
 {% extends "admin/delete_selected_confirmation.html" %}
-{% load i18n static admin_urls static jazzmin %}
+{% load i18n admin_urls %}
 
 {% block breadcrumbs %}
     {% include "admin/filer/breadcrumbs.html" %}
@@ -8,7 +8,7 @@
 {% block content %}
 <div class="col-12">
     <div class="card card-danger card-outline">
-        <div class="card-header with-border">
+        <div class="card-header">
             <h4 class="card-title">
                 {% trans 'Delete multiple objects' %}
             </h4>
