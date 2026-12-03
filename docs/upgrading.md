@@ -9,3 +9,7 @@ Most upgrades need nothing from you. This page lists the ones that do.
 - **`jazzmin.compat` has gone.** If you imported `reverse` or `NoReverseMatch` from it, import them from `django.urls` instead.
 - **The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`.** It loads admin pages in an iframe, which Django's default of `"DENY"` blocks. This was always true; it's now documented.
 - **`jazzmin_ui.theme.src` has gone.** Jazzmin now picks the Bootswatch stylesheet in the template, so right-to-left languages get the RTL build. If you override `admin/base.html` or `registration/base.html` and used it, build the path from `jazzmin_ui.theme.name` instead.
+- **UI tweaks move to AdminLTE 4.** Your existing `JAZZMIN_UI_TWEAKS` keep working: jazzmin translates the AdminLTE 3 values (`navbar-dark navbar-primary`, `sidebar-dark-teal`, `accent-olive` and so on) for you. Three things behave differently:
+    - `accent` now sets Bootstrap's primary colour, so it recolours buttons and badges as well as links.
+    - A light navbar or sidebar follows the visitor's light/dark mode rather than staying light.
+    - `layout_boxed`, `sidebar_disable_expand`, `sidebar_nav_legacy_style` and `sidebar_nav_flat_style` have no AdminLTE 4 equivalent. They're ignored, with a warning. `sidebar_fixed` is always on now.
