@@ -84,6 +84,6 @@ This was initially a Fork of <https://github.com/wuyue92tree/django-adminlte-ui>
 deserved its own package, big thanks to @wuyue92tree for all of his initial hard work, we are still patching into that
 project were possible, but this project is taking a slightly different direction.
 
-- Based on AdminLTE 3: <https://adminlte.io/>
+- Based on AdminLTE 4: <https://adminlte.io/>
 - Using Bootstrap 5: <https://getbootstrap.com/>
-- Using Font Awesome 5: <https://fontawesome.com/>
+- Using Font Awesome 6: <https://fontawesome.com/>

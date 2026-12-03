@@ -61,10 +61,6 @@ def test_related_modal_lookup_fills_raw_id(visit, book, custom_jazzmin_settings)
     expect(page.locator("#id_author")).to_have_value(str(author.pk))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="#676: AdminLTE 4 re-expands the sidebar on load at desktop widths unless the body also has sidebar-mini",
-)
 def test_sidebar_state_survives_reload(visit):
     page = visit(reverse("admin:index"))
     body = page.locator("body")
@@ -100,3 +96,30 @@ def test_hidden_class_hides_elements(visit):
     page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div id=probe class=hidden>Probe</div>')")
 
     expect(page.locator("#probe")).to_be_hidden()
+
+
+def test_list_filter_select2_filters_changelist(visit):
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    page.click("select[data-name='status'] + .select2-container")
+    page.click(".select2-results__option >> text=Available")
+    page.click("#changelist-search button[type='submit']")
+
+    expect(page).to_have_url(re.compile(r"status__exact=a"))
+
+
+def test_colour_mode_switch_applies_to_native_controls(visit, page, custom_jazzmin_settings):
+    custom_jazzmin_settings["show_theme_chooser"] = True
+    page.add_init_script("localStorage.setItem('jazzmin-theme-mode', 'dark')")
+    page = visit(reverse("admin:index"))
+
+    page.locator("#jazzmin-mode-select").select_option("light", force=True)
+
+    assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "dark"
+
+
+def test_sidebar_starts_closed_on_mobile(visit, page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page = visit(reverse("admin:index"))
+
+    expect(page.locator("#jazzy-sidebar")).not_to_be_in_viewport()

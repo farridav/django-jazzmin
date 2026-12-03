@@ -5,7 +5,8 @@
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
+{# jazzmin sets data-bs-theme itself, so AdminLTE's ColorMode is switched off #}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" data-lte-color-mode="off" {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,8 +64,10 @@
 
     {% block extrastyle %} {% endblock %}
     {% block extrahead %} {% endblock %}
+    {# After extrahead so it also wins over Django's own Select2 CSS from autocomplete_fields media #}
+    <link rel="stylesheet" href="{% static 'vendor/adminlte/css/adminlte-select2.min.css' %}">
 </head>
-<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg sidebar-open{% else %} no-sidebar{% endif %} bg-body-tertiary {% sidebar_status request %} {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
+<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg{% else %} no-sidebar{% endif %} bg-body-tertiary {% sidebar_status request %} {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
 
     <div class="app-wrapper">
 
