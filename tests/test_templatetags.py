@@ -93,3 +93,16 @@ def test_get_user_avatar(case, test_input, field, expected, log, custom_jazzmin_
         assert log in caplog.text
     else:
         assert not caplog.text
+
+
+@pytest.mark.parametrize(
+    "url,expected",
+    [
+        ("/en/admin/", "/admin/"),
+        ("/admin/token/", "/admin/token/"),
+        ("/en/admin/en/", "/admin/en/"),
+        ("/admin/", "/admin/"),
+    ],
+)
+def test_remove_lang(url, expected):
+    assert jazzmin.remove_lang(url, "en") == expected
