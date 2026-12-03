@@ -5,16 +5,13 @@ changes
 
 ## UI Customizer
 
-Jazzmin has a built in UI configurator, mimicked + enhanced from [adminlte demo](https://adminlte.io/themes/v3/index3.html),
-that allows you to customise parts of the interface interactively.
+Jazzmin has a built-in UI builder for trying out themes, colours and layout options on your own admin.
 
-To enable this, set `JAZZMIN_SETTINGS["show_ui_builder"] = True` and there will be an icon in the top right of the screen
-that allows you to customise the interface.
+Set `JAZZMIN_SETTINGS["show_ui_builder"] = True` and a sliders icon appears in the top navbar. It opens a panel beside
+the page; each change reloads the page with it applied, so you see exactly what your settings would give you.
 
-![icon](./img/customise_icon.png)
-
-When your happy with your customisations, press the "Show Code" button, and it will give you a code snippet to put
-into your settings that will persist these customisations beyond page refresh.
+Your choices are kept in a cookie and only apply to you, and only while `show_ui_builder` is on. When you're happy,
+press "Show code" and copy the snippet into your settings. "Reset" clears your choices.
 
 ## Colours and layout
 

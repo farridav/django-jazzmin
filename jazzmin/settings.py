@@ -124,6 +124,8 @@ DEFAULT_UI_TWEAKS: dict[str, Any] = {
     "navbar_fixed": False,
     # Make the footer sticky, keeping it in view all the time
     "footer_fixed": False,
+    # Keep the change form's save buttons in view as you scroll
+    "actions_sticky_top": False,
     # sidemenu colour
     "sidebar": "sidebar-dark-primary",
     # sidemenu small text
@@ -252,10 +254,11 @@ def get_settings() -> dict[str, Any]:
     return jazzmin_settings
 
 
-def get_ui_tweaks() -> dict[str, Any]:
+def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
     raw_tweaks = copy.deepcopy(DEFAULT_UI_TWEAKS)
     user_tweaks = getattr(settings, "JAZZMIN_UI_TWEAKS", {})
     raw_tweaks.update(user_tweaks)
+    raw_tweaks.update(overrides or {})
     tweaks = {x: y for x, y in raw_tweaks.items() if y not in (None, "", False)}
 
     # Backward compatibility: dark_mode_theme is removed; use default_theme_mode instead
@@ -306,7 +309,7 @@ def get_ui_tweaks() -> dict[str, Any]:
         theme = "default"
 
     default_theme_mode = tweaks.get("default_theme_mode", "light")
-    if default_theme_mode not in ("light", "dark", "auto"):
+    if default_theme_mode not in THEME_MODES:
         logger.warning("default_theme_mode must be light, dark, or auto; using light")
         default_theme_mode = "light"
 
@@ -333,9 +336,80 @@ def get_ui_tweaks() -> dict[str, Any]:
         "footer_classes": classes("footer_small_text"),
         "button_classes": tweaks["button_classes"],
         "theme_list": THEMES,
+        "colours": COLOURS,
     }
 
     return ret
+
+
+# AdminLTE 3's palette, as offered by the UI builder
+COLOURS = [
+    "primary",
+    "secondary",
+    "info",
+    "success",
+    "warning",
+    "danger",
+    "dark",
+    "light",
+    "navy",
+    "lightblue",
+    "indigo",
+    "purple",
+    "fuchsia",
+    "pink",
+    "maroon",
+    "red",
+    "orange",
+    "yellow",
+    "lime",
+    "olive",
+    "green",
+    "teal",
+    "cyan",
+    "gray",
+]
+
+
+THEME_MODES = ("light", "dark", "auto")
+
+# Every value the UI builder can offer, so its cookie can be checked against them
+UI_BUILDER_CHOICES: dict[str, set[str | bool]] = {
+    "theme": set(THEMES),
+    "default_theme_mode": set(THEME_MODES),
+    "accent": {f"accent-{c}" for c in COLOURS},
+    "navbar": {"navbar-white navbar-light", *(f"navbar-{c}" for c in COLOURS)},
+    "sidebar": {f"sidebar-{mode}-{c}" for mode in ("dark", "light") for c in COLOURS},
+    "brand_colour": {False, *(f"navbar-{c}" for c in COLOURS)},
+}
+
+
+def clean_ui_builder_tweaks(overrides: Any) -> dict[str, Any]:
+    """
+    Keep only the UI builder's own choices from its cookie. The cookie is user input, so anything the builder
+    couldn't have produced is dropped rather than rendered.
+    """
+    if not isinstance(overrides, dict):
+        return {}
+    cleaned: dict[str, Any] = {}
+    for key, value in overrides.items():
+        if not isinstance(value, str | bool):
+            continue
+        if key in UI_BUILDER_CHOICES and value in UI_BUILDER_CHOICES[key]:
+            cleaned[key] = value
+        elif isinstance(DEFAULT_UI_TWEAKS.get(key), bool) and isinstance(value, bool):
+            cleaned[key] = value
+    buttons = overrides.get("button_classes")
+    if isinstance(buttons, dict):
+        cleaned["button_classes"] = {
+            **DEFAULT_UI_TWEAKS["button_classes"],
+            **{
+                k: v
+                for k, v in buttons.items()
+                if k in DEFAULT_UI_TWEAKS["button_classes"] and v in (f"btn-{k}", f"btn-outline-{k}")
+            },
+        }
+    return cleaned
 
 
 # AdminLTE 3 colour names whose text needs to be dark rather than white

@@ -161,3 +161,34 @@ def test_rtl_languages_mirror_the_layout(visit, settings, theme):
     assert sidebar["x"] + sidebar["width"] == page.viewport_size["width"]
     # Bootstrap's directional utilities only flip with its RTL build, for the base sheet and the theme alike
     expect(page.locator(".app-footer .float-end")).to_have_css("float", "left")
+
+
+def test_ui_builder_previews_and_prints_tweaks(visit, custom_jazzmin_settings):
+    custom_jazzmin_settings["show_ui_builder"] = True
+    page = visit(reverse("admin:index"))
+
+    page.click("#jazzy-navbar [aria-controls='jazzy-ui-builder']")
+    with page.expect_navigation():
+        page.click("#jazzy-ui-builder [data-tweak='navbar'][data-value='navbar-navy']")
+
+    expect(page.locator("#jazzy-navbar")).to_have_class(re.compile(r"\bbg-navy\b"))
+    expect(page.locator("#jazzy-navbar")).to_have_attribute("data-bs-theme", "dark")
+    expect(page.locator("#jazzy-ui-builder")).to_be_visible()
+    page.click("#jazzy-ui-builder [data-bs-target='#codeBox']")
+    expect(page.locator("#codeBox code")).to_contain_text("'navbar': 'navbar-navy'")
+
+    page.click("#codeBox [data-bs-dismiss='modal']")
+    with page.expect_navigation():
+        page.click("#jazzy-ui-reset")
+    expect(page.locator("#jazzy-navbar")).not_to_have_class(re.compile(r"\bbg-navy\b"))
+
+
+def test_ui_builder_stays_out_of_popups(visit, book, custom_jazzmin_settings):
+    custom_jazzmin_settings["show_ui_builder"] = True
+    custom_jazzmin_settings["related_modal_active"] = True
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    page.click("#lookup_id_author")
+
+    expect(page.frame_locator(".modal.show iframe").locator("#result_list")).to_be_visible()
+    expect(page.frame_locator(".modal.show iframe").locator("#jazzy-ui-builder")).to_have_count(0)

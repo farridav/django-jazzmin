@@ -59,3 +59,38 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(settings, caplog):
     get_ui_tweaks()
 
     assert "layout_boxed" in caplog.text
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "show_ui_builder,cookie,applied",
+    [
+        (True, '{"navbar": "navbar-navy"}', True),
+        (False, '{"navbar": "navbar-navy"}', False),
+        (True, "not json", False),
+        (True, '{"navbar": "navbar-navy evil-class", "theme": []}', False),
+    ],
+)
+def test_ui_builder_cookie_previews_tweaks(admin_client, custom_jazzmin_settings, show_ui_builder, cookie, applied):
+    custom_jazzmin_settings["show_ui_builder"] = show_ui_builder
+    admin_client.cookies["jazzmin_ui_tweaks"] = cookie
+
+    navbar = render_index(admin_client).select_one("#jazzy-navbar")
+
+    assert ("bg-navy" in navbar["class"]) is applied
+
+
+@pytest.mark.django_db
+def test_ui_builder_cookie_cannot_inject_script(admin_client, custom_jazzmin_settings, settings):
+    """
+    The builder's cookie is user input, and its tweaks are rendered inside a <script> tag
+    """
+    custom_jazzmin_settings["show_ui_builder"] = True
+    settings.JAZZMIN_UI_TWEAKS = {"navbar": "</script><script>window.pwned=1</script>"}
+    admin_client.cookies["jazzmin_ui_tweaks"] = (
+        '{"sidebar_nav_compact_style": "</script><script>window.pwned=1</script>"}'
+    )
+
+    content = admin_client.get(reverse("admin:index")).content.decode()
+
+    assert "<script>window.pwned" not in content
