@@ -53,3 +53,33 @@ jobs:
         # Fork PRs get no secrets, so skip the upload there; pytest still enforces the coverage floor
         if: matrix.python-version == '3.12' && env.COVERALLS_REPO_TOKEN != ''
         run: uv run coveralls
+
+  browser:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.14"
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          make deps
+          uv run playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: uv run pytest -m browser --no-cov --screenshot only-on-failure --output test-results
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: test-results
