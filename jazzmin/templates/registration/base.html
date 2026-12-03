@@ -5,20 +5,13 @@
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" data-lte-color-mode="off" {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
+{# default_theme_mode is the declared default; a visitor's own choice, stored by AdminLTE's ColorMode, wins #}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <script>
-        (function() {
-            var mode = localStorage.getItem('jazzmin-theme-mode') || '{{ jazzmin_ui.default_theme_mode|default:"light" }}';
-            if (mode === 'auto') {
-                mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-            document.documentElement.setAttribute('data-bs-theme', mode);
-        })();
-    </script>
+    <script src="{% static "jazzmin/js/colour-mode.js" %}"></script>
 
     <title>{% block title %}{{ title }} | {{ jazzmin_settings.site_title }}{% endblock %}</title>
 

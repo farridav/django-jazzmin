@@ -50,9 +50,8 @@
 
     function initThemeChooser() {
         const $themeSelect = $('#jazzmin-theme-select');
-        const $modeSelect = $('#jazzmin-mode-select');
 
-        if (!$themeSelect.length && !$modeSelect.length) {
+        if (!$themeSelect.length) {
             return;
         }
 
@@ -60,12 +59,6 @@
         const savedTheme = localStorage.getItem('jazzmin-theme');
         if (savedTheme && $themeSelect.length) {
             $themeSelect.val(savedTheme);
-        }
-
-        // Restore saved mode from localStorage
-        const savedMode = localStorage.getItem('jazzmin-theme-mode');
-        if (savedMode && $modeSelect.length) {
-            $modeSelect.val(savedMode);
         }
 
         // Theme switching — #jazzmin-theme link is always present in the DOM
@@ -85,21 +78,6 @@
             }).addClass('theme-' + newTheme);
 
             localStorage.setItem('jazzmin-theme', newTheme);
-        });
-
-        // Color scheme switching
-        $modeSelect.on('change', function () {
-            const mode = $(this).val();
-            var resolved = mode === 'auto'
-                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-                : mode;
-            document.documentElement.setAttribute('data-bs-theme', resolved);
-            localStorage.setItem('jazzmin-theme-mode', mode);
-        });
-
-        // Keep dropdown open when interacting with selects
-        $('#jazzy-theme-chooser').on('click', function (e) {
-            e.stopPropagation();
         });
     }
 
