@@ -104,3 +104,23 @@ def test_get_user_avatar(test_input, field, expected, log, custom_jazzmin_settin
 )
 def test_remove_lang(url, expected):
     assert jazzmin.remove_lang(url, "en") == expected
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "change_message,expected",
+    [
+        ("[not json", "[not json"),
+        (
+            json.dumps([{"changed": {"name": "choice", "object": "Tea", "fields": ["Text"]}}]),
+            "Changed Text for choice “Tea”.",
+        ),
+    ],
+)
+def test_action_message_to_list_always_gives_messages(admin_user, change_message, expected):
+    """
+    Plain text messages and inline changes come back as message dicts the templates can render
+    """
+    log_entry = LogEntry.objects.create(user=admin_user, action_flag=CHANGE, change_message=change_message)
+
+    assert jazzmin.action_message_to_list(log_entry) == [{"msg": expected, "icon": "edit", "colour": "blue"}]

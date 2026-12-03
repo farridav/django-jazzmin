@@ -67,29 +67,11 @@
     function dismissRelatedLookupModal(win, chosenId) {
         const windowName = win.name;
         const widgetName = windowName.replace(/^(change|add|delete|lookup)_/, '');
-        let widgetEl;
 
-        if (checkIfInIframe) {
-            // select second to last iframe in the main parent document
-            const secondLastIframe = $('iframe.related-iframe', win.parent.document).eq(-2);
-            let documentContext;
-
-            // if second to last iframe exists get its contents
-            if (secondLastIframe.length) {
-                documentContext = secondLastIframe.contents();
-
-            // else get main parent document
-            } else {
-                documentContext = $(win.parent.document);
-            }
-
-            // find and select widget from the specified document context
-            widgetEl = documentContext.find('#' + widgetName);
-
-        // else select widget from the main document
-        } else {
-            widgetEl = $('#' + widgetName);
-        }
+        // The widget lives in the second to last modal's iframe, or the main page when only one modal is open
+        const secondLastIframe = $('iframe.related-iframe', win.parent.document).eq(-2);
+        const documentContext = secondLastIframe.length ? secondLastIframe.contents() : $(win.parent.document);
+        const widgetEl = $(documentContext[0].getElementById(widgetName));
 
         const widgetVal = widgetEl.val();
         if (widgetEl.hasClass('vManyToManyRawIdAdminField') && Boolean(widgetVal)) {
@@ -146,20 +128,15 @@
             }
         }
 
-        // build the iframe html
-        let iframeHTML = '<iframe id="related-modal-iframe" name="' + iframeName + '" src="' + iframeSrc + '" frameBorder="0" class="related-iframe"></iframe>';
-
-        // the modal css class
-        let iframeInternalModalClass = 'related-modal';
-
-        // if the current window is inside an iframe, it means that it is already in a modal,
-        // append an additional css class to the modal to offer more customization
-        if (window.top !== window.self) {
-            iframeInternalModalClass += ' related-modal__nested';
-        }
-
-        // open the modal using dynamic bootstrap modal
-        showModal(modalTitle, iframeHTML, e);
+        // The modal plugin takes HTML strings, so build them from elements to keep attributes escaped
+        const iframeHTML = $('<iframe>', {
+            id: 'related-modal-iframe',
+            name: iframeName,
+            src: iframeSrc,
+            frameBorder: 0,
+            'class': 'related-iframe',
+        })[0].outerHTML;
+        showModal($('<span>').text(modalTitle || '').html(), iframeHTML, e);
 
         return false;
     }

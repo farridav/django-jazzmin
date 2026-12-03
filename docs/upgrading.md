@@ -13,3 +13,5 @@ Most upgrades need nothing from you. This page lists the ones that do.
     - `accent` now sets Bootstrap's primary colour, so it recolours buttons and badges as well as links.
     - A light navbar or sidebar follows the visitor's light/dark mode rather than staying light.
     - `layout_boxed`, `sidebar_disable_expand`, `sidebar_nav_legacy_style` and `sidebar_nav_flat_style` have no AdminLTE 4 equivalent. They're ignored, with a warning. `sidebar_fixed` is always on now.
+- **Menu names keep your casing.** Model and app names in menus go through Django's `capfirst`, as in the rest of the admin, instead of being forced into title case. A `verbose_name_plural` of `"book loans"` now shows as "Book loans", not "Book Loans". Set `verbose_name_plural` if you want something else.
+- **Templates that moved.** The change list renders its search and filters through `admin/search_form.html`, as Django's does, and the pagination markup now lives in `admin/pagination.html`. If you override either, compare yours with the new ones. Jazzmin no longer ships `admin/popup_response.html`; Django's own is used.

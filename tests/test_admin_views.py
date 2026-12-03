@@ -187,6 +187,7 @@ def test_list(admin_client):
         "admin/change_list_results.html",
         "admin/date_hierarchy.html",
         "admin/pagination.html",
+        "admin/search_form.html",
     }
 
 
@@ -304,3 +305,46 @@ def test_change_form_actions(admin_client):
     data = {"CHANGE_FORM-action": "count_books", "_selected_action": book.author.pk, "index": 0}
     response = admin_client.post(url, data, follow=True)
     assert "1 books" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_list_search_box_is_well_formed(admin_client):
+    """
+    The search box only carries its own attributes, with no stray quote when there is no search_help_text
+    """
+    response = admin_client.get(reverse("admin:books_book_changelist"))
+    searchbar = BeautifulSoup(response.content, "html.parser").find(id="searchbar")
+
+    assert set(searchbar.attrs) == {"class", "style", "type", "name", "value", "id"}
+
+
+@pytest.mark.django_db
+def test_list_filter_input_length_reaches_the_page(admin_client, monkeypatch):
+    """
+    filter_input_length on a ModelAdmin is handed to the page as JSON, and left out when unset
+    """
+    from .test_app.library.books.admin import BookAdmin
+
+    url = reverse("admin:books_book_changelist")
+    assert BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzmin-filter-input-length") is None
+
+    monkeypatch.setattr(BookAdmin, "filter_input_length", {"author": 3}, raising=False)
+    script = BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzmin-filter-input-length")
+
+    assert script.string == '{"author": 3}'
+
+
+@pytest.mark.django_db
+def test_collapsed_inlines_stay_visible(admin_client, monkeypatch):
+    """
+    Bootstrap hides anything with a collapse class, so it is stripped from inlines as it is from fieldsets (#370)
+    """
+    from .test_app.library.loans.admin import BookLoanInline
+
+    monkeypatch.setattr(BookLoanInline, "classes", ["collapse", "wide"])
+    book = BookFactory()
+    response = admin_client.get(reverse("admin:books_book_change", args=(book.pk,)))
+    fieldset = BeautifulSoup(response.content, "html.parser").select_one(".inline-group fieldset.module")
+
+    assert "wide" in fieldset["class"]
+    assert "collapse" not in fieldset["class"]

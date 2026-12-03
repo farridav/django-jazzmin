@@ -1,4 +1,5 @@
 import pytest
+from bs4 import BeautifulSoup
 from django.urls import reverse
 
 from .test_app.library.factories import UserFactory
@@ -202,3 +203,28 @@ def test_is_visible_decides_per_request(admin_client, custom_jazzmin_settings):
 
     assert on_index == ["Always"]
     assert on_books == ["Always", "Changelists only"]
+
+
+@pytest.mark.django_db
+def test_side_menu_custom_link_opens_new_window(admin_client, custom_jazzmin_settings):
+    """
+    new_window on a custom link is honoured in the side menu, as it is in the top and user menus (#421)
+    """
+    custom_jazzmin_settings["custom_links"] = {
+        "books": [{"name": "Docs", "url": "https://example.com", "new_window": True}]
+    }
+    soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
+
+    assert soup.select_one('#jazzy-sidebar a[href="https://example.com"]')["target"] == "_blank"
+
+
+@pytest.mark.django_db
+def test_menu_names_keep_verbose_name_casing(admin_client, custom_jazzmin_settings):
+    """
+    Model names follow Django's capfirst rather than being forced into title case (#609)
+    """
+    custom_jazzmin_settings["topmenu_links"] = [{"model": "loans.bookloan"}]
+
+    assert parse_topmenu(admin_client.get(reverse("admin:index"))) == [
+        {"name": "Book loans", "link": "/en/admin/loans/bookloan/"}
+    ]

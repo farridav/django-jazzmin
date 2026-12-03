@@ -15,9 +15,19 @@
         });
     }
 
+    // Browsers percent-encode the hash, so decode it to match unicode tab ids, then escape it for use in selectors
+    function currentHash() {
+        try {
+            const id = decodeURIComponent(document.location.hash.slice(1));
+            return id ? '#' + CSS.escape(id) : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
     function handleCarousel($carousel) {
         const errors = $('.errorlist li', $carousel);
-        const hash = document.location.hash;
+        const hash = currentHash();
 
         // If we have errors, open that tab first
         if (errors.length) {
@@ -26,7 +36,7 @@
             $('.carousel-fieldset-label', $carousel).text(errorCarousel.data()["label"]);
         } else if (hash) {
             // If we have a tab hash, open that
-            const activeCarousel = $('.carousel-item[data-target="' + hash + '"]', $carousel);
+            const activeCarousel = $('.carousel-item[data-bs-target="' + hash + '"]', $carousel);
             $carousel.carousel(activeCarousel.data()["carouselid"]);
             $('.carousel-fieldset-label', $carousel).text(activeCarousel.data()["label"]);
         }
@@ -41,7 +51,7 @@
             if (e.relatedTarget.dataset.hasOwnProperty("label")) {
                 $('.carousel-fieldset-label', $carousel).text(e.relatedTarget.dataset.label);
             }
-            const hash = e.relatedTarget.dataset.target;
+            const hash = e.relatedTarget.dataset.bsTarget;
 
             if (history.pushState) {
                 history.pushState(null, null, hash);
@@ -53,7 +63,7 @@
 
     function handleTabs($tabs) {
         const errors = $('.change-form .errorlist li');
-        const hash = document.location.hash;
+        const hash = currentHash();
 
         // If we have errors, open that tab first
         if (errors.length) {
@@ -82,7 +92,7 @@
 
     function handleCollapsible($collapsible) {
         const errors = $('.errorlist li', $collapsible);
-        const hash = document.location.hash;
+        const hash = currentHash();
 
         // If we have errors, open that tab first
         if (errors.length) {
@@ -126,8 +136,7 @@
         $('.related-lookup').append('<i class="fa fa-search"></i>');
 
         // Style the inline fieldset button
-        $('.inline-related fieldset.module .add-row a').addClass('btn btn-sm btn-default float-end');
-        $('div.add-row>a').addClass('btn btn-sm btn-default float-end');
+        $('.inline-related fieldset.module .add-row a, div.add-row>a').addClass('btn btn-sm btn-outline-secondary');
 
         // Ensure we preserve the tab the user was on using the url hash, even on page reload
         if ($tabs.length) { handleTabs($tabs); }

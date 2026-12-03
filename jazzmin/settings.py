@@ -4,6 +4,7 @@ import re
 from typing import Any
 
 from django.conf import settings
+from django.utils.text import capfirst
 
 from .utils import get_admin_url, get_model_meta
 
@@ -220,7 +221,7 @@ def get_settings() -> dict[str, Any]:
 
             model_meta = get_model_meta(search_model)
             if model_meta:
-                jazzmin_search_model["search_name"] = model_meta.verbose_name_plural.title()
+                jazzmin_search_model["search_name"] = capfirst(model_meta.verbose_name_plural)
             else:
                 jazzmin_search_model["search_name"] = search_model.split(".")[-1] + "s"
             jazzmin_settings["search_models_parsed"].append(jazzmin_search_model)

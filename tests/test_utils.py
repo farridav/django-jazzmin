@@ -97,7 +97,7 @@ def test_get_model_permissions():
     """
     We can create the correct model permissions from user permissions
     """
-    user = UserFactory(permissions=("books.view_book", "books.view_author"))
+    user = UserFactory(permissions=("books.change_book", "books.view_author", "books.delete_genre"))
 
     assert get_view_permissions(user) == {"books.book", "books.author"}
 

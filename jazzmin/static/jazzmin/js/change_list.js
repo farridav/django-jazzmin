@@ -15,8 +15,10 @@
         $(this).trigger('change');
     };
 
+    const filterInputLength = JSON.parse(document.getElementById('jazzmin-filter-input-length')?.textContent || '{}');
+
     function getMinimuInputLength(element) {
-        return window.filterInputLength[element.data('name')] ?? window.filterInputLengthDefault;
+        return filterInputLength[element.data('name')] ?? 0;
     }
 
     function searchFilters() {

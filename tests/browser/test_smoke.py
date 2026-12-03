@@ -233,3 +233,22 @@ def test_rtl_sidebar_toggle_hides_the_sidebar(visit):
     )
     main = page.locator(".app-main").bounding_box()
     assert main["x"] + main["width"] >= page.viewport_size["width"] - 1
+
+
+@pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "collapsible"])
+def test_changeform_opens_unicode_section_from_url_hash(
+    visit, book, custom_jazzmin_settings, changeform_format, monkeypatch
+):
+    """
+    Browsers percent-encode the URL hash, so it is decoded before matching non-ASCII section ids (#357)
+    """
+    from ..test_app.library.books.admin import BookAdmin
+
+    custom_jazzmin_settings["changeform_format"] = changeform_format
+    monkeypatch.setattr(
+        BookAdmin, "fieldsets", (("général", {"fields": ("title",)}), ("données", {"fields": ("isbn",)}))
+    )
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)) + "#données-tab")
+
+    expect(page.locator("#id_isbn")).to_be_visible()
+    expect(page.locator("#id_title")).to_be_hidden()

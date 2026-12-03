@@ -178,7 +178,8 @@ def get_jazzmin_ui_tweaks(context: Context) -> dict[str, Any]:
     """
     Return Jazzmin ui tweaks, with any the UI builder has saved for this staff user
     """
-    request = context.get("request")
+    # Inclusion tags (e.g. search_form) get a fresh context that only keeps request as an attribute
+    request = context.get("request") or getattr(context, "request", None)
     overrides = None
     if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
         try:
@@ -242,54 +243,11 @@ def get_user_avatar(user: AbstractUser) -> str:
 
 
 @register.simple_tag
-def jazzmin_paginator_number(change_list: ChangeList, i: int | str) -> SafeText:
+def jazzmin_page_url(change_list: ChangeList, page: int) -> str:
     """
-    Generate an individual page index link in a paginated list.
+    Query string for a page of the change list
     """
-    html_str = ""
-    start = i == 1
-    end = i == change_list.paginator.num_pages
-    spacer = i in (".", "…")
-    current_page = i == change_list.page_num
-
-    if start:
-        link = change_list.get_query_string({PAGE_VAR: change_list.page_num - 1}) if change_list.page_num > 1 else "#"
-        html_str += """
-        <li class="page-item previous {disabled}">
-            <a class="page-link" href="{link}" data-dt-idx="0" tabindex="0">«</a>
-        </li>
-        """.format(link=link, disabled="disabled" if link == "#" else "")
-
-    if current_page:
-        html_str += f"""
-        <li class="page-item active">
-            <a class="page-link" href="javascript:void(0);" data-dt-idx="3" tabindex="0">{i}</a>
-        </li>
-        """
-    elif spacer:
-        html_str += """
-        <li class="page-item">
-            <a class="page-link" href="javascript:void(0);" data-dt-idx="3" tabindex="0">… </a>
-        </li>
-        """
-    else:
-        query_string = change_list.get_query_string({PAGE_VAR: i})
-        end = "end" if end else ""
-        html_str += f"""
-            <li class="page-item">
-            <a href="{query_string}" class="page-link {end}" data-dt-idx="3" tabindex="0">{i}</a>
-            </li>
-        """
-
-    if end:
-        link = change_list.get_query_string({PAGE_VAR: change_list.page_num + 1}) if change_list.page_num < i else "#"
-        html_str += """
-        <li class="page-item next {disabled}">
-            <a class="page-link" href="{link}" data-dt-idx="7" tabindex="0">»</a>
-        </li>
-        """.format(link=link, disabled="disabled" if link == "#" else "")
-
-    return mark_safe(html_str)  # noqa: S308
+    return str(change_list.get_query_string({PAGE_VAR: page}))
 
 
 @register.simple_tag
@@ -538,7 +496,7 @@ def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C
         try:
             change_message = json.loads(action.change_message)
         except json.JSONDecodeError:
-            return [action.change_message]
+            return [changed(action.change_message)]
 
         for sub_message in change_message:
             if "added" in sub_message:
@@ -555,7 +513,9 @@ def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C
                 )
                 if "name" in sub_message["changed"]:
                     sub_message["changed"]["name"] = gettext(sub_message["changed"]["name"])
-                    messages.append(changed(gettext("Changed {fields}.").format(**sub_message["changed"])))
+                    messages.append(
+                        changed(gettext("Changed {fields} for {name} “{object}”.").format(**sub_message["changed"]))
+                    )
                 else:
                     messages.append(changed(gettext("Changed {fields}.").format(**sub_message["changed"])))
 

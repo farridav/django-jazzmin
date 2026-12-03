@@ -1,8 +1,7 @@
 {% load i18n static admin_list jazzmin %}
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
-<div class="col-12 pb-4" id="change-list-filters">
-    <form id="changelist-search" class="d-flex flex-wrap gap-2 align-items-center" method="GET">
+<form id="changelist-search" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1" method="GET">
         {% block filters %}
             {% if cl.has_filters %}
                 {% for spec in cl.filter_specs %}{% jazzmin_list_filter cl spec %}{% endfor %}
@@ -35,5 +34,4 @@
             {% endfor %}
         {% endif %}
 
-    </form>
-</div>
+</form>
