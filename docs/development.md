@@ -67,7 +67,7 @@ You can serve the docs locally using `mkdocs serve -a localhost:8001` and visiti
 
 Working with translations in jazzmin is, a bit unorthodox, as we are overriding djangos templates, so it looks like we have a lot of strings that need translating,
 but in-fact they already have translation strings in Django, heres the process for dealing with translations, though we recommend not adding new strings that need
-translating if possible, and use suitable iconography instead (See [Font Awesome 6 free icons](https://fontawesome.com/search?o=r&m=free)),
+translating if possible, and use suitable iconography instead (See [Font Awesome free icons](https://fontawesome.com/search?ic=free)),
 or use a string that is already translated upstream in Django.
 
 ### Adding a new language

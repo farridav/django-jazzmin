@@ -5,6 +5,7 @@ nav:
     - Configuration: configuration.md
     - UI Tweaks: ui_customisation.md
     - Bugs/Features: bugs_and_features.md
+    - Upgrading: upgrading.md
     - Development: development.md
 theme: readthedocs
 
