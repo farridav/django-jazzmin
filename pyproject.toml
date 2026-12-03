@@ -62,6 +62,7 @@ dev = [
     "ipdb>=0.13.13",
     "ruff>=0.8.1",
     "whitenoise>=6.0",
+    "pytest-playwright>=0.10.0",
 ]
 
 [tool.uv]
@@ -84,7 +85,8 @@ exclude = ["tests", "docs"]
 packages = ["jazzmin"]
 
 [tool.pytest.ini_options]
-addopts = "--pdbcls=IPython.terminal.debugger:TerminalPdb --cov=jazzmin"
+addopts = "--pdbcls=IPython.terminal.debugger:TerminalPdb --cov=jazzmin -m 'not browser'"
+markers = ["browser: drives a real browser against a live server (run with make test_browser)"]
 junit_family = "xunit2"
 norecursedirs = ".git .tox _resource .mypy_cache build dist docs"
 DJANGO_SETTINGS_MODULE = "tests.test_app.library.settings"
