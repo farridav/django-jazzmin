@@ -16,6 +16,14 @@
 
         {% if cl.has_filters or cl.search_fields %}
             <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }}">{% trans 'Search' %}</button>
+            {% if cl.is_facets_optional %}
+                <a href="{% if cl.add_facets %}{{ cl.remove_facet_link }}{% else %}{{ cl.add_facet_link }}{% endif %}" class="btn btn-sm btn-link">
+                    {% if cl.add_facets %}{% trans "Hide counts" %}{% else %}{% trans "Show counts" %}{% endif %}
+                </a>
+            {% endif %}
+            {% if cl.has_active_filters %}
+                <a href="{{ cl.clear_all_filters_qs }}" class="btn btn-sm btn-link">{% trans "Clear all filters" %}</a>
+            {% endif %}
             {% if show_result_count %}
                 <span class="small quiet ms-2">
                     {% blocktrans count counter=cl.result_count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktrans %}
