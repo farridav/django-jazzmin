@@ -5,7 +5,8 @@
 {% block extrastyle %}
     {{ block.super }}
     <link rel="stylesheet" type="text/css" href="{% static "import_export/import.css" %}"/>
-    {% endblock %}
+    <link rel="stylesheet" href="{% static 'vendor/select2/css/select2.min.css' %}">
+{% endblock %}
 
 {% block breadcrumbs_last %}
     {% trans "Import" %}
@@ -166,7 +167,8 @@
 
             <p>{% trans "Please correct these errors in your data where possible, then reupload it using the form above." %}</p>
 
-            <table class="table table-bordered import-preview"> <thead>
+            <table class="table table-bordered import-preview">
+                <thead>
                 <tr>
                     <th>{% trans "Row" %}</th>
                     <th>{% trans "Errors" %}</th>
@@ -265,5 +267,6 @@
 
 {% block extrajs %}
     {{  block.super }}
+    <script type="text/javascript" src="{% static 'vendor/select2/js/select2.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'jazzmin/js/change_form.js' %}"></script>
 {% endblock %}

@@ -25,7 +25,7 @@ them as quickly as I would like, but im trying to get through them all now, hope
 ![Django Versions](https://img.shields.io/badge/django-%3E=4.2-brightgreen)
 [![Coverage Status](https://coveralls.io/repos/github/farridav/django-jazzmin/badge.svg?branch=main)](https://coveralls.io/github/farridav/django-jazzmin?branch=main)
 
-Drop-in theme for django admin, that utilises AdminLTE 3.2 & Bootstrap 5 to make yo' admin look jazzy
+Drop-in theme for django admin, that utilises AdminLTE 4 & Bootstrap 5 to make yo' admin look jazzy
 
 ## Installation
 
@@ -136,6 +136,6 @@ project were possible, but this project has taken a different direction.
 
 The javascript modal implementation uses some code from [django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface/blob/main/admin_interface/static/admin/js/popup_response.js), so thanks to @fabiocaccamo for original work
 
-- Based on AdminLTE 3: <https://adminlte.io/>
+- Based on AdminLTE 4: <https://adminlte.io/>
 - Using Bootstrap 5: <https://getbootstrap.com/>
-- Using Font Awesome 5: <https://fontawesome.com/>
+- Using Font Awesome 6: <https://fontawesome.com/>

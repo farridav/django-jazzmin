@@ -241,6 +241,11 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     gap: 0.25rem;
 }
 
+.related-widget-wrapper .select2-container {
+    flex: 1;
+    min-width: 0;
+}
+
 .related-widget-wrapper-link {
     flex-shrink: 0;
 }
@@ -264,6 +269,8 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
 #jazzy-sidebar .nav-sidebar > .nav-item {
     width: 100%;
 }
+
+
 
 /* ============================================================================
    FORM SPACING - Django form-row / form-group

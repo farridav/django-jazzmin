@@ -5,7 +5,8 @@
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
+{# jazzmin sets data-bs-theme itself, so AdminLTE's ColorMode is switched off #}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" data-lte-color-mode="off" {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,8 +64,10 @@
 
     {% block extrastyle %} {% endblock %}
     {% block extrahead %} {% endblock %}
+    {# After extrahead so it also wins over Django's own Select2 CSS from autocomplete_fields media #}
+    <link rel="stylesheet" href="{% static 'vendor/adminlte/css/adminlte-select2.min.css' %}">
 </head>
-<body class="app-layout-identity {% if jazzmin_settings.show_sidebar %}sidebar-expand-lg{% else %}sidebar-collapse{% endif %} bg-body-tertiary {% sidebar_status request %} {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
+<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg{% else %} no-sidebar{% endif %} bg-body-tertiary {% sidebar_status request %} {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
 
     <div class="app-wrapper">
 
@@ -121,7 +124,7 @@
 
                 {% if jazzmin_settings.show_ui_builder %}
                 <li class="nav-item">
-                    <a class="nav-link" data-lte-toggle="control-sidebar" href="#" role="button">
+                    <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
                         <i class="fas fa-th-large"></i>
                     </a>
                 </li>
@@ -237,7 +240,8 @@
                 </div>
 
                 <div class="sidebar-wrapper">
-                    <div class="user-panel mt-3 pb-3 mb-3 d-flex border-bottom border-secondary">                        <div class="image">
+                    <div class="user-panel d-flex">
+                        <div class="image">
                             {% if jazzmin_settings|has_jazzmin_setting:"user_avatar" %}
                                 <img src="{% get_user_avatar request.user %}" width="160px" class="rounded-circle elevation-2" alt="User Image">
                             {% else %}
@@ -282,15 +286,12 @@
                                 {% endfor %}
                             {% else %}
                                 {% for app in side_menu_list %}
-                                    <li class="nav-item">
+                                    <li class="nav-item has-treeview">
                                         <a href="#" class="nav-link">
                                             <i class="nav-icon {{ app.icon }}"></i>
-                                            <p>
-                                                {{ app.name|truncatechars:21 }}
-                                                <i class="nav-arrow bi bi-chevron-right fas fa-chevron-right"></i>
-                                            </p>
+                                            <p>{{ app.name|truncatechars:21 }} <i class="nav-arrow fas fa-chevron-right" aria-hidden="true"></i></p>
                                         </a>
-                                        <ul class="nav nav-treeview menu-open">
+                                        <ul class="nav nav-treeview">
                                             {% for model in app.models %}
                                                 <li class="nav-item">
                                                     <a href="{% if model.url %}{{ model.url }}{% else %}javascript:void(0){% endif %}" class="nav-link">
