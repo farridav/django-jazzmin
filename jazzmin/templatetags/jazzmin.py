@@ -370,7 +370,8 @@ def remove_lang(url: str, language_code: str) -> str:
     """
     Remove the language code from the url, if we have one
     """
-    return url.replace(language_code + "/", "")
+    prefix = f"/{language_code}/"
+    return url[len(prefix) - 1 :] if url.startswith(prefix) else url
 
 
 @register.filter
