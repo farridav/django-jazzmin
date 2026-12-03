@@ -64,6 +64,7 @@
     <div class="app-wrapper">
 
     {% if not is_popup %}
+        {% block top_navbar %}
         <nav class="app-header navbar navbar-expand {{ jazzmin_ui.navbar_classes }}" id="jazzy-navbar">
         <div class="container-fluid">
             <ul class="navbar-nav">
@@ -219,6 +220,7 @@
             </ul>
         </div>
         </nav>
+        {% endblock %}
         {% block sidebar %}
         {% if jazzmin_settings.show_sidebar %}
             {% get_side_menu as side_menu_list %}
