@@ -100,4 +100,12 @@
         };
     });
 
+    // Django's filter_horizontal/filter_vertical asks checkValidity() whether anything is selected, which fires
+    // "invalid"; stop it before AdminLTE's form validation shows that probe as an error
+    document.addEventListener('invalid', function (e) {
+        if (e.target.closest('.selector')) {
+            e.stopImmediatePropagation();
+        }
+    }, true);
+
 })(jQuery);
