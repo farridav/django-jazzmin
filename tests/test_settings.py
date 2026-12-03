@@ -1,6 +1,4 @@
-from typing import Any
-
-from jazzmin.settings import get_search_model_string, get_settings
+from jazzmin.settings import UserSettings, get_search_model_string, get_settings
 
 
 def test_get_search_model_string() -> None:
@@ -12,7 +10,7 @@ def test_get_search_model_string() -> None:
     assert get_search_model_string("BookShelf.book") == "BookShelf.book"
 
 
-def test_bootstrap4_logo_class_is_translated(custom_jazzmin_settings: dict[str, Any]) -> None:
+def test_bootstrap4_logo_class_is_translated(custom_jazzmin_settings: UserSettings) -> None:
     """
     Settings written for Bootstrap 4 keep a round logo
     """

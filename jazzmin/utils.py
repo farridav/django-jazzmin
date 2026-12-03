@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
-from typing import Any, TypeVar
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypedDict, TypeVar, overload
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -16,11 +16,50 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext
 
+if TYPE_CHECKING:
+    from .settings import MenuLink, ResolvedSettings
+
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
+K = TypeVar("K")
+P = ParamSpec("P")
+R = TypeVar("R")
 
 
-def order_with_respect_to(original: list[T], reference: list[Any], getter: Callable[[T], Any] = lambda x: x) -> list[T]:
+class AppModelLink(TypedDict):
+    url: str
+    model: str
+    name: str
+
+
+class MenuItem(TypedDict):
+    """
+    An entry in the top, user or side menu. Models Django lists for an app in the side menu are menu items too,
+    and carry their own extra keys.
+    """
+
+    name: str
+    url: NotRequired[str | None]
+    children: NotRequired[list[MenuItem] | None]
+    new_window: NotRequired[bool]
+    icon: NotRequired[str]
+    model_str: NotRequired[str]
+    object_name: NotRequired[str]
+    admin_url: NotRequired[str | None]
+    custom: NotRequired[bool]
+
+
+@overload
+def order_with_respect_to(original: list[T], reference: Sequence[T]) -> list[T]: ...
+
+
+@overload
+def order_with_respect_to(original: list[T], reference: Sequence[K], getter: Callable[[T], K]) -> list[T]: ...
+
+
+def order_with_respect_to(
+    original: list[T], reference: Sequence[K] | Sequence[T], getter: Callable[[T], K] | None = None
+) -> list[T]:
     """
     Order a list based on the location of items in the reference list, optionally, use a getter to pull values out of
     the first list
@@ -29,7 +68,7 @@ def order_with_respect_to(original: list[T], reference: list[Any], getter: Calla
     max_num = len(original)
     for item in original:
         try:
-            pos = reference.index(getter(item))
+            pos = reference.index(getter(item) if getter else item)
         except ValueError:
             pos = max_num
 
@@ -117,7 +156,7 @@ def get_model_meta(model_str: str) -> None | Options[Model]:
         return None
 
 
-def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, Any]]:
+def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[AppModelLink]:
     """
     For the given app string, get links to all the app models admin views
     """
@@ -125,7 +164,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, An
         logger.warning(f"{app} not found when generating links")
         return []
 
-    models = []
+    models: list[AppModelLink] = []
     for model in apps.app_configs[app].get_models():
         url = get_admin_url(model, admin_site=admin_site, from_app=True)
 
@@ -137,7 +176,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, An
             {
                 "url": url,
                 "model": f"{model._meta.app_label}.{model._meta.model_name}",
-                "name": capfirst(model._meta.verbose_name_plural),
+                "name": str(capfirst(model._meta.verbose_name_plural)),
             }
         )
 
@@ -159,12 +198,12 @@ def get_view_permissions(user: AbstractUser) -> set[str]:
 
 def make_menu(
     user: AbstractUser,
-    links: list[dict[str, Any]],
-    options: dict[str, Any],
+    links: list[MenuLink],
+    options: ResolvedSettings,
     allow_appmenus: bool = True,
     admin_site: str = "admin",
     request: HttpRequest | None = None,
-) -> list[dict[str, Any]]:
+) -> list[MenuItem]:
     """
     Make a menu from a list of user supplied links. A link's optional is_visible callable gets the request and
     decides whether it shows, on top of its permissions.
@@ -174,12 +213,12 @@ def make_menu(
 
     model_permissions = get_view_permissions(user)
 
-    menu = []
+    menu: list[MenuItem] = []
     for link in links:
         if not all(user.has_perm(perm) for perm in link.get("permissions", [])):
             continue
 
-        if "is_visible" in link and not link["is_visible"](request):
+        if "is_visible" in link and request is not None and not link["is_visible"](request):
             continue
 
         # Url links
@@ -201,7 +240,7 @@ def make_menu(
 
             _meta = get_model_meta(link["model"])
 
-            name = capfirst(_meta.verbose_name_plural) if _meta else link["model"]
+            name = str(capfirst(_meta.verbose_name_plural)) if _meta else link["model"]
             menu.append(
                 {
                     "name": name,
@@ -214,8 +253,8 @@ def make_menu(
 
         # App links
         elif "app" in link and allow_appmenus:
-            children = [
-                {"name": child.get("verbose_name", child["name"]), "url": child["url"], "children": None}
+            children: list[MenuItem] = [
+                {"name": child["name"], "url": child["url"], "children": None}
                 for child in get_app_admin_urls(link["app"], admin_site=admin_site)
                 if child["model"] in model_permissions
             ]
@@ -224,7 +263,7 @@ def make_menu(
 
             menu.append(
                 {
-                    "name": capfirst(getattr(apps.app_configs[link["app"]], "verbose_name", link["app"])),
+                    "name": str(capfirst(getattr(apps.app_configs[link["app"]], "verbose_name", link["app"]))),
                     "url": "#",
                     "children": children,
                     "icon": options["icons"].get(link["app"], options["default_icon_children"]),
@@ -241,10 +280,10 @@ def has_fieldsets_check(adminform: AdminForm) -> bool:
     return True
 
 
-def attr(**kwargs: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def attr(**kwargs: str | bool | Sequence[str]) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Attach attributes to a function via a decorator."""
 
-    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         for key, value in kwargs.items():
             setattr(func, key, value)
         return func

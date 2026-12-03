@@ -1,12 +1,10 @@
-from typing import Any
-
 import pytest
 from bs4 import BeautifulSoup
 from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings
 
-from jazzmin.settings import get_ui_tweaks
+from jazzmin.settings import UserSettings, get_ui_tweaks
 
 from .utils import as_tag
 
@@ -80,7 +78,7 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(settings: Settings, caplog
     ],
 )
 def test_ui_builder_cookie_previews_tweaks(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], show_ui_builder: bool, cookie: str, applied: bool
+    admin_client: Client, custom_jazzmin_settings: UserSettings, show_ui_builder: bool, cookie: str, applied: bool
 ) -> None:
     custom_jazzmin_settings["show_ui_builder"] = show_ui_builder
     admin_client.cookies["jazzmin_ui_tweaks"] = cookie
@@ -92,7 +90,7 @@ def test_ui_builder_cookie_previews_tweaks(
 
 @pytest.mark.django_db
 def test_ui_builder_cookie_cannot_inject_script(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], settings: Settings
+    admin_client: Client, custom_jazzmin_settings: UserSettings, settings: Settings
 ) -> None:
     """
     The builder's cookie is user input, and its tweaks are rendered inside a <script> tag

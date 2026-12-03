@@ -1,6 +1,5 @@
 import re
 from collections.abc import Callable
-from typing import Any
 
 import pytest
 from django.templatetags.static import static
@@ -8,6 +7,8 @@ from django.urls import reverse
 from django.utils import translation
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings
+
+from jazzmin.settings import UserSettings
 
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Publisher
@@ -34,7 +35,7 @@ def test_pages_load_without_js_errors(visit: Callable[[str], Page], url_name: st
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_changeform_tabs_switch(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings, changeform_format: str
 ) -> None:
     custom_jazzmin_settings["changeform_format"] = changeform_format
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
@@ -47,7 +48,7 @@ def test_changeform_tabs_switch(
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_changeform_inline_tab_opens_on_first_click(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings, changeform_format: str
 ) -> None:
     custom_jazzmin_settings["changeform_format"] = changeform_format
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
@@ -59,7 +60,7 @@ def test_changeform_inline_tab_opens_on_first_click(
 
 
 def test_changeform_collapsible_expands(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
 ) -> None:
     custom_jazzmin_settings["changeform_format"] = "collapsible"
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
@@ -71,7 +72,7 @@ def test_changeform_collapsible_expands(
 
 
 def test_related_modal_lookup_fills_raw_id(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
 ) -> None:
     custom_jazzmin_settings["related_modal_active"] = True
     author = AuthorFactory.create()
@@ -97,7 +98,7 @@ def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:
     expect(body).to_have_class(SIDEBAR_COLLAPSED)
 
 
-def test_sidebar_avatar_is_round(visit: Callable[[str], Page], custom_jazzmin_settings: dict[str, Any]) -> None:
+def test_sidebar_avatar_is_round(visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings) -> None:
     avatar = static("vendor/adminlte/img/user2-160x160.jpg")
     custom_jazzmin_settings["user_avatar"] = lambda user: avatar
     page = visit(reverse("admin:index"))
@@ -134,7 +135,7 @@ def test_list_filter_select2_filters_changelist(visit: Callable[[str], Page]) ->
 
 
 def test_colour_mode_switch_applies_to_native_controls(
-    visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: dict[str, Any]
+    visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: UserSettings
 ) -> None:
     custom_jazzmin_settings["show_theme_chooser"] = True
     page.add_init_script("localStorage.setItem('lte-theme', 'dark')")
@@ -193,7 +194,7 @@ def test_rtl_languages_mirror_the_layout(visit: Callable[[str], Page], settings:
 
 
 def test_ui_builder_previews_and_prints_tweaks(
-    visit: Callable[[str], Page], custom_jazzmin_settings: dict[str, Any]
+    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
 ) -> None:
     custom_jazzmin_settings["show_ui_builder"] = True
     page = visit(reverse("admin:index"))
@@ -215,7 +216,7 @@ def test_ui_builder_previews_and_prints_tweaks(
 
 
 def test_ui_builder_stays_out_of_popups(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: dict[str, Any]
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
 ) -> None:
     custom_jazzmin_settings["show_ui_builder"] = True
     custom_jazzmin_settings["related_modal_active"] = True
@@ -228,7 +229,7 @@ def test_ui_builder_stays_out_of_popups(
 
 
 def test_theme_chooser_switches_and_remembers_theme(
-    visit: Callable[[str], Page], custom_jazzmin_settings: dict[str, Any]
+    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
 ) -> None:
     custom_jazzmin_settings["show_theme_chooser"] = True
     page = visit(reverse("admin:index"))
@@ -264,7 +265,7 @@ def test_rtl_sidebar_toggle_hides_the_sidebar(visit: Callable[[str], Page]) -> N
 def test_changeform_opens_unicode_section_from_url_hash(
     visit: Callable[[str], Page],
     book: Book,
-    custom_jazzmin_settings: dict[str, Any],
+    custom_jazzmin_settings: UserSettings,
     changeform_format: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

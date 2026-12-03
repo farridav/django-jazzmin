@@ -136,6 +136,7 @@ fail_under = 90
 python_version = "3.11"
 strict = true
 warn_unreachable = true
+disallow_any_explicit = true
 explicit_package_bases = true
 plugins = ["mypy_django_plugin.main"]
 # Their decorators and managers are untyped, and a stub can't be supplied

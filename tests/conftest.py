@@ -1,27 +1,32 @@
 import copy
 from collections.abc import Iterator
-from typing import Any
 
 import pytest
+from django.contrib.admin.helpers import AdminForm, InlineAdminFormSet
 from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings
 from reversion.revisions import create_revision
+
+from jazzmin.settings import UserSettings
 
 from .test_app.library.extras.models import Publisher, Review, Shelf
 from .test_app.library.factories import BookFactory
 
 
 @pytest.fixture
-def change_form_context(admin_client: Client) -> Iterator[Any]:
+def change_form_context(admin_client: Client) -> tuple[AdminForm, list[InlineAdminFormSet]]:
+    """
+    The admin form and inline formsets a book's change form renders
+    """
     book = BookFactory.create()
     url = reverse("admin:books_book_change", args=(book.pk,))
     response = admin_client.get(url)
-    yield response.context
+    return response.context["adminform"], response.context["inline_admin_formsets"]
 
 
 @pytest.fixture(scope="function")
-def custom_jazzmin_settings(settings: Settings) -> Iterator[dict[str, Any]]:
+def custom_jazzmin_settings(settings: Settings) -> Iterator[UserSettings]:
     original_settings = copy.deepcopy(settings.JAZZMIN_SETTINGS)
     settings.JAZZMIN_SETTINGS = original_settings
     yield original_settings

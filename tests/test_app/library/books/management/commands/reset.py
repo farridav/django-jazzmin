@@ -1,5 +1,4 @@
 from random import choice
-from typing import Any
 
 from django.contrib.auth.models import Group, User
 from django.core.management import BaseCommand
@@ -21,7 +20,7 @@ class Command(BaseCommand):
     A management script for resetting all data
     """
 
-    def handle(self, *args: Any, **options: Any) -> None:
+    def handle(self, *args: str, **options: str | int | bool | None) -> None:
         for Model in [Group, User, Library, Author, Book, BookLoan, Genre]:
             Model._default_manager.all().delete()
 

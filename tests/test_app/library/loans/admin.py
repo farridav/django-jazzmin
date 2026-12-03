@@ -4,7 +4,7 @@ from django.urls import URLPattern, path
 
 from ..books.models import Book
 from .models import BookLoan, Library
-from .views import CustomView
+from .views import custom_view
 
 
 class BookLoanInline(admin.StackedInline[BookLoan, Book]):
@@ -39,7 +39,7 @@ class BookLoanAdmin(admin.ModelAdmin[BookLoan]):
         Add in a custom view to demonstrate =
         """
         urls: list[URLPattern] = super().get_urls()
-        return urls + [path("custom_view", CustomView.as_view(), name="custom_view")]
+        return urls + [path("custom_view", custom_view, name="custom_view")]
 
     def response_change(self, request: HttpRequest, obj: BookLoan) -> HttpResponse:
         ret = super().response_change(request, obj)

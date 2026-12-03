@@ -42,7 +42,7 @@ class BookAdmin(admin.ModelAdmin[Book]):
     actions_on_bottom = True
 
     # Order the sections within the change form
-    jazzmin_section_order = ("book loans", "general", "other")
+    jazzmin_section_order: tuple[str, ...] = ("book loans", "general", "other")
 
 
 @admin.register(Author)

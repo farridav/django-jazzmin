@@ -1,7 +1,6 @@
 import os
 import re
 from collections.abc import Callable, Iterator
-from typing import Any
 
 import pytest
 from django.test import Client
@@ -17,7 +16,9 @@ IGNORED_CONSOLE_ERRORS = ("Permissions policy violation: unload is not allowed",
 
 
 @pytest.fixture(scope="session")
-def browser_context_args(browser_context_args: dict[str, Any]) -> dict[str, Any]:
+def browser_context_args(
+    browser_context_args: dict[str, str | bool | float | dict[str, int]],
+) -> dict[str, str | bool | float | dict[str, int]]:
     # Bootstrap skips its fade transitions, and ignores hide() mid-transition, so clicks never race an animation
     return {**browser_context_args, "reduced_motion": "reduce"}
 

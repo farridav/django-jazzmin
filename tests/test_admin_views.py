@@ -1,5 +1,4 @@
 import re
-from typing import Any
 
 import django
 import pytest
@@ -10,6 +9,8 @@ from django.core import mail
 from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings
+
+from jazzmin.settings import UserSettings
 
 from .test_app.library.books.models import Book
 from .test_app.library.factories import BookFactory, BookLoanFactory
@@ -285,7 +286,7 @@ def test_messages_styled_by_level(admin_client: Client, settings: Settings) -> N
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs", "collapsible"])
 def test_sections_with_errors_are_flagged(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+    admin_client: Client, custom_jazzmin_settings: UserSettings, changeform_format: str
 ) -> None:
     """
     Every tab holding a validation error says so, not just the one opened first
@@ -363,7 +364,7 @@ def test_collapsed_inlines_stay_visible(admin_client: Client, monkeypatch: pytes
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_tab_panes_are_labelled_by_their_tabs(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+    admin_client: Client, custom_jazzmin_settings: UserSettings, changeform_format: str
 ) -> None:
     """
     Each tab pane's aria-labelledby points at the tab link that opens it

@@ -4,7 +4,6 @@ so the .map files must ship too or collectstatic fails with ManifestStaticFilesS
 """
 
 from pathlib import Path
-from typing import Any
 
 import pytest
 from django.core.management import call_command
@@ -12,6 +11,7 @@ from django.test import Client, override_settings
 from django.urls import reverse
 
 import jazzmin
+from jazzmin.settings import UserSettings
 
 MANIFEST_STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
@@ -43,7 +43,7 @@ def test_bootswatch_css_map_files_exist_when_referenced() -> None:
 @pytest.mark.django_db
 @pytest.mark.parametrize("show_theme_chooser", [True, False])
 def test_admin_renders_with_manifest_storage(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], tmp_path: Path, show_theme_chooser: bool
+    admin_client: Client, custom_jazzmin_settings: UserSettings, tmp_path: Path, show_theme_chooser: bool
 ) -> None:
     """
     Regression test for #684: every static URL the admin renders must be a real file, or hashed storages raise

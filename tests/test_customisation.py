@@ -1,11 +1,10 @@
-from typing import Any
-
 import pytest
 from bs4 import BeautifulSoup
+from django.contrib.admin.helpers import AdminForm, InlineAdminFormSet
 from django.test import Client
 from django.urls import reverse
 
-from jazzmin.settings import CHANGEFORM_TEMPLATES
+from jazzmin.settings import CHANGEFORM_TEMPLATES, UserSettings
 from jazzmin.templatetags.jazzmin import get_sections
 
 from .test_app.library.books.admin import BookAdmin
@@ -14,7 +13,7 @@ from .utils import as_tag, templates_used
 
 
 @pytest.mark.django_db
-def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
+def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: UserSettings) -> None:
     """
     We can add a site logo, and it renders out
     """
@@ -28,7 +27,7 @@ def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: dict[st
 
 
 @pytest.mark.django_db
-def test_update_login_logo(client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
+def test_update_login_logo(client: Client, custom_jazzmin_settings: UserSettings) -> None:
     """
     We can add a login logo, and it renders out
     """
@@ -46,7 +45,7 @@ def test_update_login_logo(client: Client, custom_jazzmin_settings: dict[str, An
 @pytest.mark.django_db
 @pytest.mark.parametrize("config_value,template", list(CHANGEFORM_TEMPLATES.items()))
 def test_changeform_templates(
-    config_value: str, template: str, admin_client: Client, custom_jazzmin_settings: dict[str, Any]
+    config_value: str, template: str, admin_client: Client, custom_jazzmin_settings: UserSettings
 ) -> None:
     """
     All changeform config values use the correct templates
@@ -61,7 +60,7 @@ def test_changeform_templates(
 
 
 @pytest.mark.django_db
-def test_changeform_template_override(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
+def test_changeform_template_override(admin_client: Client, custom_jazzmin_settings: UserSettings) -> None:
     """
     We can set a global template, and override it per model
     """
@@ -85,7 +84,7 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
 
 
 @pytest.mark.django_db
-def test_changeform_template_default(admin_client: Client, custom_jazzmin_settings: dict[str, Any]) -> None:
+def test_changeform_template_default(admin_client: Client, custom_jazzmin_settings: UserSettings) -> None:
     """
     The horizontal_tabs template is used by default
     """
@@ -116,13 +115,15 @@ def test_changeform_single(admin_client: Client, monkeypatch: pytest.MonkeyPatch
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("order", [("Book loans", "general", "other"), ("other", "Book loans", "general")])
-def test_changeform_section_ordering(change_form_context: Any, order: tuple[str, ...]) -> None:
+def test_changeform_section_ordering(
+    change_form_context: tuple[AdminForm, list[InlineAdminFormSet]], order: tuple[str, ...]
+) -> None:
     """
     We respect the given order for sections
     """
-    admin_form = change_form_context["adminform"]
-    inline_formsets = change_form_context["inline_admin_formsets"]
+    admin_form, inline_formsets = change_form_context
 
+    assert isinstance(admin_form.model_admin, BookAdmin)
     admin_form.model_admin.jazzmin_section_order = order
     fieldsets = get_sections(admin_form, inline_formsets)
 

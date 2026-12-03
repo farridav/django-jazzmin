@@ -1,11 +1,12 @@
+from __future__ import annotations
+
 import copy
 import itertools
 import json
 import logging
 import pprint
 import urllib.parse
-from collections.abc import Callable
-from typing import Any
+from typing import NotRequired, TypedDict
 
 from django.conf import settings
 from django.contrib.admin import ListFilter, ModelAdmin
@@ -30,8 +31,18 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
-from ..settings import CHANGEFORM_TEMPLATES, THEMES, clean_ui_builder_tweaks, get_settings, get_ui_tweaks
+from ..settings import (
+    CHANGEFORM_TEMPLATES,
+    THEMES,
+    JsonValue,
+    ResolvedSettings,
+    TemplateUITweaks,
+    clean_ui_builder_tweaks,
+    get_settings,
+    get_ui_tweaks,
+)
 from ..utils import (
+    MenuItem,
     get_admin_url,
     get_filter_id,
     get_installed_apps,
@@ -45,15 +56,68 @@ register = Library()
 logger = logging.getLogger(__name__)
 
 
+class SideMenuApp(TypedDict):
+    """An app as Django lists it for the side menu and dashboard, with the icon added"""
+
+    name: str
+    app_label: str
+    app_url: str
+    has_module_perms: bool
+    models: list[MenuItem]
+    icon: NotRequired[str]
+
+
+class ChangeListHeader(TypedDict, total=False):
+    """A column header as Django's change list builds it"""
+
+    text: str
+    sortable: bool
+    sorted: bool
+    ascending: bool
+    descending: bool
+    class_attrib: str
+
+
+class ForLoop(TypedDict):
+    """The parts of a template's forloop variable that are used"""
+
+    counter0: int
+
+
+class LogAdded(TypedDict, total=False):
+    name: str
+    object: str
+
+
+class LogChanged(TypedDict, total=False):
+    name: str
+    object: str
+    fields: list[str] | str
+
+
+class LogChange(TypedDict, total=False):
+    """One entry of a LogEntry's JSON change message"""
+
+    added: LogAdded
+    changed: LogChanged
+    deleted: LogAdded
+
+
+class ActionMessage(TypedDict):
+    msg: str
+    icon: str
+    colour: str
+
+
 def _side_menu_items_for_app(
-    app: dict[str, Any],
+    app: SideMenuApp,
     app_label: str,
-    app_custom_links: list[dict[str, Any]],
-    options: dict[str, Any],
+    app_custom_links: list[MenuItem],
+    options: ResolvedSettings,
     ordering: list[str],
-) -> list[dict[str, Any]]:
+) -> list[MenuItem]:
     """Build ordered menu items (models + custom links) for one app in the side menu."""
-    menu_items: list[dict[str, Any]] = []
+    menu_items: list[MenuItem] = []
     for model in app.get("models", []):
         model_str = "{}.{}".format(app_label, model["object_name"]).lower()
         if model_str in options.get("hide_models", []):
@@ -76,7 +140,7 @@ def _side_menu_items_for_app(
 
 
 @register.simple_tag(takes_context=True)
-def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[str, Any]]:
+def get_side_menu(context: Context, using: str = "available_apps") -> list[SideMenuApp]:
     """
     Get the list of apps and models to render out in the side menu and on the dashboard page
 
@@ -89,7 +153,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
     options = get_settings()
     ordering = [x.lower() for x in options.get("order_with_respect_to", [])]
     installed_apps = get_installed_apps()
-    available_apps: list[dict[str, Any]] = copy.deepcopy(context.get(using) or [])
+    available_apps: list[SideMenuApp] = copy.deepcopy(context.get(using) or [])
 
     for app_label in options.get("custom_links", {}):
         if app_label.lower() not in installed_apps:
@@ -102,7 +166,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
         for app_name, links in options.get("custom_links", {}).items()
     }
 
-    menu: list[dict[str, Any]] = []
+    menu: list[SideMenuApp] = []
     for app in available_apps:
         app_label = app["app_label"]
         if app_label.lower() in options["hide_apps"]:
@@ -122,7 +186,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
 
 
 @register.simple_tag(takes_context=True)
-def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
+def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[MenuItem]:
     """
     Produce the menu for the top nav bar
     """
@@ -138,7 +202,7 @@ def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin"
 
 
 @register.simple_tag(takes_context=True)
-def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
+def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[MenuItem]:
     """
     Produce the menu for the user dropdown
     """
@@ -154,7 +218,7 @@ def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin
 
 
 @register.simple_tag
-def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
+def get_jazzmin_settings(request: WSGIRequest) -> ResolvedSettings:
     """
     Get Jazzmin settings, update any defaults from the request, and return
     """
@@ -176,13 +240,13 @@ def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
 
 
 @register.simple_tag(takes_context=True)
-def get_jazzmin_ui_tweaks(context: Context) -> dict[str, Any]:
+def get_jazzmin_ui_tweaks(context: Context) -> TemplateUITweaks:
     """
     Return Jazzmin ui tweaks, with any the UI builder has saved for this staff user
     """
     # Inclusion tags (e.g. search_form) get a fresh context that only keeps request as an attribute
     request = context.get("request") or getattr(context, "request", None)
-    overrides = None
+    overrides: JsonValue = None
     if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
         try:
             overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
@@ -219,7 +283,7 @@ def get_user_avatar(user: AbstractUser) -> str:
     """
     no_avatar = str(static("vendor/adminlte/img/user2-160x160.jpg"))
     options = get_settings()
-    avatar_field_name: str | Callable[..., str] | None = options.get("user_avatar")
+    avatar_field_name = options["user_avatar"]
 
     if not avatar_field_name:
         return no_avatar
@@ -253,7 +317,7 @@ def jazzmin_page_url(change_list: ChangeList, page: int) -> str:
 
 
 @register.simple_tag
-def admin_extra_filters(cl: ChangeList) -> dict[str, Any]:
+def admin_extra_filters(cl: ChangeList) -> dict[str, str]:
     """
     Return the dict of used filters which is not included in list_filters form
     """
@@ -315,8 +379,8 @@ def jazzy_admin_url(value: str | type[Model] | Model, admin_site: str = "admin")
 
 
 @register.filter
-def has_jazzmin_setting(settings: dict[str, Any], key: str) -> bool:
-    return key in settings and settings[key] is not None
+def has_jazzmin_setting(settings: ResolvedSettings, key: str) -> bool:
+    return any(name == key and value is not None for name, value in settings.items())
 
 
 @register.filter
@@ -420,7 +484,7 @@ def can_view_self(perms: PermWrapper) -> bool:
 
 
 @register.simple_tag
-def header_class(header: dict[str, Any], forloop: dict[str, Any]) -> str:
+def header_class(header: ChangeListHeader, forloop: ForLoop) -> str:
     """
     Adds CSS classes to header HTML element depending on its attributes
     """
@@ -460,27 +524,27 @@ def app_is_installed(app: str) -> bool:
 
 
 @register.simple_tag
-def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C901
+def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C901
     """
     Retrieves a formatted list with all actions taken by a user given a log entry object
     """
-    messages: list[dict[str, Any]] = []
+    messages: list[ActionMessage] = []
 
-    def added(x: str) -> dict[str, Any]:
+    def added(x: str) -> ActionMessage:
         return {
             "msg": x,
             "icon": "plus-circle",
             "colour": "success",
         }
 
-    def changed(x: str) -> dict[str, Any]:
+    def changed(x: str) -> ActionMessage:
         return {
             "msg": x,
             "icon": "edit",
             "colour": "blue",
         }
 
-    def deleted(x: str) -> dict[str, Any]:
+    def deleted(x: str) -> ActionMessage:
         return {
             "msg": x,
             "icon": "trash",
@@ -489,7 +553,7 @@ def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C
 
     if action.change_message and action.change_message[0] == "[":
         try:
-            change_message = json.loads(action.change_message)
+            change_message: list[LogChange] = json.loads(action.change_message)
         except json.JSONDecodeError:
             return [changed(action.change_message)]
 
