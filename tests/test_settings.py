@@ -1,4 +1,4 @@
-from jazzmin.settings import get_search_model_string
+from jazzmin.settings import get_search_model_string, get_settings
 
 
 def test_get_search_model_string():
@@ -8,3 +8,12 @@ def test_get_search_model_string():
     # the app name gets never touched
     assert get_search_model_string("Books.Book") == "Books.book"
     assert get_search_model_string("BookShelf.book") == "BookShelf.book"
+
+
+def test_bootstrap4_logo_class_is_translated(custom_jazzmin_settings):
+    """
+    Settings written for Bootstrap 4 keep a round logo
+    """
+    custom_jazzmin_settings["site_logo_classes"] = "img-circle shadow"
+
+    assert get_settings()["site_logo_classes"] == "rounded-circle shadow"

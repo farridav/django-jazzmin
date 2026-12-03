@@ -1,6 +1,5 @@
 {% extends "admin/import_export/base.html" %}
-{% load i18n admin_urls import_export_tags static jazzmin %}
-{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+{% load i18n admin_urls import_export_tags static %}
 
 {% block extrastyle %}
     {{ block.super }}
@@ -60,7 +59,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <div class="card-title">
-                                    {% trans 'Confirm Import' %}
+                                    {% trans 'Import' %}
                                 </div>
                             </div>
                             <div class="card-body">

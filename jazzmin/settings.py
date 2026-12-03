@@ -24,7 +24,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     # Logo to use when data-bs-theme is dark (must be present in static files. Defaults to login_logo)
     "login_logo_dark": None,
     # CSS classes that are applied to the logo
-    "site_logo_classes": "img-circle",
+    "site_logo_classes": "rounded-circle",
     # Relative path to a favicon for your site, will default to site_logo if absent (ideally 32x32 px)
     "site_icon": None,
     # Welcome text on the login screen
@@ -237,6 +237,11 @@ def get_settings() -> dict[str, Any]:
 
     # Ensure icon model names and classes are lower case
     jazzmin_settings["icons"] = {x.lower(): y.lower() for x, y in jazzmin_settings.get("icons", {}).items()}
+
+    # img-circle is Bootstrap 4; rounded-circle is its Bootstrap 5 name
+    jazzmin_settings["site_logo_classes"] = jazzmin_settings["site_logo_classes"].replace(
+        "img-circle", "rounded-circle"
+    )
 
     # Default the site icon using the site logo
     jazzmin_settings["site_icon"] = jazzmin_settings["site_icon"] or jazzmin_settings["site_logo"]

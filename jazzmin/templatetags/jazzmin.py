@@ -367,14 +367,6 @@ def remove_lang(url: str, language_code: str) -> str:
     return url[len(prefix) - 1 :] if url.startswith(prefix) else url
 
 
-@register.filter
-def debug(value: Any) -> Any:
-    """
-    Add in a breakpoint() here and use filter in templates for debugging ;)
-    """
-    return type(value)
-
-
 register.filter("pformat", pprint.pformat)
 
 

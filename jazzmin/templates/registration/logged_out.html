@@ -1,8 +1,6 @@
 {% extends "registration/base.html" %}
 
-{% load i18n jazzmin %}
-{% get_jazzmin_settings request as jazzmin_settings %}
-{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+{% load i18n %}
 
 {% block content %}
     <p class="login-box-msg">{{ jazzmin_settings.welcome_sign }}</p>

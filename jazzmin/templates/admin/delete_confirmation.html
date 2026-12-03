@@ -1,6 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n admin_urls static jazzmin %}
-{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+{% load i18n admin_urls static %}
 
 {% block extrahead %}
 {{ block.super }}
@@ -26,7 +25,7 @@
 
 <div class="col-12">
     <div class="card card-danger card-outline">
-        <div class="card-header with-border">
+        <div class="card-header">
             <h4 class="card-title">
                 {% trans 'Delete' %} {{ object|truncatewords:"18" }}
             </h4>
