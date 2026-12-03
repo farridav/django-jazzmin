@@ -465,7 +465,7 @@ def get_settings() -> ResolvedSettings:
 def get_ui_tweaks(overrides: UserUITweaks | None = None) -> TemplateUITweaks:
     user_tweaks: UserUITweaks = getattr(settings, "JAZZMIN_UI_TWEAKS", UserUITweaks())
     raw_tweaks: UITweaks = {**copy.deepcopy(DEFAULT_UI_TWEAKS), **user_tweaks, **(overrides or {})}
-    enabled = {x: y for x, y in raw_tweaks.items() if isinstance(y, str | bool) and y not in (None, "", False)}
+    enabled = {x: y for x, y in raw_tweaks.items() if isinstance(y, str | bool) and y not in ("", False)}
 
     # Backward compatibility: dark_mode_theme is removed; use default_theme_mode instead
     if "dark_mode_theme" in user_tweaks and "default_theme_mode" not in user_tweaks:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypedDict, TypeVar, overload
+from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypedDict, TypeVar
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
-K = TypeVar("K")
 P = ParamSpec("P")
 R = TypeVar("R")
 
@@ -49,16 +48,8 @@ class MenuItem(TypedDict):
     custom: NotRequired[bool]
 
 
-@overload
-def order_with_respect_to(original: list[T], reference: Sequence[T]) -> list[T]: ...
-
-
-@overload
-def order_with_respect_to(original: list[T], reference: Sequence[K], getter: Callable[[T], K]) -> list[T]: ...
-
-
 def order_with_respect_to(
-    original: list[T], reference: Sequence[K] | Sequence[T], getter: Callable[[T], K] | None = None
+    original: list[T], reference: Sequence[object], getter: Callable[[T], object] = lambda x: x
 ) -> list[T]:
     """
     Order a list based on the location of items in the reference list, optionally, use a getter to pull values out of
@@ -68,7 +59,7 @@ def order_with_respect_to(
     max_num = len(original)
     for item in original:
         try:
-            pos = reference.index(getter(item) if getter else item)
+            pos = reference.index(getter(item))
         except ValueError:
             pos = max_num
 

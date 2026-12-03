@@ -89,9 +89,7 @@ class LogAdded(TypedDict, total=False):
     object: str
 
 
-class LogChanged(TypedDict, total=False):
-    name: str
-    object: str
+class LogChanged(LogAdded, total=False):
     fields: list[str] | str
 
 
@@ -380,7 +378,7 @@ def jazzy_admin_url(value: str | type[Model] | Model, admin_site: str = "admin")
 
 @register.filter
 def has_jazzmin_setting(settings: ResolvedSettings, key: str) -> bool:
-    return any(name == key and value is not None for name, value in settings.items())
+    return settings.get(key) is not None
 
 
 @register.filter
@@ -444,9 +442,10 @@ def get_changeform_template(adminform: AdminForm) -> str:
     options = get_settings()
     has_fieldsets = has_fieldsets_check(adminform)
     model_admin = adminform.model_admin
-    assert isinstance(model_admin, ModelAdmin)
-    inlines = model_admin.inlines
-    has_inlines = inlines and len(inlines) > 0
+    if not isinstance(model_admin, ModelAdmin):
+        return CHANGEFORM_TEMPLATES["single"]
+
+    has_inlines = len(model_admin.inlines) > 0
     model = model_admin.model
     model_name = f"{model._meta.app_label}.{model._meta.model_name}".lower()
 

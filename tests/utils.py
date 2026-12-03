@@ -18,9 +18,7 @@ class PageLink(TypedDict):
     link: str
 
 
-class TopMenuEntry(TypedDict):
-    name: str
-    link: str
+class TopMenuEntry(PageLink):
     children: NotRequired[list[PageLink]]
 
 
