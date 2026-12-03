@@ -20,11 +20,7 @@
     window.ui_changes = window.ui_changes || {'button_classes': {}};
 
     function applyThemeMode(mode) {
-        var resolved = mode === 'auto'
-            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-            : mode;
-        document.documentElement.setAttribute('data-bs-theme', resolved);
-        localStorage.setItem('jazzmin-theme-mode', mode);
+        new adminlte.ColorMode().setTheme(mode);
     }
 
     function miscListeners() {

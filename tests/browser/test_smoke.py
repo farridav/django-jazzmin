@@ -110,12 +110,29 @@ def test_list_filter_select2_filters_changelist(visit):
 
 def test_colour_mode_switch_applies_to_native_controls(visit, page, custom_jazzmin_settings):
     custom_jazzmin_settings["show_theme_chooser"] = True
-    page.add_init_script("localStorage.setItem('jazzmin-theme-mode', 'dark')")
+    page.add_init_script("localStorage.setItem('lte-theme', 'dark')")
     page = visit(reverse("admin:index"))
 
-    page.locator("#jazzmin-mode-select").select_option("light", force=True)
+    page.click("#jazzy-navbar [title='Theme']")
+    page.click("[data-bs-theme-value='light']")
 
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "light")
     assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") != "dark"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_default_theme_mode_applies_until_visitor_chooses(visit, settings, mode):
+    settings.JAZZMIN_UI_TWEAKS = {"default_theme_mode": mode}
+    page = visit(reverse("admin:index"))
+
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", mode)
+
+
+def test_colour_mode_saved_before_3_1_is_kept(visit, page):
+    page.add_init_script("if (!localStorage.getItem('lte-theme')) localStorage.setItem('jazzmin-theme-mode', 'dark')")
+    page = visit(reverse("admin:index"))
+
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
 
 
 def test_sidebar_starts_closed_on_mobile(visit, page):

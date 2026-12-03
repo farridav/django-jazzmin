@@ -28,8 +28,10 @@ to `"light"` or `"dark"`, so the same theme adapts to the chosen color scheme.
 
 - **`default_theme_mode`** in `JAZZMIN_UI_TWEAKS`: `"light"`, `"dark"`, or `"auto"`. With `"auto"`, the scheme follows
   the system preference (`prefers-color-scheme`). Default is `"light"`.
-- The UI customizer lets users switch between Light, Dark, and System; the choice is stored in `localStorage` and can be
-  copied into settings via “Show code”.
+- With `show_theme_chooser` on, the palette menu in the navbar has Light, Dark and Auto buttons. This is AdminLTE's
+  own [colour mode switcher](https://adminlte.io/themes/v4/docs/color-mode.html): a visitor's choice is stored in their
+  browser (`localStorage`, key `lte-theme`) and wins over `default_theme_mode` on that device.
+- You can add your own toggles anywhere with AdminLTE's `data-bs-theme-value="light|dark|auto"` buttons.
 
 Example: default to dark, with one theme for everyone:
 
