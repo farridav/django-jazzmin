@@ -22,7 +22,7 @@ check: ## Check code quality
 	@printf "$(CYAN)Running static code analysis$(COFF)\n"
 	uv run ruff format --check jazzmin tests
 	uv run ruff check jazzmin tests
-	uv run mypy jazzmin tests --ignore-missing-imports
+	uv run mypy jazzmin tests
 
 messages: ## Compile translations (.po to .mo)
 	uv run python -c "import pathlib, polib; [polib.pofile(str(p)).save_as_mofile(str(p.with_suffix('.mo'))) for p in pathlib.Path('jazzmin/locale').glob('*/LC_MESSAGES/django.po')]"

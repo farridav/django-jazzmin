@@ -1,5 +1,4 @@
 import json
-from typing import Any
 from unittest.mock import MagicMock, NonCallableMock
 
 import pytest
@@ -8,6 +7,7 @@ from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.auth.models import User
 from django.test import RequestFactory
 
+from jazzmin.settings import UserSettings
 from jazzmin.templatetags import jazzmin
 
 
@@ -85,11 +85,11 @@ def test_style_bold_first_word() -> None:
     ],
 )
 def test_get_user_avatar(
-    test_input: Any,
+    test_input: MagicMock,
     field: str | None,
     expected: str,
     log: str | None,
-    custom_jazzmin_settings: dict[str, Any],
+    custom_jazzmin_settings: UserSettings,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """
@@ -137,7 +137,7 @@ def test_action_message_to_list_always_gives_messages(admin_user: User, change_m
 
 
 def test_jazzmin_settings_follow_the_serving_admin_site(
-    rf: RequestFactory, custom_jazzmin_settings: dict[str, Any]
+    rf: RequestFactory, custom_jazzmin_settings: UserSettings
 ) -> None:
     """
     With several admin sites, branding defaults come from the one serving the request (#461)
@@ -146,7 +146,7 @@ def test_jazzmin_settings_follow_the_serving_admin_site(
 
     other = AdminSite(name="other")
     other.site_header = other.site_title = "Other admin"
-    custom_jazzmin_settings.update(site_header=None, site_title=None, site_brand=None)
+    custom_jazzmin_settings.update({"site_header": None, "site_title": None, "site_brand": None})
     request = rf.get("/")
     request.current_app = "other"
 

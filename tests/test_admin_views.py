@@ -1,14 +1,16 @@
 import re
-from typing import Any
 
 import django
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib import messages
 from django.contrib.auth.models import User
+from django.core import mail
 from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings
+
+from jazzmin.settings import UserSettings
 
 from .test_app.library.books.models import Book
 from .test_app.library.factories import BookFactory, BookLoanFactory
@@ -30,7 +32,7 @@ def test_login(client: Client, admin_user: User) -> None:
     next_url = as_tag(BeautifulSoup(response.content, "html.parser").find("input", attrs={"name": "next"}))["value"]
     response = client.post(url, data={"username": admin_user.username, "password": "password", "next": next_url})
 
-    assert response.url == reverse("admin:index")
+    assert response["Location"] == reverse("admin:index")
 
 
 @pytest.mark.django_db
@@ -72,8 +74,8 @@ def test_reset_password(client: Client, admin_user: User) -> None:
     assert "We’ve emailed you instructions for setting your password" in response.content.decode()
 
     # Get password reset link from reset email
-    email = django.core.mail.outbox[0]
-    match = re.search(r"https?://[^/]*(/.*reset/\S*)", email.body)
+    email = mail.outbox[0]
+    match = re.search(r"https?://[^/]*(/.*reset/\S*)", str(email.body))
     assert match
     url = match.group(1)
 
@@ -143,7 +145,7 @@ def test_detail(admin_client: Client) -> None:
     """
     We can render the detail view, and saving the form as rendered changes our object
     """
-    book = BookFactory()
+    book = BookFactory.create()
     url = reverse("admin:books_book_change", args=(book.pk,))
 
     response = admin_client.get(url)
@@ -218,7 +220,7 @@ def test_list_filters(admin_client: Client) -> None:
     """
     List filters render as dropdowns with the active choice selected, and other query params are kept
     """
-    BookLoanFactory()
+    BookLoanFactory.create()
 
     response = admin_client.get(reverse("admin:loans_bookloan_changelist") + "?status__exact=a&o=1")
     soup = BeautifulSoup(response.content, "html.parser")
@@ -235,7 +237,7 @@ def test_history(admin_client: Client) -> None:
     """
     We can render the object history page
     """
-    book = BookFactory()
+    book = BookFactory.create()
 
     response = admin_client.get(reverse("admin:books_book_history", args=(book.pk,)))
 
@@ -248,7 +250,7 @@ def test_delete(admin_client: Client) -> None:
     """
     We can load the confirm delete page, and POST it, and it deletes our object
     """
-    book = BookFactory()
+    book = BookFactory.create()
     url = reverse("admin:books_book_delete", args=(book.pk,))
 
     response = admin_client.get(url)
@@ -274,7 +276,7 @@ def test_messages_styled_by_level(admin_client: Client, settings: Settings) -> N
     Messages are styled by level, so projects that rename them with MESSAGE_TAGS keep their alert colours
     """
     settings.MESSAGE_TAGS = {messages.SUCCESS: "ok"}
-    url = reverse("admin:books_book_change", args=(BookFactory().pk,))
+    url = reverse("admin:books_book_change", args=(BookFactory.create().pk,))
 
     response = admin_client.post(url, data=form_data(admin_client.get(url), "book_form"), follow=True)
 
@@ -284,13 +286,13 @@ def test_messages_styled_by_level(admin_client: Client, settings: Settings) -> N
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs", "collapsible"])
 def test_sections_with_errors_are_flagged(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+    admin_client: Client, custom_jazzmin_settings: UserSettings, changeform_format: str
 ) -> None:
     """
     Every tab holding a validation error says so, not just the one opened first
     """
     custom_jazzmin_settings["changeform_format"] = changeform_format
-    url = reverse("admin:books_book_change", args=(BookFactory().pk,))
+    url = reverse("admin:books_book_change", args=(BookFactory.create().pk,))
     data = {**form_data(admin_client.get(url), "book_form"), "isbn": ""}
 
     page = BeautifulSoup(admin_client.post(url, data=data).content, "html.parser")
@@ -304,7 +306,8 @@ def test_sections_with_errors_are_flagged(
 @pytest.mark.django_db
 @pytest.mark.skipif(django.VERSION < (6, 1), reason="Change form actions are new in Django 6.1")
 def test_change_form_actions(admin_client: Client) -> None:
-    book = BookFactory()
+    book = BookFactory.create()
+    assert book.author is not None
     url = reverse("admin:books_author_change", args=(book.author.pk,))
 
     page = BeautifulSoup(admin_client.get(url).content, "html.parser")
@@ -350,7 +353,7 @@ def test_collapsed_inlines_stay_visible(admin_client: Client, monkeypatch: pytes
     from .test_app.library.loans.admin import BookLoanInline
 
     monkeypatch.setattr(BookLoanInline, "classes", ["collapse", "wide"])
-    book = BookFactory()
+    book = BookFactory.create()
     response = admin_client.get(reverse("admin:books_book_change", args=(book.pk,)))
     fieldset = as_tag(BeautifulSoup(response.content, "html.parser").select_one(".inline-group fieldset.module"))
 
@@ -361,13 +364,13 @@ def test_collapsed_inlines_stay_visible(admin_client: Client, monkeypatch: pytes
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_tab_panes_are_labelled_by_their_tabs(
-    admin_client: Client, custom_jazzmin_settings: dict[str, Any], changeform_format: str
+    admin_client: Client, custom_jazzmin_settings: UserSettings, changeform_format: str
 ) -> None:
     """
     Each tab pane's aria-labelledby points at the tab link that opens it
     """
     custom_jazzmin_settings["changeform_format"] = changeform_format
-    book = BookFactory()
+    book = BookFactory.create()
     soup = BeautifulSoup(admin_client.get(reverse("admin:books_book_change", args=(book.pk,))).content, "html.parser")
 
     panes = soup.select(".tab-pane")
@@ -382,7 +385,7 @@ def test_list_filter_facet_counts(admin_client: Client) -> None:
     """
     Django's facet counts can be switched on and off, and show in the filter options (#607)
     """
-    BookLoanFactory(status="a")
+    BookLoanFactory.create(status="a")
     url = reverse("admin:loans_bookloan_changelist")
 
     soup = BeautifulSoup(admin_client.get(url).content, "html.parser")

@@ -1,14 +1,33 @@
+from __future__ import annotations
+
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 from bs4 import BeautifulSoup, Tag
-from django.http import HttpResponse
+from bs4.element import NavigableString
 from faker import Faker
+
+if TYPE_CHECKING:
+    from django.test.client import _MonkeyPatchedWSGIResponse as TestResponse
 
 fake = Faker()
 
 
-def as_tag(found: object) -> Tag:
+class PageLink(TypedDict):
+    name: str
+    link: str
+
+
+class TopMenuEntry(PageLink):
+    children: NotRequired[list[PageLink]]
+
+
+class UserMenuEntry(TypedDict):
+    name: str
+    link: str | None
+
+
+def as_tag(found: Tag | NavigableString | None) -> Tag:
     """
     Narrow the result of a BeautifulSoup lookup, failing the test if nothing matched
     """
@@ -16,11 +35,11 @@ def as_tag(found: object) -> Tag:
     return found
 
 
-def parse_sidemenu(response: HttpResponse) -> dict[str, list[Any]]:
+def parse_sidemenu(response: TestResponse) -> dict[str, list[str | None]]:
     """
     Convert the side menu to a dict keyed on app label, containing a list of links
     """
-    menu: dict[str, list[Any]] = defaultdict(list)
+    menu: dict[str, list[str | None]] = defaultdict(list)
     current_app = "Global"
     soup = BeautifulSoup(response.content, "html.parser")
 
@@ -30,16 +49,16 @@ def parse_sidemenu(response: HttpResponse) -> dict[str, list[Any]]:
 
         elif "nav-item" in li["class"]:
             href = li.find("a")
-            menu[current_app].append(href["href"] if href else None)
+            menu[current_app].append(str(href["href"]) if href else None)
 
     return menu
 
 
-def parse_topmenu(response: HttpResponse) -> list[dict[str, Any]]:
+def parse_topmenu(response: TestResponse) -> list[TopMenuEntry]:
     """
     Convert the top menu to a list of dicts representing menus, items with submenus will have key 'children'
     """
-    menu: list[dict[str, Any]] = []
+    menu: list[TopMenuEntry] = []
     soup = BeautifulSoup(response.content, "html.parser")
 
     for li in as_tag(as_tag(soup.find(id="jazzy-navbar")).find("ul")).find_all("li"):
@@ -49,43 +68,44 @@ def parse_topmenu(response: HttpResponse) -> list[dict[str, Any]]:
         if isinstance(anchor.contents[0], Tag):
             continue
 
-        item: dict[str, Any] = {"name": anchor.text.strip(), "link": anchor["href"]}
+        item: TopMenuEntry = {"name": anchor.text.strip(), "link": str(anchor["href"])}
         dropdown = li.find("div", class_="dropdown-menu")
         if dropdown:
-            item["children"] = [{"name": a.text.strip(), "link": a["href"]} for a in dropdown.find_all("a")]
+            item["children"] = [{"name": a.text.strip(), "link": str(a["href"])} for a in dropdown.find_all("a")]
 
         menu.append(item)
 
     return menu
 
 
-def parse_usermenu(response: HttpResponse) -> list[dict[str, Any]]:
+def parse_usermenu(response: TestResponse) -> list[UserMenuEntry]:
     """
     Convert the user menu to a list of dicts representing menus
     """
-    menu: list[dict[str, Any]] = []
+    menu: list[UserMenuEntry] = []
     soup = BeautifulSoup(response.content, "html.parser")
 
     for link in as_tag(soup.find(id="jazzy-usermenu")).find_all(["a", "form"]):
-        item = {"name": link.text.strip(), "link": link.get("href") or link.get("action")}
+        target = link.get("href") or link.get("action")
+        item: UserMenuEntry = {"name": link.text.strip(), "link": str(target) if target else None}
         menu.append(item)
 
     return menu
 
 
-def templates_used(response: HttpResponse) -> set[str]:
+def templates_used(response: TestResponse) -> set[str]:
     """
     Names of the templates a response rendered, ignoring Django's form widget internals (which vary by Django version)
     """
-    return {t.name for t in response.templates if not t.name.startswith("django/forms/")}
+    return {t.name for t in response.templates if t.name is not None and not t.name.startswith("django/forms/")}
 
 
-def form_data(response: HttpResponse, form_id: str) -> dict[str, Any]:
+def form_data(response: TestResponse, form_id: str) -> dict[str, str | list[str]]:
     """
     The data a browser would submit for the given form, as rendered
     """
     form = as_tag(BeautifulSoup(response.content, "html.parser").find("form", id=form_id))
-    data: dict[Any, Any] = {}
+    data: dict[str, str | list[str]] = {}
 
     for field in form.find_all(["input", "select", "textarea"]):
         name, kind = field.get("name"), field.get("type")
@@ -94,12 +114,13 @@ def form_data(response: HttpResponse, form_id: str) -> dict[str, Any]:
         if kind in ("checkbox", "radio") and not field.has_attr("checked"):
             continue
 
+        key = str(name)
         if field.name == "select":
-            selected = [o.get("value", "") for o in field.find_all("option") if o.has_attr("selected")]
-            data[name] = selected if field.has_attr("multiple") else (selected or [""])[0]
+            selected = [str(o.get("value", "")) for o in field.find_all("option") if o.has_attr("selected")]
+            data[key] = selected if field.has_attr("multiple") else (selected or [""])[0]
         elif field.name == "textarea":
-            data[name] = field.text
+            data[key] = field.text
         else:
-            data[name] = field.get("value", "")
+            data[key] = str(field.get("value", ""))
 
     return data

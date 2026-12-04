@@ -1,13 +1,7 @@
-from typing import Any
-
 from django.contrib.admin.sites import site
-from django.views.generic import TemplateView
+from django.http import HttpRequest, HttpResponse
+from django.template.response import TemplateResponse
 
 
-class CustomView(TemplateView):
-    template_name = "loans/custom.html"
-
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        ctx: dict[str, Any] = super().get_context_data(**kwargs)
-        ctx.update(site.each_context(self.request))
-        return ctx
+def custom_view(request: HttpRequest) -> HttpResponse:
+    return TemplateResponse(request, "loans/custom.html", site.each_context(request))

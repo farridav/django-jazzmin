@@ -1,8 +1,9 @@
-from typing import Any
+from collections.abc import Iterable
 from uuid import uuid4
 
 from django.conf import settings
 from django.db import models
+from django.db.models.base import ModelBase
 from django.utils import timezone
 
 
@@ -52,6 +53,13 @@ class BookLoan(models.Model):
     def __str__(self) -> str:
         return "{}, ({})".format(self.id, self.book.title if self.book else "No book")
 
-    def save(self, **kwargs: Any) -> None:
+    def save(
+        self,
+        *,
+        force_insert: bool | tuple[ModelBase, ...] = False,
+        force_update: bool = False,
+        using: str | None = None,
+        update_fields: Iterable[str] | None = None,
+    ) -> None:
         self.duration = self.loan_start - timezone.now()
-        super().save(**kwargs)
+        super().save(force_insert=force_insert, force_update=force_update, using=using, update_fields=update_fields)

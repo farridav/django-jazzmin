@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterable
 from pathlib import Path
 
 import polib
@@ -14,7 +15,7 @@ def newline_ends(text: str) -> tuple[bool, bool]:
     return text.startswith("\n"), text.endswith("\n")
 
 
-def translations(entries: list[polib.POEntry]) -> dict[tuple[str | None, str], str]:
+def translations(entries: Iterable[polib.POEntry | polib.MOEntry]) -> dict[tuple[str | None, str], str]:
     return {(e.msgctxt, e.msgid): e.msgstr for e in entries if not e.msgid_plural}
 
 

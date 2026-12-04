@@ -1,14 +1,15 @@
+from __future__ import annotations
+
 import copy
 import itertools
 import json
 import logging
 import pprint
 import urllib.parse
-from collections.abc import Callable
-from typing import Any
+from typing import NotRequired, TypedDict
 
 from django.conf import settings
-from django.contrib.admin import ListFilter
+from django.contrib.admin import ListFilter, ModelAdmin
 from django.contrib.admin.helpers import AdminForm, Fieldset, InlineAdminFormSet
 from django.contrib.admin.models import LogEntry
 from django.contrib.admin.sites import all_sites
@@ -18,20 +19,30 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.auth.models import AbstractUser
 from django.core.handlers.wsgi import WSGIRequest
-from django.db.models.base import ModelBase
+from django.db.models.base import Model
 from django.http import HttpRequest
 from django.template import Context, Library
 from django.template.defaultfilters import capfirst
 from django.template.loader import get_template
 from django.templatetags.static import static
 from django.utils.html import escape
-from django.utils.safestring import SafeText, mark_safe
+from django.utils.safestring import mark_safe
 from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
-from ..settings import CHANGEFORM_TEMPLATES, THEMES, clean_ui_builder_tweaks, get_settings, get_ui_tweaks
+from ..settings import (
+    CHANGEFORM_TEMPLATES,
+    THEMES,
+    JsonValue,
+    ResolvedSettings,
+    TemplateUITweaks,
+    clean_ui_builder_tweaks,
+    get_settings,
+    get_ui_tweaks,
+)
 from ..utils import (
+    MenuItem,
     get_admin_url,
     get_filter_id,
     get_installed_apps,
@@ -45,15 +56,66 @@ register = Library()
 logger = logging.getLogger(__name__)
 
 
+class SideMenuApp(TypedDict):
+    """An app as Django lists it for the side menu and dashboard, with the icon added"""
+
+    name: str
+    app_label: str
+    app_url: str
+    has_module_perms: bool
+    models: list[MenuItem]
+    icon: NotRequired[str]
+
+
+class ChangeListHeader(TypedDict, total=False):
+    """A column header as Django's change list builds it"""
+
+    text: str
+    sortable: bool
+    sorted: bool
+    ascending: bool
+    descending: bool
+    class_attrib: str
+
+
+class ForLoop(TypedDict):
+    """The parts of a template's forloop variable that are used"""
+
+    counter0: int
+
+
+class LogAdded(TypedDict, total=False):
+    name: str
+    object: str
+
+
+class LogChanged(LogAdded, total=False):
+    fields: list[str] | str
+
+
+class LogChange(TypedDict, total=False):
+    """One entry of a LogEntry's JSON change message"""
+
+    added: LogAdded
+    changed: LogChanged
+    deleted: LogAdded
+
+
+class ActionMessage(TypedDict):
+    msg: str
+    icon: str
+    colour: str
+
+
 def _side_menu_items_for_app(
-    app: dict[str, Any],
+    app: SideMenuApp,
     app_label: str,
-    app_custom_links: list[dict[str, Any]],
-    options: dict[str, Any],
+    app_custom_links: list[MenuItem],
+    options: ResolvedSettings,
     ordering: list[str],
-) -> list[dict[str, Any]]:
+) -> list[MenuItem]:
     """Build ordered menu items (models + custom links) for one app in the side menu."""
-    menu_items: list[dict[str, Any]] = []
+    menu_items: list[MenuItem] = []
     for model in app.get("models", []):
         model_str = "{}.{}".format(app_label, model["object_name"]).lower()
         if model_str in options.get("hide_models", []):
@@ -76,7 +138,7 @@ def _side_menu_items_for_app(
 
 
 @register.simple_tag(takes_context=True)
-def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[str, Any]]:
+def get_side_menu(context: Context, using: str = "available_apps") -> list[SideMenuApp]:
     """
     Get the list of apps and models to render out in the side menu and on the dashboard page
 
@@ -89,7 +151,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
     options = get_settings()
     ordering = [x.lower() for x in options.get("order_with_respect_to", [])]
     installed_apps = get_installed_apps()
-    available_apps: list[dict[str, Any]] = copy.deepcopy(context.get(using, []))
+    available_apps: list[SideMenuApp] = copy.deepcopy(context.get(using) or [])
 
     for app_label in options.get("custom_links", {}):
         if app_label.lower() not in installed_apps:
@@ -102,7 +164,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
         for app_name, links in options.get("custom_links", {}).items()
     }
 
-    menu: list[dict[str, Any]] = []
+    menu: list[SideMenuApp] = []
     for app in available_apps:
         app_label = app["app_label"]
         if app_label.lower() in options["hide_apps"]:
@@ -122,7 +184,7 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[dict[
 
 
 @register.simple_tag(takes_context=True)
-def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
+def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[MenuItem]:
     """
     Produce the menu for the top nav bar
     """
@@ -138,7 +200,7 @@ def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin"
 
 
 @register.simple_tag(takes_context=True)
-def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[dict[str, Any]]:
+def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[MenuItem]:
     """
     Produce the menu for the user dropdown
     """
@@ -154,7 +216,7 @@ def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin
 
 
 @register.simple_tag
-def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
+def get_jazzmin_settings(request: WSGIRequest) -> ResolvedSettings:
     """
     Get Jazzmin settings, update any defaults from the request, and return
     """
@@ -162,7 +224,7 @@ def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
 
     # Admin views set current_app to the serving site's name; fall back to the default site elsewhere
     sites = {x.name: x for x in all_sites}
-    admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin", {})
+    admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin")
     if not settings["site_title"]:
         settings["site_title"] = getattr(admin_site, "site_title", None)
 
@@ -176,13 +238,13 @@ def get_jazzmin_settings(request: WSGIRequest) -> dict[str, Any]:
 
 
 @register.simple_tag(takes_context=True)
-def get_jazzmin_ui_tweaks(context: Context) -> dict[str, Any]:
+def get_jazzmin_ui_tweaks(context: Context) -> TemplateUITweaks:
     """
     Return Jazzmin ui tweaks, with any the UI builder has saved for this staff user
     """
     # Inclusion tags (e.g. search_form) get a fresh context that only keeps request as an attribute
     request = context.get("request") or getattr(context, "request", None)
-    overrides = None
+    overrides: JsonValue = None
     if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
         try:
             overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
@@ -219,7 +281,7 @@ def get_user_avatar(user: AbstractUser) -> str:
     """
     no_avatar = str(static("vendor/adminlte/img/user2-160x160.jpg"))
     options = get_settings()
-    avatar_field_name: str | Callable[..., str] | None = options.get("user_avatar")
+    avatar_field_name = options["user_avatar"]
 
     if not avatar_field_name:
         return no_avatar
@@ -253,7 +315,7 @@ def jazzmin_page_url(change_list: ChangeList, page: int) -> str:
 
 
 @register.simple_tag
-def admin_extra_filters(cl: ChangeList) -> dict[str, Any]:
+def admin_extra_filters(cl: ChangeList) -> dict[str, str]:
     """
     Return the dict of used filters which is not included in list_filters form
     """
@@ -262,7 +324,7 @@ def admin_extra_filters(cl: ChangeList) -> dict[str, Any]:
 
 
 @register.simple_tag
-def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> SafeText:
+def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> str:
     """
     Render out our list filter in a dropdown friendly format, for use by filter.html, see original implementation here
 
@@ -270,13 +332,13 @@ def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> SafeText:
 
     """
     tpl = get_template(spec.template)
-    choices = list(spec.choices(cl))
+    choices = [dict(choice) for choice in spec.choices(cl)]
     field_key = get_filter_id(spec)
     matched_key = field_key
 
     for choice in choices:
         qs = choice.get("query_string")
-        if not qs:
+        if not qs or not isinstance(qs, str):
             continue
 
         value = ""
@@ -307,7 +369,7 @@ def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> SafeText:
 
 
 @register.simple_tag
-def jazzy_admin_url(value: str | ModelBase, admin_site: str = "admin") -> str:
+def jazzy_admin_url(value: str | type[Model] | Model, admin_site: str = "admin") -> str:
     """
     Get the admin url for a given object
     """
@@ -315,8 +377,8 @@ def jazzy_admin_url(value: str | ModelBase, admin_site: str = "admin") -> str:
 
 
 @register.filter
-def has_jazzmin_setting(settings: dict[str, Any], key: str) -> bool:
-    return key in settings and settings[key] is not None
+def has_jazzmin_setting(settings: ResolvedSettings, key: str) -> bool:
+    return settings.get(key) is not None
 
 
 @register.filter
@@ -334,18 +396,17 @@ def get_sections(
     """
     Get and sort all of the sections that need rendering out in a change form
     """
-    fieldsets = list(admin_form)
+    fieldsets: list[Fieldset | InlineAdminFormSet] = list(admin_form)
 
     # Make inlines behave like formsets
     for fieldset in inline_admin_formsets:
-        fieldset.name = capfirst(fieldset.opts.verbose_name_plural)
-        fieldset.is_inline = True
+        setattr(fieldset, "name", capfirst(fieldset.opts.verbose_name_plural))
+        setattr(fieldset, "is_inline", True)
         fieldsets.append(fieldset)
 
-    if hasattr(admin_form.model_admin, "jazzmin_section_order"):
-        fieldsets = order_with_respect_to(
-            fieldsets, admin_form.model_admin.jazzmin_section_order, getter=lambda x: x.name
-        )
+    section_order = getattr(admin_form.model_admin, "jazzmin_section_order", None)
+    if section_order is not None:
+        fieldsets = order_with_respect_to(fieldsets, section_order, getter=lambda x: getattr(x, "name"))
 
     return fieldsets
 
@@ -357,7 +418,7 @@ def has_errors(section: Fieldset | InlineAdminFormSet) -> bool:
     """
     if isinstance(section, InlineAdminFormSet):
         return bool(section.formset.total_error_count())
-    return any(name in section.form.errors for name in flatten(section.fields))
+    return any(name in section.form.errors for name in flatten(getattr(section, "fields")))
 
 
 @register.filter
@@ -380,9 +441,12 @@ def get_changeform_template(adminform: AdminForm) -> str:
     """
     options = get_settings()
     has_fieldsets = has_fieldsets_check(adminform)
-    inlines = adminform.model_admin.inlines
-    has_inlines = inlines and len(inlines) > 0
-    model = adminform.model_admin.model
+    model_admin = adminform.model_admin
+    if not isinstance(model_admin, ModelAdmin):
+        return CHANGEFORM_TEMPLATES["single"]
+
+    has_inlines = len(model_admin.inlines) > 0
+    model = model_admin.model
     model_name = f"{model._meta.app_label}.{model._meta.model_name}".lower()
 
     changeform_format = options.get("changeform_format", "")
@@ -419,7 +483,7 @@ def can_view_self(perms: PermWrapper) -> bool:
 
 
 @register.simple_tag
-def header_class(header: dict[str, Any], forloop: dict[str, Any]) -> str:
+def header_class(header: ChangeListHeader, forloop: ForLoop) -> str:
     """
     Adds CSS classes to header HTML element depending on its attributes
     """
@@ -459,27 +523,27 @@ def app_is_installed(app: str) -> bool:
 
 
 @register.simple_tag
-def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C901
+def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C901
     """
     Retrieves a formatted list with all actions taken by a user given a log entry object
     """
-    messages: list[dict[str, Any]] = []
+    messages: list[ActionMessage] = []
 
-    def added(x: str) -> dict[str, Any]:
+    def added(x: str) -> ActionMessage:
         return {
             "msg": x,
             "icon": "plus-circle",
             "colour": "success",
         }
 
-    def changed(x: str) -> dict[str, Any]:
+    def changed(x: str) -> ActionMessage:
         return {
             "msg": x,
             "icon": "edit",
             "colour": "blue",
         }
 
-    def deleted(x: str) -> dict[str, Any]:
+    def deleted(x: str) -> ActionMessage:
         return {
             "msg": x,
             "icon": "trash",
@@ -488,7 +552,7 @@ def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C
 
     if action.change_message and action.change_message[0] == "[":
         try:
-            change_message = json.loads(action.change_message)
+            change_message: list[LogChange] = json.loads(action.change_message)
         except json.JSONDecodeError:
             return [changed(action.change_message)]
 
@@ -521,7 +585,7 @@ def action_message_to_list(action: LogEntry) -> list[dict[str, Any]]:  # noqa: C
 
 
 @register.filter
-def style_bold_first_word(message: str) -> SafeText:
+def style_bold_first_word(message: str) -> str:
     """
     Wraps first word in a message with <strong> HTML element
     """

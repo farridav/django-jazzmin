@@ -45,7 +45,7 @@ def test_get_admin_url(admin_user: User) -> None:
     """
     We can get admin urls for Model classes, instances, or app.model strings
     """
-    book = BookFactory()
+    book = BookFactory.create()
 
     assert get_admin_url(book) == reverse("admin:books_book_change", args=(book.pk,))
     assert get_admin_url(Book) == reverse("admin:books_book_changelist")
@@ -56,7 +56,7 @@ def test_get_admin_url(admin_user: User) -> None:
         mock_reverse.assert_called_once_with("admin:Books_book_changelist", current_app="admin")
     assert get_admin_url("cheese:bad_pattern") == "#"
     assert get_admin_url("fake_app.fake_model") == "#"
-    assert get_admin_url(1) == "#"
+    assert get_admin_url(Mock()) == "#"
 
 
 def test_get_custom_url() -> None:
@@ -98,7 +98,7 @@ def test_get_model_permissions() -> None:
     """
     We can create the correct model permissions from user permissions
     """
-    user = UserFactory(permissions=("books.change_book", "books.view_author", "books.delete_genre"))
+    user = UserFactory.create(permissions=("books.change_book", "books.view_author", "books.delete_genre"))
 
     assert get_view_permissions(user) == {"books.book", "books.author"}
 
@@ -114,7 +114,7 @@ def test_get_model_permissions_lowercased() -> None:
     """
     When our permissions are upper cased (we had an app with an upper case letter) we still get user perms in lower case
     """
-    user = UserFactory(permissions=("books.view_book", "books.view_author"))
+    user = UserFactory.create(permissions=("books.view_book", "books.view_author"))
     user.user_permissions.update(codename=Upper("codename"))
 
     assert get_view_permissions(user) == {"books.book", "books.author"}

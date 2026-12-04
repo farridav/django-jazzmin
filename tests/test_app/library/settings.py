@@ -1,8 +1,17 @@
+from __future__ import annotations
+
 import os
-from typing import Any
+from typing import TYPE_CHECKING
 
 import django
+import django_stubs_ext
 from django.conf.global_settings import LANGUAGES as DJANGO_LANGUAGES
+
+if TYPE_CHECKING:
+    from jazzmin.settings import UserSettings, UserUITweaks
+
+# Lets the test app subscript Django generics (ModelAdmin[Book]) at runtime
+django_stubs_ext.monkeypatch()
 
 ###################
 # Django Settings #
@@ -126,7 +135,7 @@ if DEBUG and not TEST:
 # The related modal loads admin pages in an iframe
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
-JAZZMIN_SETTINGS: dict[str, Any] = {
+JAZZMIN_SETTINGS: UserSettings = {
     # title of the window (Will default to current_admin_site.site_title if absent or None)
     "site_title": "Library Admin",
     # Title on the brand, and login screen (19 chars max) (defaults to current_admin_site.site_header if absent or None)
@@ -252,7 +261,7 @@ JAZZMIN_SETTINGS: dict[str, Any] = {
 if not DEBUG and not TEST:
     JAZZMIN_SETTINGS["welcome_sign"] = "Username: test@test.com, Password: test (Data resets nightly)"
 
-JAZZMIN_UI_TWEAKS = {
+JAZZMIN_UI_TWEAKS: UserUITweaks = {
     "navbar_small_text": False,
     "footer_small_text": False,
     "body_small_text": False,

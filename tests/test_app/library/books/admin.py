@@ -16,12 +16,12 @@ from .models import Author, Book, Genre
 admin.site.unregister(User)
 
 
-class BooksInline(admin.TabularInline):
+class BooksInline(admin.TabularInline[Book, Author]):
     model = Book
 
 
 @admin.register(Book)
-class BookAdmin(admin.ModelAdmin):
+class BookAdmin(admin.ModelAdmin[Book]):
     fieldsets = (
         ("general", {"fields": ("title", "author", "library"), "description": "General book fields"}),
         ("other", {"fields": ("genre", "summary", "isbn", "published_on", "pages")}),
@@ -42,11 +42,11 @@ class BookAdmin(admin.ModelAdmin):
     actions_on_bottom = True
 
     # Order the sections within the change form
-    jazzmin_section_order = ("book loans", "general", "other")
+    jazzmin_section_order: tuple[str, ...] = ("book loans", "general", "other")
 
 
 @admin.register(Author)
-class AuthorAdmin(admin.ModelAdmin):
+class AuthorAdmin(admin.ModelAdmin[Author]):
     list_display = ("last_name", "first_name", "date_of_birth", "date_of_death")
     fields = ("first_name", "last_name", ("date_of_birth", "date_of_death"))
     inlines = (BooksInline,)
@@ -64,7 +64,7 @@ class AuthorAdmin(admin.ModelAdmin):
 
 
 @admin.register(LogEntry)
-class LogEntryAdmin(admin.ModelAdmin):
+class LogEntryAdmin(admin.ModelAdmin[LogEntry]):
     list_display = ("user", "object", "action_flag", "change_message", "modified")
     readonly_fields = ["object", "modified"]
     search_fields = ("user__email",)
@@ -73,6 +73,7 @@ class LogEntryAdmin(admin.ModelAdmin):
     list_per_page = 20
 
     def object(self, obj: LogEntry) -> str:
+        assert obj.content_type is not None
         url = obj.get_admin_url()
         return str(format_html('<a href="{}">{} [{}]</a>', url, obj.object_repr, obj.content_type.model))
 
@@ -84,7 +85,7 @@ class LogEntryAdmin(admin.ModelAdmin):
 
 
 @admin.register(User)
-class CustomUserAdmin(UserAdmin):
+class CustomUserAdmin(UserAdmin[User]):
     def get_queryset(self, request: HttpRequest) -> QuerySet[User]:
         """
         Remove our test user from the admin, so it cant be messed with
@@ -93,5 +94,5 @@ class CustomUserAdmin(UserAdmin):
 
 
 @admin.register(Genre)
-class GenreAdmin(admin.ModelAdmin):
+class GenreAdmin(admin.ModelAdmin[Genre]):
     search_fields = ("name",)

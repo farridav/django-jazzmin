@@ -1,16 +1,213 @@
+from __future__ import annotations
+
 import copy
 import logging
 import re
-from typing import Any
+from collections.abc import Callable
+from typing import TYPE_CHECKING, NotRequired, TypeAlias, TypedDict, cast
 
 from django.conf import settings
 from django.utils.text import capfirst
 
 from .utils import get_admin_url, get_model_meta
 
+if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractUser
+    from django.http import HttpRequest
+    from django.utils.functional import Promise
+
 logger = logging.getLogger(__name__)
 
-DEFAULT_SETTINGS: dict[str, Any] = {
+JsonValue: TypeAlias = "str | int | float | bool | None | list[JsonValue] | dict[str, JsonValue]"
+
+
+class MenuLink(TypedDict, total=False):
+    """A link in the top, user or side menu: to a url, a model or an app"""
+
+    name: str
+    url: str
+    model: str
+    app: str
+    icon: str
+    new_window: bool
+    permissions: list[str]
+    # Gets the request, and decides whether the link shows on top of its permissions
+    is_visible: Callable[[HttpRequest], bool]
+
+
+class SearchModel(TypedDict):
+    search_url: str
+    search_name: str
+
+
+class UserSettings(TypedDict, total=False):
+    """The JAZZMIN_SETTINGS a project supplies. Every key is optional, and None means use the default"""
+
+    site_title: str | Promise | None
+    site_header: str | Promise | None
+    site_brand: str | Promise | None
+    site_logo: str | None
+    login_logo: str | None
+    login_logo_dark: str | None
+    site_logo_classes: str | None
+    site_icon: str | None
+    welcome_sign: str | None
+    copyright: str | None
+    search_model: str | list[str] | None
+    user_avatar: str | Callable[[AbstractUser], str] | None
+    topmenu_links: list[MenuLink] | None
+    usermenu_links: list[MenuLink] | None
+    show_sidebar: bool | None
+    navigation_expanded: bool | None
+    hide_apps: str | list[str] | None
+    hide_models: str | list[str] | None
+    order_with_respect_to: list[str] | None
+    custom_links: dict[str, list[MenuLink]] | None
+    icons: dict[str, str] | None
+    default_icon_parents: str | None
+    default_icon_children: str | None
+    related_modal_active: bool | None
+    custom_css: str | None
+    custom_js: str | None
+    use_google_fonts_cdn: bool | None
+    show_ui_builder: bool | None
+    show_theme_chooser: bool | None
+    changeform_format: str | None
+    changeform_format_overrides: dict[str, str] | None
+    language_chooser: bool | None
+
+
+class ResolvedSettings(TypedDict):
+    """JAZZMIN_SETTINGS once the defaults are merged in"""
+
+    site_title: str | Promise | None
+    site_header: str | Promise | None
+    site_brand: str | Promise | None
+    site_logo: str
+    login_logo: str | None
+    login_logo_dark: str | None
+    site_logo_classes: str
+    site_icon: str | None
+    welcome_sign: str
+    copyright: str
+    search_model: str | list[str] | None
+    user_avatar: str | Callable[[AbstractUser], str] | None
+    topmenu_links: list[MenuLink]
+    usermenu_links: list[MenuLink]
+    show_sidebar: bool
+    navigation_expanded: bool
+    hide_apps: str | list[str]
+    hide_models: str | list[str]
+    order_with_respect_to: list[str]
+    custom_links: dict[str, list[MenuLink]]
+    icons: dict[str, str]
+    default_icon_parents: str
+    default_icon_children: str
+    related_modal_active: bool
+    custom_css: str | None
+    custom_js: str | None
+    use_google_fonts_cdn: bool
+    show_ui_builder: bool
+    show_theme_chooser: bool
+    changeform_format: str
+    changeform_format_overrides: dict[str, str]
+    language_chooser: bool
+    search_models_parsed: NotRequired[list[SearchModel]]
+
+
+class ButtonClasses(TypedDict, total=False):
+    primary: str
+    secondary: str
+    info: str
+    warning: str
+    danger: str
+    success: str
+
+
+class UserUITweaks(TypedDict, total=False):
+    """The JAZZMIN_UI_TWEAKS a project supplies, every key is optional"""
+
+    navbar_small_text: bool
+    footer_small_text: bool
+    body_small_text: bool
+    brand_small_text: bool
+    brand_colour: str | bool
+    accent: str
+    navbar: str
+    no_navbar_border: bool
+    navbar_fixed: bool
+    footer_fixed: bool
+    actions_sticky_top: bool
+    sidebar: str
+    sidebar_nav_small_text: bool
+    sidebar_nav_child_indent: bool
+    sidebar_nav_compact_style: bool
+    theme: str
+    default_theme_mode: str
+    button_classes: ButtonClasses
+    # Removed tweaks, still read so they can be warned about
+    dark_mode_theme: str
+    layout_boxed: bool
+    sidebar_disable_expand: bool
+    sidebar_nav_legacy_style: bool
+    sidebar_nav_flat_style: bool
+
+
+class UITweaks(TypedDict):
+    """JAZZMIN_UI_TWEAKS once the defaults are merged in"""
+
+    navbar_small_text: bool
+    footer_small_text: bool
+    body_small_text: bool
+    brand_small_text: bool
+    brand_colour: str | bool
+    accent: str
+    navbar: str
+    no_navbar_border: bool
+    navbar_fixed: bool
+    footer_fixed: bool
+    actions_sticky_top: bool
+    sidebar: str
+    sidebar_nav_small_text: bool
+    sidebar_nav_child_indent: bool
+    sidebar_nav_compact_style: bool
+    theme: str
+    default_theme_mode: str
+    button_classes: ButtonClasses
+    dark_mode_theme: NotRequired[str]
+    layout_boxed: NotRequired[bool]
+    sidebar_disable_expand: NotRequired[bool]
+    sidebar_nav_legacy_style: NotRequired[bool]
+    sidebar_nav_flat_style: NotRequired[bool]
+
+
+class ThemeName(TypedDict):
+    name: str
+
+
+class TemplateUITweaks(TypedDict):
+    """The UI tweaks as the templates use them, with the AdminLTE 3 classes translated"""
+
+    raw: UITweaks
+    theme: ThemeName
+    default_theme_mode: str
+    accent: str
+    sidebar_theme: str
+    sidebar_style: str
+    navbar_theme: str
+    navbar_classes: str
+    body_classes: str
+    actions_classes: str
+    sidebar_list_classes: str
+    brand_classes: str
+    brand_theme: str
+    footer_classes: str
+    button_classes: ButtonClasses
+    theme_list: list[str]
+    colours: list[str]
+
+
+DEFAULT_SETTINGS: ResolvedSettings = {
     # title of the window (Will default to current_admin_site.site_title)
     "site_title": None,
     # Title on the login screen (19 chars max) (will default to current_admin_site.site_header)
@@ -104,7 +301,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 # Use the UI builder to generate this #
 #######################################
 
-DEFAULT_UI_TWEAKS: dict[str, Any] = {
+DEFAULT_UI_TWEAKS: UITweaks = {
     # Small text on the top navbar
     "navbar_small_text": False,
     # Small text on the footer
@@ -204,39 +401,44 @@ def get_search_model_string(search_model: str) -> str:
     return f"{app}.{model_name.lower()}"
 
 
-def get_settings() -> dict[str, Any]:
-    jazzmin_settings = copy.deepcopy(DEFAULT_SETTINGS)
-    user_settings = {x: y for x, y in getattr(settings, "JAZZMIN_SETTINGS", {}).items() if y is not None}
-    jazzmin_settings.update(user_settings)
+def get_settings() -> ResolvedSettings:
+    user_settings: UserSettings = getattr(settings, "JAZZMIN_SETTINGS", UserSettings())
+    # A key set to None falls back to its default. Merging keys chosen at runtime is something a TypedDict can't
+    # express, so the merge is a plain dict that is known to match the resolved shape
+    merged = {**copy.deepcopy(DEFAULT_SETTINGS), **{x: y for x, y in user_settings.items() if y is not None}}
+    jazzmin_settings = cast(ResolvedSettings, merged)
 
     # Extract search model configuration from search_model setting
-    if jazzmin_settings["search_model"]:
-        if not isinstance(jazzmin_settings["search_model"], list):
-            jazzmin_settings["search_model"] = [jazzmin_settings["search_model"]]
+    search_models = jazzmin_settings["search_model"]
+    if search_models:
+        if not isinstance(search_models, list):
+            search_models = [search_models]
+        jazzmin_settings["search_model"] = search_models
 
         jazzmin_settings["search_models_parsed"] = []
-        for search_model in jazzmin_settings["search_model"]:
-            jazzmin_search_model = {}
-            jazzmin_search_model["search_url"] = get_admin_url(get_search_model_string(search_model))
-
+        for search_model in search_models:
             model_meta = get_model_meta(search_model)
             if model_meta:
-                jazzmin_search_model["search_name"] = capfirst(model_meta.verbose_name_plural)
+                search_name = str(capfirst(model_meta.verbose_name_plural))
             else:
-                jazzmin_search_model["search_name"] = search_model.split(".")[-1] + "s"
-            jazzmin_settings["search_models_parsed"].append(jazzmin_search_model)
+                search_name = search_model.split(".")[-1] + "s"
+            jazzmin_settings["search_models_parsed"].append(
+                {"search_url": get_admin_url(get_search_model_string(search_model)), "search_name": search_name}
+            )
 
     # Deal with single strings in hide_apps/hide_models and make sure we lower case 'em
-    if isinstance(jazzmin_settings["hide_apps"], str):
-        jazzmin_settings["hide_apps"] = [jazzmin_settings["hide_apps"]]
-    jazzmin_settings["hide_apps"] = [x.lower() for x in jazzmin_settings["hide_apps"]]
+    hide_apps = jazzmin_settings["hide_apps"]
+    if isinstance(hide_apps, str):
+        hide_apps = [hide_apps]
+    jazzmin_settings["hide_apps"] = [x.lower() for x in hide_apps]
 
-    if isinstance(jazzmin_settings["hide_models"], str):
-        jazzmin_settings["hide_models"] = [jazzmin_settings["hide_models"]]
-    jazzmin_settings["hide_models"] = [x.lower() for x in jazzmin_settings["hide_models"]]
+    hide_models = jazzmin_settings["hide_models"]
+    if isinstance(hide_models, str):
+        hide_models = [hide_models]
+    jazzmin_settings["hide_models"] = [x.lower() for x in hide_models]
 
     # Ensure icon model names and classes are lower case
-    jazzmin_settings["icons"] = {x.lower(): y.lower() for x, y in jazzmin_settings.get("icons", {}).items()}
+    jazzmin_settings["icons"] = {x.lower(): y.lower() for x, y in jazzmin_settings["icons"].items()}
 
     # img-circle is Bootstrap 4; rounded-circle is its Bootstrap 5 name
     jazzmin_settings["site_logo_classes"] = jazzmin_settings["site_logo_classes"].replace(
@@ -254,33 +456,31 @@ def get_settings() -> dict[str, Any]:
 
     # ensure all model names are lower cased
     jazzmin_settings["changeform_format_overrides"] = {
-        x.lower(): y.lower() for x, y in jazzmin_settings.get("changeform_format_overrides", {}).items()
+        x.lower(): y.lower() for x, y in jazzmin_settings["changeform_format_overrides"].items()
     }
 
     return jazzmin_settings
 
 
-def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
-    raw_tweaks = copy.deepcopy(DEFAULT_UI_TWEAKS)
-    user_tweaks = getattr(settings, "JAZZMIN_UI_TWEAKS", {})
-    raw_tweaks.update(user_tweaks)
-    raw_tweaks.update(overrides or {})
-    tweaks = {x: y for x, y in raw_tweaks.items() if y not in (None, "", False)}
+def get_ui_tweaks(overrides: UserUITweaks | None = None) -> TemplateUITweaks:
+    user_tweaks: UserUITweaks = getattr(settings, "JAZZMIN_UI_TWEAKS", UserUITweaks())
+    raw_tweaks: UITweaks = {**copy.deepcopy(DEFAULT_UI_TWEAKS), **user_tweaks, **(overrides or {})}
+    enabled = {x: y for x, y in raw_tweaks.items() if isinstance(y, str | bool) and y not in ("", False)}
 
     # Backward compatibility: dark_mode_theme is removed; use default_theme_mode instead
     if "dark_mode_theme" in user_tweaks and "default_theme_mode" not in user_tweaks:
         raw_tweaks["default_theme_mode"] = "auto"
-        tweaks["default_theme_mode"] = "auto"
+        enabled["default_theme_mode"] = "auto"
         logger.warning(
             "JAZZMIN_UI_TWEAKS['dark_mode_theme'] is deprecated and ignored. "
             "Use default_theme_mode='auto' (or 'light'/'dark') instead. "
             "All themes now support light/dark via data-bs-theme."
         )
     raw_tweaks.pop("dark_mode_theme", None)
-    tweaks.pop("dark_mode_theme", None)
+    enabled.pop("dark_mode_theme", None)
 
     for key in ("layout_boxed", "sidebar_disable_expand", "sidebar_nav_legacy_style", "sidebar_nav_flat_style"):
-        if tweaks.pop(key, None):
+        if enabled.pop(key, None):
             logger.warning(f"JAZZMIN_UI_TWEAKS['{key}'] has no AdminLTE 4 equivalent and is ignored")
 
     bool_map = {
@@ -298,8 +498,10 @@ def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
     }
 
     for key, value in bool_map.items():
-        if key in tweaks:
-            tweaks[key] = value
+        if key in enabled:
+            enabled[key] = value
+
+    tweaks = {x: y for x, y in enabled.items() if isinstance(y, str)}
 
     navbar_classes, navbar_theme = _translate_navbar(tweaks.get("navbar", ""))
     sidebar_theme, sidebar_style = _translate_sidebar(tweaks.get("sidebar", ""))
@@ -321,7 +523,7 @@ def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
 
     theme_body_classes = f" theme-{theme}"
 
-    ret = {
+    ret: TemplateUITweaks = {
         "raw": raw_tweaks,
         "theme": {"name": theme},
         "default_theme_mode": default_theme_mode,
@@ -340,7 +542,7 @@ def get_ui_tweaks(overrides: dict[str, Any] | None = None) -> dict[str, Any]:
         "brand_classes": classes("brand_small_text", "brand_colour"),
         "brand_theme": brand_theme,
         "footer_classes": classes("footer_small_text"),
-        "button_classes": tweaks["button_classes"],
+        "button_classes": raw_tweaks["button_classes"],
         "theme_list": THEMES,
         "colours": COLOURS,
     }
@@ -379,6 +581,8 @@ COLOURS = [
 
 THEME_MODES = ("light", "dark", "auto")
 
+BOOLEAN_TWEAKS = {key for key, value in DEFAULT_UI_TWEAKS.items() if isinstance(value, bool)}
+
 # Every value the UI builder can offer, so its cookie can be checked against them
 UI_BUILDER_CHOICES: dict[str, set[str | bool]] = {
     "theme": set(THEMES),
@@ -390,32 +594,34 @@ UI_BUILDER_CHOICES: dict[str, set[str | bool]] = {
 }
 
 
-def clean_ui_builder_tweaks(overrides: Any) -> dict[str, Any]:
+def clean_ui_builder_tweaks(overrides: JsonValue) -> UserUITweaks:
     """
     Keep only the UI builder's own choices from its cookie. The cookie is user input, so anything the builder
     couldn't have produced is dropped rather than rendered.
     """
     if not isinstance(overrides, dict):
         return {}
-    cleaned: dict[str, Any] = {}
+    cleaned: dict[str, str | bool | dict[str, str]] = {}
     for key, value in overrides.items():
         if not isinstance(value, str | bool):
             continue
         if key in UI_BUILDER_CHOICES and value in UI_BUILDER_CHOICES[key]:
             cleaned[key] = value
-        elif isinstance(DEFAULT_UI_TWEAKS.get(key), bool) and isinstance(value, bool):
+        elif key in BOOLEAN_TWEAKS and isinstance(value, bool):
             cleaned[key] = value
     buttons = overrides.get("button_classes")
     if isinstance(buttons, dict):
+        defaults = {k: v for k, v in DEFAULT_UI_TWEAKS["button_classes"].items() if isinstance(v, str)}
         cleaned["button_classes"] = {
-            **DEFAULT_UI_TWEAKS["button_classes"],
+            **defaults,
             **{
                 k: v
                 for k, v in buttons.items()
-                if k in DEFAULT_UI_TWEAKS["button_classes"] and v in (f"btn-{k}", f"btn-outline-{k}")
+                if isinstance(v, str) and k in defaults and v in (f"btn-{k}", f"btn-outline-{k}")
             },
         }
-    return cleaned
+    # Only the builder's own keys got through, but a TypedDict can't be built from keys chosen at runtime
+    return cast(UserUITweaks, cleaned)
 
 
 # AdminLTE 3 colour names whose text needs to be dark rather than white

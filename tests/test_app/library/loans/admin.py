@@ -2,11 +2,12 @@ from django.contrib import admin
 from django.http import HttpRequest, HttpResponse
 from django.urls import URLPattern, path
 
+from ..books.models import Book
 from .models import BookLoan, Library
-from .views import CustomView
+from .views import custom_view
 
 
-class BookLoanInline(admin.StackedInline):
+class BookLoanInline(admin.StackedInline[BookLoan, Book]):
     model = BookLoan
     extra = 1
     readonly_fields = ("id", "duration")
@@ -22,7 +23,7 @@ class BookLoanInline(admin.StackedInline):
 
 
 @admin.register(BookLoan)
-class BookLoanAdmin(admin.ModelAdmin):
+class BookLoanAdmin(admin.ModelAdmin[BookLoan]):
     list_display = ("book", "status", "borrower", "due_back", "id")
     list_filter = ("status", "due_back")
     autocomplete_fields = ("borrower",)
@@ -38,7 +39,7 @@ class BookLoanAdmin(admin.ModelAdmin):
         Add in a custom view to demonstrate =
         """
         urls: list[URLPattern] = super().get_urls()
-        return urls + [path("custom_view", CustomView.as_view(), name="custom_view")]
+        return urls + [path("custom_view", custom_view, name="custom_view")]
 
     def response_change(self, request: HttpRequest, obj: BookLoan) -> HttpResponse:
         ret = super().response_change(request, obj)
@@ -50,5 +51,5 @@ class BookLoanAdmin(admin.ModelAdmin):
 
 
 @admin.register(Library)
-class LibraryAdmin(admin.ModelAdmin):
+class LibraryAdmin(admin.ModelAdmin[Library]):
     list_display = ("name", "address", "librarian")

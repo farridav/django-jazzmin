@@ -14,9 +14,7 @@ class Migration(migrations.Migration):
             model_name="book",
             name="isbn",
             field=models.CharField(
-                help_text=(
-                    '13 Character <a href="https://www.isbn-international.org/content/what-isbn">ISBN number</a>',
-                ),
+                help_text='13 Character <a href="https://www.isbn-international.org/content/what-isbn">ISBN number</a>',
                 max_length=13,
                 verbose_name="ISBN",
             ),

@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import logging
-from collections.abc import Callable
-from typing import Any, TypeVar
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypedDict, TypeVar
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -14,11 +16,41 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext
 
+if TYPE_CHECKING:
+    from .settings import MenuLink, ResolvedSettings
+
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
+P = ParamSpec("P")
+R = TypeVar("R")
 
 
-def order_with_respect_to(original: list[T], reference: list[Any], getter: Callable[[T], Any] = lambda x: x) -> list[T]:
+class AppModelLink(TypedDict):
+    url: str
+    model: str
+    name: str
+
+
+class MenuItem(TypedDict):
+    """
+    An entry in the top, user or side menu. Models Django lists for an app in the side menu are menu items too,
+    and carry their own extra keys.
+    """
+
+    name: str
+    url: NotRequired[str | None]
+    children: NotRequired[list[MenuItem] | None]
+    new_window: NotRequired[bool]
+    icon: NotRequired[str]
+    model_str: NotRequired[str]
+    object_name: NotRequired[str]
+    admin_url: NotRequired[str | None]
+    custom: NotRequired[bool]
+
+
+def order_with_respect_to(
+    original: list[T], reference: Sequence[object], getter: Callable[[T], object] = lambda x: x
+) -> list[T]:
     """
     Order a list based on the location of items in the reference list, optionally, use a getter to pull values out of
     the first list
@@ -36,7 +68,9 @@ def order_with_respect_to(original: list[T], reference: list[Any], getter: Calla
     return [y for x, y in sorted(zip(ranking, original), key=lambda x: x[0])]
 
 
-def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = False, **kwargs: str) -> str:
+def get_admin_url(
+    instance: str | type[Model] | Model, admin_site: str = "admin", from_app: bool = False, **kwargs: str
+) -> str:
     """
     Return the admin URL for the given instance, model class or <app>.<model> string
     """
@@ -52,18 +86,18 @@ def get_admin_url(instance: Any, admin_site: str = "admin", from_app: bool = Fal
             )
 
         # Model class
-        elif instance.__class__ == ModelBase:
-            app_label, model_name = instance._meta.app_label, instance._meta.model_name
+        elif isinstance(instance, ModelBase):
+            opts = instance._meta
             url = reverse(
-                f"admin:{app_label}_{model_name}_changelist",
+                f"admin:{opts.app_label}_{opts.model_name}_changelist",
                 current_app=admin_site,
             )
 
         # Model instance
-        elif instance.__class__.__class__ == ModelBase and isinstance(instance, instance.__class__):
-            app_label, model_name = instance._meta.app_label, instance._meta.model_name
+        elif isinstance(instance, Model):
+            opts = instance._meta
             url = reverse(
-                f"admin:{app_label}_{model_name}_change",
+                f"admin:{opts.app_label}_{opts.model_name}_change",
                 args=(instance.pk,),
                 current_app=admin_site,
             )
@@ -101,19 +135,19 @@ def get_custom_url(url: str, admin_site: str = "admin") -> str:
         return "#" + url
 
 
-def get_model_meta(model_str: str) -> None | Options:
+def get_model_meta(model_str: str) -> None | Options[Model]:
     """
     Get model meta class
     """
     try:
         app, model = model_str.split(".")
-        model_klass: Model = apps.get_registered_model(app, model)
+        model_klass: type[Model] = apps.get_registered_model(app, model)
         return model_klass._meta
     except (ValueError, LookupError):
         return None
 
 
-def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, Any]]:
+def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[AppModelLink]:
     """
     For the given app string, get links to all the app models admin views
     """
@@ -121,7 +155,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, An
         logger.warning(f"{app} not found when generating links")
         return []
 
-    models = []
+    models: list[AppModelLink] = []
     for model in apps.app_configs[app].get_models():
         url = get_admin_url(model, admin_site=admin_site, from_app=True)
 
@@ -133,7 +167,7 @@ def get_app_admin_urls(app: str, admin_site: str = "admin") -> list[dict[str, An
             {
                 "url": url,
                 "model": f"{model._meta.app_label}.{model._meta.model_name}",
-                "name": capfirst(model._meta.verbose_name_plural),
+                "name": str(capfirst(model._meta.verbose_name_plural)),
             }
         )
 
@@ -155,12 +189,12 @@ def get_view_permissions(user: AbstractUser) -> set[str]:
 
 def make_menu(
     user: AbstractUser,
-    links: list[dict[str, Any]],
-    options: dict[str, Any],
+    links: list[MenuLink],
+    options: ResolvedSettings,
     allow_appmenus: bool = True,
     admin_site: str = "admin",
     request: HttpRequest | None = None,
-) -> list[dict[str, Any]]:
+) -> list[MenuItem]:
     """
     Make a menu from a list of user supplied links. A link's optional is_visible callable gets the request and
     decides whether it shows, on top of its permissions.
@@ -170,12 +204,12 @@ def make_menu(
 
     model_permissions = get_view_permissions(user)
 
-    menu = []
+    menu: list[MenuItem] = []
     for link in links:
         if not all(user.has_perm(perm) for perm in link.get("permissions", [])):
             continue
 
-        if "is_visible" in link and not link["is_visible"](request):
+        if "is_visible" in link and (request is None or not link["is_visible"](request)):
             continue
 
         # Url links
@@ -197,7 +231,7 @@ def make_menu(
 
             _meta = get_model_meta(link["model"])
 
-            name = capfirst(_meta.verbose_name_plural) if _meta else link["model"]
+            name = str(capfirst(_meta.verbose_name_plural)) if _meta else link["model"]
             menu.append(
                 {
                     "name": name,
@@ -210,8 +244,8 @@ def make_menu(
 
         # App links
         elif "app" in link and allow_appmenus:
-            children = [
-                {"name": child.get("verbose_name", child["name"]), "url": child["url"], "children": None}
+            children: list[MenuItem] = [
+                {"name": child["name"], "url": child["url"], "children": None}
                 for child in get_app_admin_urls(link["app"], admin_site=admin_site)
                 if child["model"] in model_permissions
             ]
@@ -220,7 +254,7 @@ def make_menu(
 
             menu.append(
                 {
-                    "name": capfirst(getattr(apps.app_configs[link["app"]], "verbose_name", link["app"])),
+                    "name": str(capfirst(getattr(apps.app_configs[link["app"]], "verbose_name", link["app"]))),
                     "url": "#",
                     "children": children,
                     "icon": options["icons"].get(link["app"], options["default_icon_children"]),
@@ -237,10 +271,10 @@ def has_fieldsets_check(adminform: AdminForm) -> bool:
     return True
 
 
-def attr(**kwargs: Any) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def attr(**kwargs: str | bool | Sequence[str]) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Attach attributes to a function via a decorator."""
 
-    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         for key, value in kwargs.items():
             setattr(func, key, value)
         return func
