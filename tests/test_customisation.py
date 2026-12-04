@@ -1,6 +1,7 @@
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib.admin.helpers import AdminForm, InlineAdminFormSet
+from django.contrib.auth.models import User
 from django.test import Client
 from django.urls import reverse
 
@@ -128,3 +129,21 @@ def test_changeform_section_ordering(
     fieldsets = get_sections(admin_form, inline_formsets)
 
     assert tuple(getattr(x, "name") for x in fieldsets) == order
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("url_name", ["admin:index", "admin:login"])
+def test_google_fonts_only_load_when_enabled(
+    client: Client, admin_user: User, custom_jazzmin_settings: UserSettings, url_name: str
+) -> None:
+    """
+    Admin pages make no request to Google unless use_google_fonts_cdn is on
+    """
+    if url_name == "admin:index":
+        client.force_login(admin_user)
+    url = reverse(url_name)
+
+    assert b"fonts.googleapis.com" not in client.get(url).content
+
+    custom_jazzmin_settings["use_google_fonts_cdn"] = True
+    assert b"family=Source+Sans+3" in client.get(url).content

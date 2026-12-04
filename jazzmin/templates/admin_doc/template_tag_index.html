@@ -34,7 +34,7 @@
           {% if library.grouper %}<p class="small quiet">{% blocktrans with code="{"|add:"% load "|add:library.grouper|add:" %"|add:"}" %}To use these tags, put <code>{{ code }}</code> in your template before using the tag.{% endblocktrans %}</p><hr>{% endif %}
           {% for tag in library.list|dictsort:"name" %}
             <h3 id="{{ library.grouper|default:"built_in" }}-{{ tag.name }}">{{ tag.name }}</h3>
-            <h6 style="font-style: italic;">{{ tag.title|striptags }}</h6>
+            <h6 class="fst-italic">{{ tag.title|striptags }}</h6>
               {{ tag.body }}
             {% if not forloop.last %}<hr>{% endif %}
           {% endfor %}

@@ -461,3 +461,100 @@ ol.breadcrumbs li + li::before {
     outline: 2px solid var(--bs-emphasis-color);
     outline-offset: 2px;
 }
+
+/* ============================================================================
+   SIDEBAR ACTIVE ITEM - colour chosen by the "sidebar" UI tweak
+   ========================================================================== */
+#jazzy-sidebar[class*="sidebar-active-"] {
+    --lte-sidebar-menu-active-color: #fff;
+}
+
+#jazzy-sidebar.sidebar-active-light,
+#jazzy-sidebar.sidebar-active-white,
+#jazzy-sidebar.sidebar-active-warning,
+#jazzy-sidebar.sidebar-active-yellow,
+#jazzy-sidebar.sidebar-active-lime {
+    --lte-sidebar-menu-active-color: #1f2d3d;
+}
+
+#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary); }
+#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary); }
+#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info); }
+#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success); }
+#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning); }
+#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger); }
+#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark); }
+#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light); }
+#jazzy-sidebar.sidebar-active-navy { --lte-sidebar-menu-active-bg: var(--bs-navy); }
+#jazzy-sidebar.sidebar-active-lightblue { --lte-sidebar-menu-active-bg: var(--bs-lightblue); }
+#jazzy-sidebar.sidebar-active-indigo { --lte-sidebar-menu-active-bg: var(--bs-indigo); }
+#jazzy-sidebar.sidebar-active-purple { --lte-sidebar-menu-active-bg: var(--bs-purple); }
+#jazzy-sidebar.sidebar-active-fuchsia { --lte-sidebar-menu-active-bg: var(--bs-fuchsia); }
+#jazzy-sidebar.sidebar-active-pink { --lte-sidebar-menu-active-bg: var(--bs-pink); }
+#jazzy-sidebar.sidebar-active-maroon { --lte-sidebar-menu-active-bg: var(--bs-maroon); }
+#jazzy-sidebar.sidebar-active-red { --lte-sidebar-menu-active-bg: var(--bs-red); }
+#jazzy-sidebar.sidebar-active-orange { --lte-sidebar-menu-active-bg: var(--bs-orange); }
+#jazzy-sidebar.sidebar-active-yellow { --lte-sidebar-menu-active-bg: var(--bs-yellow); }
+#jazzy-sidebar.sidebar-active-lime { --lte-sidebar-menu-active-bg: var(--bs-lime); }
+#jazzy-sidebar.sidebar-active-olive { --lte-sidebar-menu-active-bg: var(--bs-olive); }
+#jazzy-sidebar.sidebar-active-green { --lte-sidebar-menu-active-bg: var(--bs-green); }
+#jazzy-sidebar.sidebar-active-teal { --lte-sidebar-menu-active-bg: var(--bs-teal); }
+#jazzy-sidebar.sidebar-active-cyan { --lte-sidebar-menu-active-bg: var(--bs-cyan); }
+#jazzy-sidebar.sidebar-active-gray { --lte-sidebar-menu-active-bg: var(--bs-gray); }
+#jazzy-sidebar.sidebar-active-white { --lte-sidebar-menu-active-bg: var(--bs-white); }
+
+/* ============================================================================
+   SMALL LAYOUT TWEAKS
+   ========================================================================== */
+.popup .app-main {
+    margin-inline-start: 0;
+    padding-top: 20px;
+}
+
+.jazzy-search-input {
+    width: auto;
+    min-width: 250px;
+}
+
+div.actions span.clear {
+    display: none;
+}
+
+/* Django's narrow first column is for the action checkbox, which is absent here */
+.change-list.no-actions #changelist table thead th:first-child {
+    width: inherit;
+}
+
+.required-marker {
+    margin-inline-start: -10px;
+}
+
+/* ============================================================================
+   ADMIN DOCS
+   ========================================================================== */
+.admin-docs .literal-block,
+.admin-docs .doctest-block {
+    background: #272822;
+    color: #f8f8f2;
+}
+
+.admin-docs .module {
+    padding: 20px;
+}
+
+.admin-docs .card-header .card-title a {
+    color: #ffffff !important;
+}
+
+.admin-docs .card-header .card-title a:hover {
+    color: #f8f8f2 !important;
+}
+
+.admin-docs .module table {
+    width: 100%;
+}
+
+.admin-docs .module table p {
+    padding: 0;
+    margin: 0;
+}

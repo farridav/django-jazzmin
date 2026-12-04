@@ -1,44 +1,36 @@
-(function() {
-
-    'use strict';
-
-    var windowRef = window;
-    var windowRefProxy;
-    var windowName, widgetName;
-    var openerRef = windowRef.opener;
-    if (!openerRef) {
-        // related modal is active
-        openerRef = windowRef.parent;
-        windowName = windowRef.name;
-        widgetName = windowName.replace(/^(change|add|delete|lookup)_/, '');
-        windowRefProxy = {
-            name: widgetName,
-            location: windowRef.location,
-            close: function() {
-                openerRef.dismissRelatedObjectModal();
-            }
-        };
-        windowRef = windowRefProxy;
+"use strict";
+{
+    // In jazzmin's related modal the popup is an iframe: take the opener and close() that related-modal.js gave it.
+    // The rest is Django's own popup_response.js.
+    const frame = window.frameElement;
+    if (!window.opener && frame && frame.jazzminOpener) {
+        window.opener = frame.jazzminOpener;
+        window.close = frame.jazzminClose;
     }
 
-    // default django popup_response.js
-    var initData = JSON.parse(document.getElementById('django-admin-popup-response-constants').dataset.popupResponse);
+    const initData = JSON.parse(
+        document.getElementById("django-admin-popup-response-constants").dataset
+            .popupResponse,
+    );
     switch (initData.action) {
-        case 'change':
-            if (typeof(openerRef.dismissChangeRelatedObjectPopup) === 'function') {
-                openerRef.dismissChangeRelatedObjectPopup(windowRef, initData.value, initData.obj, initData.new_value);
-            }
+        case "change":
+            opener.dismissChangeRelatedObjectPopup(
+                window,
+                initData.value,
+                initData.obj,
+                initData.new_value,
+            );
             break;
-        case 'delete':
-            if (typeof(openerRef.dismissDeleteRelatedObjectPopup) === 'function') {
-                openerRef.dismissDeleteRelatedObjectPopup(windowRef, initData.value);
-            }
+        case "delete":
+            opener.dismissDeleteRelatedObjectPopup(window, initData.value);
             break;
         default:
-            if (typeof(openerRef.dismissAddRelatedObjectPopup) === 'function') {
-                openerRef.dismissAddRelatedObjectPopup(windowRef, initData.value, initData.obj);
-            }
+            opener.dismissAddRelatedObjectPopup(
+                window,
+                initData.value,
+                initData.obj,
+                initData.optgroup,
+            );
             break;
     }
-
-})();
+}

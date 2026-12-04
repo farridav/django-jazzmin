@@ -30,14 +30,7 @@
     {% if jazzmin_settings.show_theme_chooser %}
     {% get_theme_urls min_css as theme_urls %}
     {{ theme_urls|json_script:"jazzmin-theme-urls" }}
-    <script>
-        (function() {
-            var url = JSON.parse(document.getElementById('jazzmin-theme-urls').textContent)[localStorage.getItem('jazzmin-theme')];
-            if (url) {
-                document.getElementById('jazzmin-theme').setAttribute('href', url);
-            }
-        })();
-    </script>
+    <script src="{% static "jazzmin/js/theme-chooser.js" %}"></script>
     {% endif %}
 
     <!-- Custom fixes for django -->
@@ -53,8 +46,7 @@
     <link rel="icon" href="{% static jazzmin_settings.site_icon %}" sizes="32x32" type="image/png">
 
     {% if jazzmin_settings.use_google_fonts_cdn %}
-    <!-- Google Font: Source Sans Pro -->
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
     {% endif %}
 
     {% block extrastyle %} {% endblock %}
@@ -80,7 +72,7 @@
                 {% else %}
                     <li class="nav-item">
                         <a href="{% url 'admin:index' %}" class="brand-link">
-                            <img src="{% static jazzmin_settings.site_logo %}" alt="{{ jazzmin_settings.site_header }} Logo" class="{{ jazzmin_settings.site_logo_classes }} brand-image" style="opacity: .8; margin: 0 0 0 5px;">
+                            <img src="{% static jazzmin_settings.site_logo %}" alt="{{ jazzmin_settings.site_header }} Logo" class="{{ jazzmin_settings.site_logo_classes }} brand-image opacity-75 ms-1">
                         </a>
                     </li>
                 {% endif %}
@@ -94,11 +86,11 @@
                             </a>
                             <div class="dropdown-menu">
                                 {% for child in link.children %}
-                                    <a class="dropdown-item" href="{{ child.url }}" {% if link.new_window %}target="_blank"{% endif %}>{{ child.name }}</a>
+                                    <a class="dropdown-item" href="{{ child.url }}" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.name }}</a>
                                 {% endfor %}
                             </div>
                         {% else %}
-                            <a href="{{ link.url }}" class="nav-link" {% if link.new_window %}target="_blank"{% endif %}>{{ link.name }}</a>
+                            <a href="{{ link.url }}" class="nav-link" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.name }}</a>
                         {% endif %}
                     </li>
                 {% endfor %}
@@ -211,7 +203,7 @@
                         {% get_user_menu user request.current_app|default:"admin" as user_menu %}
                         {% for link in user_menu %}
                             <div class="dropdown-divider"></div>
-                            <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank"{% endif %}>
+                            <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                 <i class="{{ link.icon }} me-2"></i> {% trans link.name %}
                             </a>
                         {% endfor %}
@@ -229,7 +221,7 @@
         {% if jazzmin_settings.show_sidebar %}
             {% get_side_menu as side_menu_list %}
 
-            <aside class="app-sidebar bg-body-secondary shadow" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}{% if jazzmin_ui.sidebar_style %} style="{{ jazzmin_ui.sidebar_style }}"{% endif %}>
+            <aside class="app-sidebar bg-body-secondary shadow{% if jazzmin_ui.sidebar_active_class %} {{ jazzmin_ui.sidebar_active_class }}{% endif %}" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}>
                 <div class="sidebar-brand {{ jazzmin_ui.brand_classes }}"{% if jazzmin_ui.brand_theme %} data-bs-theme="{{ jazzmin_ui.brand_theme }}"{% endif %}>
                     <a href="{% url 'admin:index' %}" class="brand-link" id="jazzy-logo">
                         <img src="{% static jazzmin_settings.site_logo %}" alt="{{ jazzmin_settings.site_header }} Logo" class="{{ jazzmin_settings.site_logo_classes }} brand-image opacity-75 shadow">
@@ -271,7 +263,7 @@
                                     {% for model in app.models %}
                                         <li class="nav-item">
                                             {% if model.url %}
-                                            <a href="{{ model.url }}" class="nav-link" {% if model.new_window %}target="_blank"{% endif %}>
+                                            <a href="{{ model.url }}" class="nav-link" {% if model.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                                 <i class="nav-icon {{ model.icon }}"></i> <p>{{ model.name }}</p>
                                             </a>
                                         {% else %}
@@ -292,7 +284,7 @@
                                         <ul class="nav nav-treeview">
                                             {% for model in app.models %}
                                                 <li class="nav-item">
-                                                    <a href="{% if model.url %}{{ model.url }}{% else %}javascript:void(0){% endif %}" class="nav-link" {% if model.new_window %}target="_blank"{% endif %}>
+                                                    <a href="{% if model.url %}{{ model.url }}{% else %}#{% endif %}" class="nav-link" {% if model.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                                         <i class="nav-icon {{ model.icon }}"></i>
                                                         <p>{{ model.name }}</p>
                                                     </a>
@@ -310,7 +302,7 @@
         {% endblock %}
     {% endif %}
 
-    <main class="app-main" {% if is_popup %}style="margin-inline-start:0; padding-top: 20px;"{% endif %}>
+    <main class="app-main">
         {% block page_content %}
             {% if not is_popup %}
             <div class="app-content-header">

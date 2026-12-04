@@ -33,8 +33,8 @@ django.jQuery = django.jQuery || jQuery;
          */
         const url = window.location.pathname;
         const $breadcrumb = $('.breadcrumb a').last();
-        const $link = $('a[href="' + url + '"]');
-        const $parent_link = $('a[href="' + $breadcrumb.attr('href') + '"]');
+        const $link = $('a[href="' + CSS.escape(url) + '"]');
+        const $parent_link = $('a[href="' + CSS.escape($breadcrumb.attr('href') || '') + '"]');
 
         if ($link.length) {
             $link.addClass('active');

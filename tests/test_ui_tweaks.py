@@ -39,7 +39,7 @@ def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: Settings) 
     assert "bg-primary" in navbar["class"]
     sidebar = as_tag(page.select_one("#jazzy-sidebar"))
     assert not sidebar.has_attr("data-bs-theme")
-    assert "var(--bs-teal)" in sidebar["style"]
+    assert "sidebar-active-teal" in sidebar["class"]
     brand = as_tag(page.select_one(".sidebar-brand"))
     assert "bg-navy" in brand["class"]
     assert brand["data-bs-theme"] == "dark"

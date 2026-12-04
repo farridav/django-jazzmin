@@ -9,7 +9,7 @@ class JazzminSelect(Select):
     def media(self) -> forms.Media:
         return forms.Media(
             css={"all": ("vendor/select2/css/select2.min.css",)},
-            js=("vendor/select2/js/select2.min.js",),
+            js=("vendor/select2/js/select2.min.js", "jazzmin/js/select_widget.js"),
         )
 
 
@@ -27,5 +27,5 @@ class JazzminSelectMultiple(SelectMultiple):
     def media(self) -> forms.Media:
         return forms.Media(
             css={"all": ("vendor/select2/css/select2.min.css",)},
-            js=("vendor/select2/js/select2.min.js",),
+            js=("vendor/select2/js/select2.min.js", "jazzmin/js/select_widget.js"),
         )

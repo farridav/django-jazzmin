@@ -7,7 +7,7 @@
             {% for field in action_form %}<label>{{ field }}</label>{% endfor %}
         {% endblock %}
         {% block actions-submit %}
-            <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }}" style="margin-inline-end: 5px; margin-inline-start: 15px;" title="{% trans "Run the selected action" %}" name="index" value="{{ action_index|default:0 }}">
+            <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }} ms-3 me-1" title="{% trans "Run the selected action" %}" name="index" value="{{ action_index|default:0 }}">
                 {% trans "Go" %}
             </button>
         {% endblock %}
@@ -21,7 +21,7 @@
                             {% blocktrans with cl.result_count as total_count %}Select all {{ total_count }} {{ module_name }}{% endblocktrans %}
                         </a>
                     </span>
-                    <span class="clear" style="display: none;"><a href="#">{% trans "Clear selection" %}</a></span>
+                    <span class="clear"><a href="#">{% trans "Clear selection" %}</a></span>
                 {% endif %}
             {% endif %}
         {% endblock %}

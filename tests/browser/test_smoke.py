@@ -1,7 +1,9 @@
 import re
 from collections.abc import Callable
 
+import django
 import pytest
+from django.contrib.auth.models import AbstractUser
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
@@ -12,7 +14,7 @@ from jazzmin.settings import UserSettings
 
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Publisher
-from ..test_app.library.factories import AuthorFactory, BookFactory
+from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, UserFactory
 
 pytestmark = pytest.mark.browser
 
@@ -85,6 +87,61 @@ def test_related_modal_lookup_fills_raw_id(
 
     expect(page.locator(".modal.show")).to_have_count(0)
     expect(page.locator("#id_author")).to_have_value(str(author.pk))
+
+
+def test_related_modal_adds_from_inside_another_modal(
+    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
+) -> None:
+    """
+    An object added from a modal opened inside another modal lands in that modal's form, not the page's (#669)
+    """
+    custom_jazzmin_settings["related_modal_active"] = True
+    librarian = UserFactory.create()
+    page = visit(reverse("admin:loans_bookloan_add"))
+
+    page.click("#add_id_book")
+    book_form = page.frame_locator(".related-modal iframe").first
+    book_form.locator("#add_id_library").click()
+    library_form = page.frame_locator(".related-modal iframe").last
+    library_form.locator("#id_name").fill("Branch")
+    library_form.locator("#id_address").fill("1 High Street")
+    library_form.locator("#id_librarian").evaluate("(el, pk) => { el.value = pk }", str(librarian.pk))
+    library_form.locator("input[name=_save]").click()
+
+    expect(page.locator(".related-modal")).to_have_count(1)
+    expect(book_form.locator("#id_library option:checked")).to_have_text("1 High Street")
+
+
+def test_related_modal_change_and_cancel(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
+) -> None:
+    """
+    Saving a change in the modal updates the page's select; cancelling a delete closes the modal, confirming one
+    removes the option
+    """
+    custom_jazzmin_settings["related_modal_active"] = True
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    page.click("#change_id_library")
+    library_form = page.frame_locator(".related-modal iframe")
+    library_form.locator("#id_address").fill("2 Low Road")
+    library_form.locator("input[name=_save]").click()
+
+    expect(page.locator(".related-modal")).to_have_count(0)
+    expect(page.locator("#id_library option:checked")).to_have_text("2 Low Road")
+
+    loan = BookLoanFactory.create(book=book)
+    page = visit(reverse("admin:loans_bookloan_change", args=(loan.pk,)))
+    page.click("#delete_id_book")
+    page.frame_locator(".related-modal iframe").locator("a.cancel-link").click()
+
+    expect(page.locator(".related-modal")).to_have_count(0)
+
+    page.click("#delete_id_book")
+    page.frame_locator(".related-modal iframe").locator("input[type=submit]").click()
+
+    expect(page.locator(".related-modal")).to_have_count(0)
+    expect(page.locator(f"#id_book option[value='{book.pk}']")).to_have_count(0)
 
 
 def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:
@@ -308,3 +365,63 @@ def test_import_export_exports_selected_rows(visit: Callable[[str], Page]) -> No
     page.click("button[name=index]")
 
     expect(page.get_by_text("Export 1 selected item")).to_be_visible()
+
+
+STRICT_CSP = {
+    "default-src": ["'self'"],
+    "script-src": ["'self'"],
+    "style-src": ["'self'"],
+    "img-src": ["'self'", "data:"],
+    "font-src": ["'self'"],
+}
+
+COLLECT_CSP_VIOLATIONS = """
+window.__cspViolations = []
+document.addEventListener('securitypolicyviolation', (e) => {
+    window.__cspViolations.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sample || ''}`.trim())
+})
+"""
+
+
+@pytest.mark.skipif(django.VERSION < (6, 0), reason="Django's CSP middleware arrived in 6.0")
+@pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible", "carousel"])
+def test_pages_obey_a_strict_content_security_policy(
+    visit: Callable[[str], Page],
+    page: Page,
+    book: Book,
+    admin_user: AbstractUser,
+    settings: Settings,
+    custom_jazzmin_settings: UserSettings,
+    changeform_format: str,
+) -> None:
+    """
+    No page needs inline script or style, so a policy with only 'self' sources raises no violations
+    """
+    settings.SECURE_CSP = STRICT_CSP
+    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings["show_theme_chooser"] = True
+    custom_jazzmin_settings["show_ui_builder"] = True
+    custom_jazzmin_settings["related_modal_active"] = True
+    # AdminLTE injects a <style> element when reduced motion is asked for, which only 'unsafe-inline' allows
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script(COLLECT_CSP_VIOLATIONS)
+    urls = [
+        reverse("admin:index"),
+        reverse("admin:loans_bookloan_changelist") + "?status__exact=a&q=a",
+        reverse("admin:books_book_change", args=(book.pk,)),
+        reverse("admin:books_book_add"),
+        reverse("admin:books_book_history", args=(book.pk,)),
+        reverse("admin:books_book_changelist") + "?_popup=1&_to_field=id",
+        reverse("admin:password_change"),
+        reverse("admin:auth_user_password_change", args=(admin_user.pk,)),
+    ]
+
+    violations = {}
+    for url in urls:
+        page.goto(url)
+        violations[url] = page.evaluate("window.__cspViolations")
+    page.context.clear_cookies()
+    page.goto(reverse("admin:login"))
+    violations["login"] = page.evaluate("window.__cspViolations")
+
+    assert {url: found for url, found in violations.items() if found} == {}

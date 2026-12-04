@@ -225,7 +225,9 @@ def test_side_menu_custom_link_opens_new_window(admin_client: Client, custom_jaz
     }
     soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
 
-    assert as_tag(soup.select_one('#jazzy-sidebar a[href="https://example.com"]'))["target"] == "_blank"
+    link = as_tag(soup.select_one('#jazzy-sidebar a[href="https://example.com"]'))
+    assert link["target"] == "_blank"
+    assert link["rel"] == ["noopener", "noreferrer"]
 
 
 @pytest.mark.django_db

@@ -128,7 +128,7 @@ JAZZMIN_SETTINGS = {
     "custom_css": None,
     "custom_js": None,
     # Whether to link font from fonts.googleapis.com (use custom_css to supply font otherwise)
-    "use_google_fonts_cdn": True,
+    "use_google_fonts_cdn": False,
     # Whether to show the UI customizer on the sidebar
     "show_ui_builder": False,
     # Whether to show the theme chooser dropdown in the top navbar
@@ -372,7 +372,11 @@ Render django related popups inside a modal using `"related_modal_active": True`
 defaults to `False`
 
 The modal loads the admin page in an iframe, so you need `X_FRAME_OPTIONS = "SAMEORIGIN"` in your settings. Django's
-default of `"DENY"` makes the browser refuse to show it. Jazzmin leaves that setting to you rather than loosening it.
+default of `"DENY"` makes the browser refuse to show it. Jazzmin leaves that setting to you rather than loosening it, but
+`manage.py check` warns (`jazzmin.W001`) if the modal is on and frames are denied.
+
+Modals open on top of each other, so you can add a related object from inside another modal.
+
 
 ![Related Modal](./img/related_modal_bootstrap.png)
 
@@ -412,3 +416,28 @@ def response_change(self, request, obj):
 
 The implementation might change slightly if your wanting to perform an action on add, or delete, for those, you can
 override the response_add of response_delete methods instead/as well.
+
+## Security notes
+
+Jazzmin treats `JAZZMIN_SETTINGS` as trusted: it comes from you, not your users. A few settings go into the page as-is, so never build them from user data.
+
+- `copyright` is rendered as HTML, so you can put a link in it.
+- Menu `url`s (in `topmenu_links`, `usermenu_links` and `custom_links`) are used as given. Anything containing a `/` isn't checked, so a `javascript:` URL would run.
+- `custom_js` and `custom_css` are loaded as a script and a stylesheet.
+- Model and form `help_text` is rendered as HTML, as in Django's own admin. Use `format_html` if you build it from data.
+
+The user menu avatar is an image URL taken from the user model (`user_avatar`). Every admin who sees that user's avatar loads it, so anyone who can edit users can point it at any server.
+
+The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`. That still stops other sites framing yours, which is what clickjacking protection is for; it only lets your own pages frame each other. If you send a Content Security Policy, `frame-ancestors 'self'` is the equivalent.
+
+### Content Security Policy
+
+Jazzmin's own pages use no inline scripts or styles, so a strict policy works:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'
+```
+
+If `use_google_fonts_cdn` is on, add `https://fonts.googleapis.com` to `style-src` and `https://fonts.gstatic.com` to `font-src`.
+
+Two things sit outside that. Visitors whose browser asks for reduced motion get a `<style>` element from AdminLTE, which the policy blocks. They lose only AdminLTE's extra animation clamp. And your own `custom_js`, `custom_css` and third-party admin packages need to meet the policy themselves.

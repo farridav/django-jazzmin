@@ -193,7 +193,7 @@ class TemplateUITweaks(TypedDict):
     default_theme_mode: str
     accent: str
     sidebar_theme: str
-    sidebar_style: str
+    sidebar_active_class: str
     navbar_theme: str
     navbar_classes: str
     body_classes: str
@@ -275,7 +275,7 @@ DEFAULT_SETTINGS: ResolvedSettings = {
     "custom_css": None,
     "custom_js": None,
     # Whether to link font from fonts.googleapis.com (use custom_css to supply font otherwise)
-    "use_google_fonts_cdn": True,
+    "use_google_fonts_cdn": False,
     # Whether to show the UI customizer on the sidebar
     "show_ui_builder": False,
     # Whether to show the theme chooser dropdown in the top navbar
@@ -504,7 +504,7 @@ def get_ui_tweaks(overrides: UserUITweaks | None = None) -> TemplateUITweaks:
     tweaks = {x: y for x, y in enabled.items() if isinstance(y, str)}
 
     navbar_classes, navbar_theme = _translate_navbar(tweaks.get("navbar", ""))
-    sidebar_theme, sidebar_style = _translate_sidebar(tweaks.get("sidebar", ""))
+    sidebar_theme, sidebar_active_class = _translate_sidebar(tweaks.get("sidebar", ""))
     tweaks["navbar"] = navbar_classes
     tweaks["brand_colour"], brand_theme = _translate_navbar(tweaks.get("brand_colour", ""))
 
@@ -529,7 +529,7 @@ def get_ui_tweaks(overrides: UserUITweaks | None = None) -> TemplateUITweaks:
         "default_theme_mode": default_theme_mode,
         "accent": _translate_accent(tweaks.get("accent", "")),
         "sidebar_theme": sidebar_theme,
-        "sidebar_style": sidebar_style,
+        "sidebar_active_class": sidebar_active_class,
         "navbar_theme": navbar_theme,
         "navbar_classes": classes("navbar", "no_navbar_border", "navbar_small_text"),
         "body_classes": classes("body_small_text", "navbar_fixed", "footer_fixed") + theme_body_classes,
@@ -653,16 +653,12 @@ def _translate_navbar(value: str) -> tuple[str, str]:
 
 def _translate_sidebar(value: str) -> tuple[str, str]:
     """
-    Turn an AdminLTE 3 sidebar class (sidebar-dark-primary) into a data-bs-theme value and the CSS variables
-    that colour the active menu item. A light sidebar follows the colour mode.
+    Turn an AdminLTE 3 sidebar class (sidebar-dark-primary) into a data-bs-theme value and the class that colours
+    the active menu item (see main.css). A light sidebar follows the colour mode.
     """
     match = re.fullmatch(r"sidebar-(dark|light)-(\w+)", value)
     theme, colour = match.groups() if match else ("dark", "")
-    text = "#1f2d3d" if colour in LIGHT_COLOURS else "#fff"
-    style = (
-        f"--lte-sidebar-menu-active-bg: var(--bs-{colour}); --lte-sidebar-menu-active-color: {text};" if colour else ""
-    )
-    return ("dark" if theme == "dark" else ""), style
+    return ("dark" if theme == "dark" else ""), (f"sidebar-active-{colour}" if colour else "")
 
 
 def _translate_accent(value: str) -> str:

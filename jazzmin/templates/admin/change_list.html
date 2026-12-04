@@ -9,11 +9,6 @@
         <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
     {% endif %}
     {{ media.css }}
-    {% if not actions_on_top and not actions_on_bottom %}
-        <style>
-            #changelist table thead th:first-child {width: inherit}
-        </style>
-    {% endif %}
 {% endblock %}
 
 {% block extrahead %}
@@ -21,7 +16,7 @@
     {{ media.js }}
 {% endblock %}
 
-{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-list{% endblock %}
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }} change-list{% if not actions_on_top and not actions_on_bottom %} no-actions{% endif %}{% endblock %}
 
 {% block breadcrumbs %}
     <ol class="breadcrumb">

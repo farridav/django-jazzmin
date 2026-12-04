@@ -326,7 +326,7 @@ def test_list_search_box_is_well_formed(admin_client: Client) -> None:
     response = admin_client.get(reverse("admin:books_book_changelist"))
     searchbar = as_tag(BeautifulSoup(response.content, "html.parser").find(id="searchbar"))
 
-    assert set(searchbar.attrs) == {"class", "style", "type", "name", "value", "id"}
+    assert set(searchbar.attrs) == {"class", "type", "name", "value", "id"}
 
 
 @pytest.mark.django_db
@@ -396,3 +396,16 @@ def test_list_filter_facet_counts(admin_client: Client) -> None:
     assert re.search(r"\(1\)", as_tag(status.find("option", selected=True)).text)
     assert soup.find("a", string=re.compile("Hide counts")) is not None
     assert soup.find("a", string=re.compile("Clear all filters")) is not None
+
+
+@pytest.mark.django_db
+def test_search_show_all_link_keeps_facets(admin_client: Client) -> None:
+    """
+    The "Show all" link after a search keeps facet counts on, as Django's own search form does
+    """
+    BookLoanFactory.create()
+    url = reverse("admin:loans_bookloan_changelist") + "?_facets=True&q=zzz"
+
+    soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
+
+    assert as_tag(soup.find("a", string=re.compile(r"total|Show all")))["href"] == "?_facets"

@@ -15,7 +15,7 @@ class ColourForm(forms.Form):
 
 def test_select_widgets_render_select2() -> None:
     """
-    Our select widgets render plain selects with the right options chosen, initialised with Select2
+    Our select widgets render plain selects with the right options chosen, flagged for Select2
     """
     form = ColourForm(initial={"colour": "g", "colours": ["r", "b"]})
     html = str(form)
@@ -28,5 +28,5 @@ def test_select_widgets_render_select2() -> None:
     assert [o["value"] for o in single.find_all("option", selected=True)] == ["g"]
     assert multiple.has_attr("multiple")
     assert [o["value"] for o in multiple.find_all("option", selected=True)] == ["r", "b"]
-    assert "django.jQuery('#id_colour').select2(" in html
+    assert html.count("data-jazzmin-select2") == 2
     assert "vendor/select2/js/select2.min.js" in str(form.media)
