@@ -1,6 +1,6 @@
 # Security hardening
 
-Four tickets from the security review, rolled into one PR. Google Fonts are off by default, new-window links are hardened, the trusted settings are documented, and jazzmin's own pages load under a strict Content Security Policy (`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'`) with no violations.
+Four tickets from the security review, plus a rewrite of the related modal, rolled into one PR. Google Fonts are off by default, new-window links are hardened, the trusted settings are documented, and jazzmin's own pages load under a strict Content Security Policy (`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'`) with no violations.
 
 ```mermaid
 flowchart LR
@@ -32,6 +32,31 @@ flowchart LR
 | `tests/test_app/library/settings.py` | Django's CSP middleware on 6.0+ | Sends nothing until a test sets `SECURE_CSP` |
 | `tests/browser/test_smoke.py` | Strict-policy test across index, change list, all five change form layouts, history, popup, password pages and login | Guards the above; skipped on Django 5.2 |
 | `tests/test_*.py` | Fonts off by default, `rel` on new-window links, "Show all" keeps facets | Each fails without its fix |
+
+## Related modal
+
+The modal now opens Django's own popup flow in an iframe instead of reimplementing it. Every modal lives in the top window, and each iframe gets the window that opened it as `opener`, so nested adds (#669) find the right widget.
+
+```mermaid
+sequenceDiagram
+    participant W as Widget link (any window)
+    participant T as Top window
+    participant F as Modal iframe
+    W->>W: Django fires django:show-related
+    W->>T: jazzminShowModal(title, url?_popup=1, name, opener=W)
+    T->>F: new Bootstrap modal, iframe.opener = W, iframe.close = hide
+    F->>F: save, popup_response.js
+    F->>W: opener.dismissAddRelatedObjectPopup(...)
+    W->>F: win.close() hides the modal
+```
+
+| File | Change | Reason |
+| --- | --- | --- |
+| `related-modal.js` | Rewritten around Django's events; no random `_modal` param, iframe hunting or handler rebinding | Nested modals updated the wrong widget (#669) |
+| `admin/js/popup_response.js` | Django's file plus a three-line shim for the iframe opener | Jazzmin's copy had drifted (no optgroup) |
+| `admin/js/cancel.js`, `plugins/bootstrap-show-modal/` | Deleted | Django's `cancel.js` closes the modal through the patched `close`; the plugin is replaced by plain Bootstrap |
+| `apps.py` | `jazzmin.W001` check for the modal with `X_FRAME_OPTIONS = "DENY"` | Otherwise the modal is silently blank |
+| `tests/browser/test_smoke.py`, `tests/test_checks.py` | Nested add, change, cancel and delete through the modal; W001 | Browser coverage for the flows above |
 
 ## Noticed, not acted on
 

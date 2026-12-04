@@ -14,7 +14,7 @@ from jazzmin.settings import UserSettings
 
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Publisher
-from ..test_app.library.factories import AuthorFactory, BookFactory
+from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, UserFactory
 
 pytestmark = pytest.mark.browser
 
@@ -87,6 +87,61 @@ def test_related_modal_lookup_fills_raw_id(
 
     expect(page.locator(".modal.show")).to_have_count(0)
     expect(page.locator("#id_author")).to_have_value(str(author.pk))
+
+
+def test_related_modal_adds_from_inside_another_modal(
+    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
+) -> None:
+    """
+    An object added from a modal opened inside another modal lands in that modal's form, not the page's (#669)
+    """
+    custom_jazzmin_settings["related_modal_active"] = True
+    librarian = UserFactory.create()
+    page = visit(reverse("admin:loans_bookloan_add"))
+
+    page.click("#add_id_book")
+    book_form = page.frame_locator(".related-modal iframe").first
+    book_form.locator("#add_id_library").click()
+    library_form = page.frame_locator(".related-modal iframe").last
+    library_form.locator("#id_name").fill("Branch")
+    library_form.locator("#id_address").fill("1 High Street")
+    library_form.locator("#id_librarian").evaluate("(el, pk) => { el.value = pk }", str(librarian.pk))
+    library_form.locator("input[name=_save]").click()
+
+    expect(page.locator(".related-modal")).to_have_count(1)
+    expect(book_form.locator("#id_library option:checked")).to_have_text("1 High Street")
+
+
+def test_related_modal_change_and_cancel(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
+) -> None:
+    """
+    Saving a change in the modal updates the page's select; cancelling a delete closes the modal, confirming one
+    removes the option
+    """
+    custom_jazzmin_settings["related_modal_active"] = True
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    page.click("#change_id_library")
+    library_form = page.frame_locator(".related-modal iframe")
+    library_form.locator("#id_address").fill("2 Low Road")
+    library_form.locator("input[name=_save]").click()
+
+    expect(page.locator(".related-modal")).to_have_count(0)
+    expect(page.locator("#id_library option:checked")).to_have_text("2 Low Road")
+
+    loan = BookLoanFactory.create(book=book)
+    page = visit(reverse("admin:loans_bookloan_change", args=(loan.pk,)))
+    page.click("#delete_id_book")
+    page.frame_locator(".related-modal iframe").locator("a.cancel-link").click()
+
+    expect(page.locator(".related-modal")).to_have_count(0)
+
+    page.click("#delete_id_book")
+    page.frame_locator(".related-modal iframe").locator("input[type=submit]").click()
+
+    expect(page.locator(".related-modal")).to_have_count(0)
+    expect(page.locator(f"#id_book option[value='{book.pk}']")).to_have_count(0)
 
 
 def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:
