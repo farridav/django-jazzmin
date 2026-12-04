@@ -15,6 +15,8 @@ press "Show code" and copy the snippet into your settings. "Reset" clears your c
 
 ## Colours and layout
 
+`JAZZMIN_UI_TWEAKS` can be a dict, as below, or a `jazzmin.settings.UITweaks` instance with the same names.
+
 Everything is optional; leave `JAZZMIN_UI_TWEAKS` out and you get a dark sidebar, a header that follows light/dark mode,
 and Bootstrap's blue. The colour names are AdminLTE's palette: the Bootstrap ones (`primary`, `success`, `info`,
 `warning`, `danger`, `secondary`, `dark`, `light`) plus `navy`, `lightblue`, `olive`, `lime`, `fuchsia`, `maroon`,

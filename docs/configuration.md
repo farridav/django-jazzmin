@@ -3,6 +3,18 @@
 To configure the general behaviour of jazzmin, you can use `JAZZMIN_SETTINGS` within your django settings, below is a
 full example, with some of the more complex items explained below that.
 
+`JAZZMIN_SETTINGS` can be a plain dict, as in the example, or a `Settings` instance, which gives you autocomplete and
+type checking in your editor, with each setting's default in its signature:
+
+```python
+from jazzmin.settings import Settings
+
+JAZZMIN_SETTINGS = Settings(site_title="Library Admin", site_logo="books/img/logo.png", show_ui_builder=True)
+```
+
+Either way every setting is optional. `manage.py check` warns (`jazzmin.W002`) about keys in a dict that jazzmin
+doesn't have, which are most likely typos.
+
 ## Full example
 
 ```python
@@ -151,108 +163,9 @@ JAZZMIN_SETTINGS = {
 }
 ```
 
-## Top menu
+## Menus
 
-![Top Menu](./img/top_menu.png)
-
-You can enable the top menu by specifying `"topmenu_links"` in your `JAZZMIN_SETTINGS`, this is a list made up of one of:
-
-- app (creates a dropdown of modeladmin links)
-- model (creates a link to a modeladmin)
-- url (url name, or absolute link)
-
-The top menu can be styled with the UI Customiser (See below)
-
-## User menu
-
-You can add links to the user menu on the top right of the screen using the `"usermenu_links"` settings key, the format
-of these links is the same as with top menu (above), though submenus via "app" are not currently supported and will not
-be rendered.
-
-![User Menu](./img/user_menu.png)
-
-## Side menu
-
-![Side Menu](./img/side_menu.png)
-
-### How its generated
-
-The side menu gets a list of all installed apps and their models that have admin classes, and creates a tree of apps and
-links to model admin pages.
-
-You can omit apps, or models from this generated menu, using `hide_apps` or `hide_models` where app is like `auth` and
-model is like `auth.user`
-
-Ordering of the menu can be done using `order_with_respect_to`, which is a list of apps/models/custom links you want to
-base  the ordering off of, it can be a full, or partial list, some examples:
-
-```python
-# Order the auth app before the books app, other apps will be alphabetically placed after these
-"order_with_respect_to": ["auth", "books"],
-
-# Keep the same app ordering as above, but also order choice and book model links within the books app
-"order_with_respect_to": ["auth", "books", "books.author", "books.book"],
-
-# Just make sure auth is first
-"order_with_respect_to": ["auth"],
-
-# Order apps automatically, but make sure choice and book admin links are first within the books app
-"order_with_respect_to": ["books.author", "books.book"],
-
-# Place our choice model admin link and our custom link first within the books app (Note: custom link name used for order key)
-"order_with_respect_to": ["books.author", "Make Messages"],
-
-# do nothing
-"order_with_respect_to": [],
-
-# Still do nothing
-"order_with_respect_to": ["doesnt_exist"],
-```
-
-Currently, custom links (See below) cannot be ordered
-
-### Side menu custom links
-
-Custom links can be added using `custom_links`, this is a dictionary of links, keyed on the (lower case) app they will
-live under, OR to make a new menu group, use an app label that is not one of your installed apps
-
-Example:
-
-```python
-    "custom_links": {
-        "books": [{
-            # Any Name you like
-            "name": "Make Messages",
-
-            # url name e.g `admin:index`, relative urls e.g `/admin/index` or absolute urls e.g `https://domain.com/admin/index`
-            "url": "make_messages",
-
-            # any font-awesome icon, see list here https://fontawesome.com/search?ic=free (optional)
-            "icon": "fas fa-comments",
-
-            # a list of permissions the user must have to see this link (optional)
-            "permissions": ["books.view_book"],
-
-            # a callable that gets the request and returns whether to show this link (optional)
-            "is_visible": lambda request: request.user.groups.filter(name="editors").exists(),
-        }],
-        # Add/Or a new group (name must not conflict with an installed app)
-        "custom_group": [{
-            "name": "Custom Link",
-            "url": "custom_link",
-            "icon": "fas fa-comments",
-            "permissions": ["books.view_book"]
-        }]
-    },
-```
-
-Any menu link (`topmenu_links`, `usermenu_links` or `custom_links`) can take `is_visible`, a callable that gets the
-request and returns `True` or `False`. It's checked as well as `permissions`, so use it for anything permissions can't
-express: group membership, feature flags, or only showing a link on certain pages.
-
-#### note
-
-The app list you generate for the side menu, is shared with the dashboard, so any changes you make to it, will be reflected there
+The side, top and user menus have [a page of their own](menus.md).
 
 ## Change form templates
 
