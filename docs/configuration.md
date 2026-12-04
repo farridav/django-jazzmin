@@ -412,3 +412,16 @@ def response_change(self, request, obj):
 
 The implementation might change slightly if your wanting to perform an action on add, or delete, for those, you can
 override the response_add of response_delete methods instead/as well.
+
+## Security notes
+
+Jazzmin treats `JAZZMIN_SETTINGS` as trusted: it comes from you, not your users. A few settings go into the page as-is, so never build them from user data.
+
+- `copyright` is rendered as HTML, so you can put a link in it.
+- Menu `url`s (in `topmenu_links`, `usermenu_links` and `custom_links`) are used as given. Anything containing a `/` isn't checked, so a `javascript:` URL would run.
+- `custom_js` and `custom_css` are loaded as a script and a stylesheet.
+- Model and form `help_text` is rendered as HTML, as in Django's own admin. Use `format_html` if you build it from data.
+
+The user menu avatar is an image URL taken from the user model (`user_avatar`). Every admin who sees that user's avatar loads it, so anyone who can edit users can point it at any server.
+
+The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`, which lets your own pages frame every page on the site. If you'd rather keep framing tighter, a Content Security Policy of `frame-ancestors 'self'` does the same job and can be set per view.
