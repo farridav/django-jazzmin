@@ -10,6 +10,7 @@ from django.utils import translation
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings as DjangoSettings
 
+from jazzmin.menu import Group, Model
 from jazzmin.settings import Settings
 
 from ..test_app.library.books.models import Book
@@ -142,6 +143,22 @@ def test_related_modal_change_and_cancel(
 
     expect(page.locator(".related-modal")).to_have_count(0)
     expect(page.locator(f"#id_book option[value='{book.pk}']")).to_have_count(0)
+
+
+def test_nested_side_menu_opens_to_the_current_page(
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
+) -> None:
+    """
+    Every group above the current page's link is open, however deep it sits
+    """
+    custom_jazzmin_settings.navigation_expanded = False
+    custom_jazzmin_settings.side_menu = [Group("Library", [Group("Lending", [Model("loans.bookloan")])])]
+
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    link = page.locator('#jazzy-navigation a.nav-link.active[href$="/loans/bookloan/"]')
+    expect(link).to_be_visible()
+    expect(page.locator("#jazzy-navigation li.menu-open")).to_have_count(2)
 
 
 def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:

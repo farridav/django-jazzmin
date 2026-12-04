@@ -43,7 +43,7 @@ django.jQuery = django.jQuery || jQuery;
         };
 
         const $a_active = $('a.nav-link.active');
-        const $main_li_parent = $a_active.closest('li.nav-item.has-treeview');
+        const $main_li_parent = $a_active.parents('li.nav-item.has-treeview');
         const $ul_child = $main_li_parent.children('ul');
 
         $ul_child.show();

@@ -1,0 +1,8 @@
+{% for child in items %}
+    {% if child.children %}
+        <h6 class="dropdown-header">{{ child.name }}</h6>
+        {% include "jazzmin/includes/dropdown_items.html" with items=child.children %}
+    {% else %}
+        <a class="dropdown-item" href="{{ child.url }}" {% if child.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.name }}</a>
+    {% endif %}
+{% endfor %}

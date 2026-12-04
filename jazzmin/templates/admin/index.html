@@ -23,6 +23,7 @@
         <div class="row">
             <div class="col-md-6 col-sm-12">
                 {% for app in dashboard_list %}
+                    {% if app.children %}
                     <div class="card mb-3">
                         <div class="card-header">
                             <h5 class="m-0">{{ app.name }}</h5>
@@ -30,31 +31,13 @@
                         <div class="card-body">
                             <table class="table table-sm">
                                 <tbody>
-                                {% for model in app.children %}
-                                    <tr>
-                                        <td>
-                                            {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
-                                        </td>
-                                        <td>
-                                            <div class="btn-group float-end">
-                                                {% if model.add_url %}
-                                                    <a href="{{ model.add_url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.success }} addlink">{% trans 'Add' %}</a>
-                                                {% endif %}
-                                                {% if model.url %}
-                                                    {% if model.view_only %}
-                                                        <a href="{{ model.url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.info }} viewlink">{% trans 'View' %}</a>
-                                                    {% else %}
-                                                        <a href="{{ model.url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.info }} changelink">{% trans 'Change' %}</a>
-                                                    {% endif %}
-                                                {% endif %}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
+                                {% include "jazzmin/includes/dashboard_rows.html" with items=app.children %}
                                 </tbody>
                             </table>
                         </div>
                     </div>
+
+                    {% endif %}
 
                     {% if forloop.counter == middle|add:"0" %}
                     </div>

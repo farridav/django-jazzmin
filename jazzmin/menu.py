@@ -205,7 +205,7 @@ def _app_item(
     entry: App, options: Settings, admin_site: str, model_permissions: Callable[[], set[str]]
 ) -> MenuItem | None:
     app_models: list[MenuItem] = [
-        {"name": child["name"], "url": child["url"], "children": None}
+        {"name": child["name"], "url": child["url"], "children": None, "new_window": entry.new_window}
         for child in get_app_admin_urls(entry.app, admin_site=admin_site)
         if child["model"] in model_permissions()
     ]

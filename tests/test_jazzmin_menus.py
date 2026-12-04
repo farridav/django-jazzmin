@@ -5,6 +5,7 @@ from django.http import HttpRequest
 from django.test import Client
 from django.urls import reverse
 
+from jazzmin.menu import Group, Link, MenuEntry, Model
 from jazzmin.settings import Settings
 from jazzmin.templatetags.jazzmin import SideMenuApp
 
@@ -260,3 +261,49 @@ def test_dashboard_buttons_follow_permissions(client: Client) -> None:
     soup = BeautifulSoup(client.get(reverse("admin:index")).content, "html.parser")
     assert soup.select_one(f'a.viewlink[href="{books}"]')
     assert not soup.select_one("a.addlink")
+
+
+@pytest.mark.django_db
+def test_side_menu_setting_replaces_the_menu_and_dashboard(
+    admin_client: Client, custom_jazzmin_settings: Settings
+) -> None:
+    """
+    side_menu takes over from the apps and models, groups nest, and the dashboard follows it
+    """
+    custom_jazzmin_settings.side_menu = [
+        Group("Library", [Model("books.book"), Group("Lending", [Model("loans.bookloan"), Link("Rota", "/rota/")])]),
+    ]
+
+    response = admin_client.get(reverse("admin:index"))
+
+    assert parse_sidemenu(response) == {
+        "Global": ["/en/admin/"],
+        "Library": ["/en/admin/books/book/", "#", "/en/admin/loans/bookloan/", "/rota/"],
+    }
+    soup = BeautifulSoup(response.content, "html.parser")
+    assert [h.text.strip() for h in soup.select(".card-header")] == ["Library"]
+    assert [th.text for th in soup.select(".card th")] == ["Lending"]
+
+
+@pytest.mark.django_db
+def test_menus_can_be_functions_of_the_request(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    A menu setting can be a function that gets the request; a group in the top menu is a dropdown with headers
+    """
+
+    def top_menu(request: HttpRequest) -> list[MenuEntry]:
+        return [Group("Reading", [Group(f"For {request.user}", [Link("Mine", "/mine/")]), Model("books.book")])]
+
+    custom_jazzmin_settings.topmenu_links = top_menu
+    response = admin_client.get(reverse("admin:index"))
+
+    assert parse_topmenu(response) == [
+        {
+            "name": "Reading",
+            "link": "#",
+            "children": [{"name": "Mine", "link": "/mine/"}, {"name": "Books", "link": "/en/admin/books/book/"}],
+        }
+    ]
+    soup = BeautifulSoup(response.content, "html.parser")
+    reading = as_tag(soup.select_one("#jazzy-navbar .dropdown-menu"))
+    assert [h.text for h in reading.select(".dropdown-header")] == [f"For {response.wsgi_request.user}"]
