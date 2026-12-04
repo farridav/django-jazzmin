@@ -53,8 +53,7 @@
     <link rel="icon" href="{% static jazzmin_settings.site_icon %}" sizes="32x32" type="image/png">
 
     {% if jazzmin_settings.use_google_fonts_cdn %}
-    <!-- Google Font: Source Sans Pro -->
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
     {% endif %}
 
     {% block extrastyle %} {% endblock %}
@@ -94,11 +93,11 @@
                             </a>
                             <div class="dropdown-menu">
                                 {% for child in link.children %}
-                                    <a class="dropdown-item" href="{{ child.url }}" {% if link.new_window %}target="_blank"{% endif %}>{{ child.name }}</a>
+                                    <a class="dropdown-item" href="{{ child.url }}" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.name }}</a>
                                 {% endfor %}
                             </div>
                         {% else %}
-                            <a href="{{ link.url }}" class="nav-link" {% if link.new_window %}target="_blank"{% endif %}>{{ link.name }}</a>
+                            <a href="{{ link.url }}" class="nav-link" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.name }}</a>
                         {% endif %}
                     </li>
                 {% endfor %}
@@ -211,7 +210,7 @@
                         {% get_user_menu user request.current_app|default:"admin" as user_menu %}
                         {% for link in user_menu %}
                             <div class="dropdown-divider"></div>
-                            <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank"{% endif %}>
+                            <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                 <i class="{{ link.icon }} me-2"></i> {% trans link.name %}
                             </a>
                         {% endfor %}
@@ -271,7 +270,7 @@
                                     {% for model in app.models %}
                                         <li class="nav-item">
                                             {% if model.url %}
-                                            <a href="{{ model.url }}" class="nav-link" {% if model.new_window %}target="_blank"{% endif %}>
+                                            <a href="{{ model.url }}" class="nav-link" {% if model.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                                 <i class="nav-icon {{ model.icon }}"></i> <p>{{ model.name }}</p>
                                             </a>
                                         {% else %}
@@ -292,7 +291,7 @@
                                         <ul class="nav nav-treeview">
                                             {% for model in app.models %}
                                                 <li class="nav-item">
-                                                    <a href="{% if model.url %}{{ model.url }}{% else %}javascript:void(0){% endif %}" class="nav-link" {% if model.new_window %}target="_blank"{% endif %}>
+                                                    <a href="{% if model.url %}{{ model.url }}{% else %}javascript:void(0){% endif %}" class="nav-link" {% if model.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                                         <i class="nav-icon {{ model.icon }}"></i>
                                                         <p>{{ model.name }}</p>
                                                     </a>
