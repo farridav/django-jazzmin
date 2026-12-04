@@ -116,7 +116,9 @@ def test_changeform_single(admin_client: Client, monkeypatch: pytest.MonkeyPatch
 @pytest.mark.django_db
 @pytest.mark.parametrize("order", [("Book loans", "general", "other"), ("other", "Book loans", "general")])
 def test_changeform_section_ordering(
-    change_form_context: tuple[AdminForm, list[InlineAdminFormSet]], order: tuple[str, ...]
+    change_form_context: tuple[AdminForm, list[InlineAdminFormSet]],
+    order: tuple[str, ...],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """
     We respect the given order for sections
@@ -124,7 +126,7 @@ def test_changeform_section_ordering(
     admin_form, inline_formsets = change_form_context
 
     assert isinstance(admin_form.model_admin, BookAdmin)
-    admin_form.model_admin.jazzmin_section_order = order
+    monkeypatch.setattr(admin_form.model_admin, "jazzmin_section_order", order, raising=False)
     fieldsets = get_sections(admin_form, inline_formsets)
 
     assert tuple(getattr(x, "name") for x in fieldsets) == order
