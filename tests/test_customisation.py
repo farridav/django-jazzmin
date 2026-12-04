@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import Client
 from django.urls import reverse
 
-from jazzmin.settings import CHANGEFORM_TEMPLATES, UserSettings
+from jazzmin.settings import CHANGEFORM_TEMPLATES, Settings
 from jazzmin.templatetags.jazzmin import get_sections
 
 from .test_app.library.books.admin import BookAdmin
@@ -14,13 +14,13 @@ from .utils import as_tag, templates_used
 
 
 @pytest.mark.django_db
-def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: UserSettings) -> None:
+def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
     """
     We can add a site logo, and it renders out
     """
     url = reverse("admin:index")
 
-    custom_jazzmin_settings["site_logo"] = "books/img/logo.png"
+    custom_jazzmin_settings.site_logo = "books/img/logo.png"
     response = admin_client.get(url)
     soup = BeautifulSoup(response.content, "html.parser")
 
@@ -28,13 +28,13 @@ def test_update_site_logo(admin_client: Client, custom_jazzmin_settings: UserSet
 
 
 @pytest.mark.django_db
-def test_update_login_logo(client: Client, custom_jazzmin_settings: UserSettings) -> None:
+def test_update_login_logo(client: Client, custom_jazzmin_settings: Settings) -> None:
     """
     We can add a login logo, and it renders out
     """
     url = reverse("admin:login")
 
-    custom_jazzmin_settings["login_logo"] = "books/img/logo-login.png"
+    custom_jazzmin_settings.login_logo = "books/img/logo-login.png"
     response = client.get(url)
     soup = BeautifulSoup(response.content, "html.parser")
 
@@ -46,12 +46,12 @@ def test_update_login_logo(client: Client, custom_jazzmin_settings: UserSettings
 @pytest.mark.django_db
 @pytest.mark.parametrize("config_value,template", list(CHANGEFORM_TEMPLATES.items()))
 def test_changeform_templates(
-    config_value: str, template: str, admin_client: Client, custom_jazzmin_settings: UserSettings
+    config_value: str, template: str, admin_client: Client, custom_jazzmin_settings: Settings
 ) -> None:
     """
     All changeform config values use the correct templates
     """
-    custom_jazzmin_settings["changeform_format"] = config_value
+    custom_jazzmin_settings.changeform_format = config_value
     book = BookFactory.create()
     url = reverse("admin:books_book_change", args=(book.pk,))
 
@@ -61,13 +61,12 @@ def test_changeform_templates(
 
 
 @pytest.mark.django_db
-def test_changeform_template_override(admin_client: Client, custom_jazzmin_settings: UserSettings) -> None:
+def test_changeform_template_override(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
     """
     We can set a global template, and override it per model
     """
-    custom_jazzmin_settings.update(
-        {"changeform_format": "vertical_tabs", "changeform_format_overrides": {"books.book": "carousel"}}
-    )
+    custom_jazzmin_settings.changeform_format = "vertical_tabs"
+    custom_jazzmin_settings.changeform_format_overrides = {"books.book": "carousel"}
 
     user = UserFactory.create()
     book = BookFactory.create()
@@ -85,11 +84,11 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
 
 
 @pytest.mark.django_db
-def test_changeform_template_default(admin_client: Client, custom_jazzmin_settings: UserSettings) -> None:
+def test_changeform_template_default(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
     """
     The horizontal_tabs template is used by default
     """
-    assert custom_jazzmin_settings["changeform_format"] == "horizontal_tabs"
+    assert custom_jazzmin_settings.changeform_format == "horizontal_tabs"
     book = BookFactory.create()
 
     books_url = reverse("admin:books_book_change", args=(book.pk,))
@@ -134,7 +133,7 @@ def test_changeform_section_ordering(
 @pytest.mark.django_db
 @pytest.mark.parametrize("url_name", ["admin:index", "admin:login"])
 def test_google_fonts_only_load_when_enabled(
-    client: Client, admin_user: User, custom_jazzmin_settings: UserSettings, url_name: str
+    client: Client, admin_user: User, custom_jazzmin_settings: Settings, url_name: str
 ) -> None:
     """
     Admin pages make no request to Google unless use_google_fonts_cdn is on
@@ -145,5 +144,5 @@ def test_google_fonts_only_load_when_enabled(
 
     assert b"fonts.googleapis.com" not in client.get(url).content
 
-    custom_jazzmin_settings["use_google_fonts_cdn"] = True
+    custom_jazzmin_settings.use_google_fonts_cdn = True
     assert b"family=Source+Sans+3" in client.get(url).content

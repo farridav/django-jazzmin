@@ -8,9 +8,9 @@ from django.contrib.auth.models import User
 from django.core import mail
 from django.test import Client
 from django.urls import reverse
-from pytest_django.fixtures import Settings
+from pytest_django.fixtures import Settings as DjangoSettings
 
-from jazzmin.settings import UserSettings
+from jazzmin.settings import Settings
 
 from .test_app.library.books.models import Book
 from .test_app.library.factories import BookFactory, BookLoanFactory
@@ -271,7 +271,7 @@ def test_delete(admin_client: Client) -> None:
 
 
 @pytest.mark.django_db
-def test_messages_styled_by_level(admin_client: Client, settings: Settings) -> None:
+def test_messages_styled_by_level(admin_client: Client, settings: DjangoSettings) -> None:
     """
     Messages are styled by level, so projects that rename them with MESSAGE_TAGS keep their alert colours
     """
@@ -286,12 +286,12 @@ def test_messages_styled_by_level(admin_client: Client, settings: Settings) -> N
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs", "collapsible"])
 def test_sections_with_errors_are_flagged(
-    admin_client: Client, custom_jazzmin_settings: UserSettings, changeform_format: str
+    admin_client: Client, custom_jazzmin_settings: Settings, changeform_format: str
 ) -> None:
     """
     Every tab holding a validation error says so, not just the one opened first
     """
-    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings.changeform_format = changeform_format
     url = reverse("admin:books_book_change", args=(BookFactory.create().pk,))
     data = {**form_data(admin_client.get(url), "book_form"), "isbn": ""}
 
@@ -364,12 +364,12 @@ def test_collapsed_inlines_stay_visible(admin_client: Client, monkeypatch: pytes
 @pytest.mark.django_db
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_tab_panes_are_labelled_by_their_tabs(
-    admin_client: Client, custom_jazzmin_settings: UserSettings, changeform_format: str
+    admin_client: Client, custom_jazzmin_settings: Settings, changeform_format: str
 ) -> None:
     """
     Each tab pane's aria-labelledby points at the tab link that opens it
     """
-    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings.changeform_format = changeform_format
     book = BookFactory.create()
     soup = BeautifulSoup(admin_client.get(reverse("admin:books_book_change", args=(book.pk,))).content, "html.parser")
 

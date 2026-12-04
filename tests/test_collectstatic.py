@@ -11,7 +11,7 @@ from django.test import Client, override_settings
 from django.urls import reverse
 
 import jazzmin
-from jazzmin.settings import UserSettings
+from jazzmin.settings import Settings
 
 MANIFEST_STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
@@ -43,12 +43,12 @@ def test_bootswatch_css_map_files_exist_when_referenced() -> None:
 @pytest.mark.django_db
 @pytest.mark.parametrize("show_theme_chooser", [True, False])
 def test_admin_renders_with_manifest_storage(
-    admin_client: Client, custom_jazzmin_settings: UserSettings, tmp_path: Path, show_theme_chooser: bool
+    admin_client: Client, custom_jazzmin_settings: Settings, tmp_path: Path, show_theme_chooser: bool
 ) -> None:
     """
     Regression test for #684: every static URL the admin renders must be a real file, or hashed storages raise
     """
-    custom_jazzmin_settings["show_theme_chooser"] = show_theme_chooser
+    custom_jazzmin_settings.show_theme_chooser = show_theme_chooser
     with override_settings(STATIC_ROOT=str(tmp_path), STORAGES=MANIFEST_STORAGES):
         call_command("collectstatic", "--noinput", verbosity=0)
         response = admin_client.get(reverse("admin:index"))

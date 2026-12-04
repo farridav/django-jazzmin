@@ -1,0 +1,25 @@
+{% if item.children %}
+    <li class="nav-item has-treeview">
+        <a href="#" class="nav-link">
+            <i class="nav-icon {{ item.icon }}"></i>
+            <p>{{ item.name|truncatechars:21 }} <i class="nav-arrow fas fa-chevron-right" aria-hidden="true"></i></p>
+        </a>
+        <ul class="nav nav-treeview">
+            {% for item in item.children %}
+                {% include "jazzmin/includes/side_menu_item.html" %}
+            {% endfor %}
+        </ul>
+    </li>
+{% else %}
+    <li class="nav-item">
+        {% if item.url %}
+            <a href="{{ item.url }}" class="nav-link" {% if item.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                <i class="nav-icon {{ item.icon }}"></i> <p>{{ item.name }}</p>
+            </a>
+        {% else %}
+            <span class="nav-link disabled">
+                <i class="nav-icon {{ item.icon }}"></i> <p>{{ item.name }}</p>
+            </span>
+        {% endif %}
+    </li>
+{% endif %}

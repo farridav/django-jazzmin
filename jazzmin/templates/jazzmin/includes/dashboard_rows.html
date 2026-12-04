@@ -1,0 +1,27 @@
+{% load i18n %}
+{% for model in items %}
+    {% if model.children %}
+        <tr><th colspan="2">{{ model.name }}</th></tr>
+        {% include "jazzmin/includes/dashboard_rows.html" with items=model.children %}
+    {% else %}
+        <tr>
+            <td>
+                {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+            </td>
+            <td>
+                <div class="btn-group float-end">
+                    {% if model.add_url %}
+                        <a href="{{ model.add_url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.success }} addlink">{% trans 'Add' %}</a>
+                    {% endif %}
+                    {% if model.url %}
+                        {% if model.view_only %}
+                            <a href="{{ model.url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.info }} viewlink">{% trans 'View' %}</a>
+                        {% else %}
+                            <a href="{{ model.url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.info }} changelink">{% trans 'Change' %}</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endif %}
+{% endfor %}

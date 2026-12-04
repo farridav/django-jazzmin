@@ -85,9 +85,7 @@
                                 {{ link.name }}
                             </a>
                             <div class="dropdown-menu">
-                                {% for child in link.children %}
-                                    <a class="dropdown-item" href="{{ child.url }}" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.name }}</a>
-                                {% endfor %}
+                                {% include "jazzmin/includes/dropdown_items.html" with items=link.children %}
                             </div>
                         {% else %}
                             <a href="{{ link.url }}" class="nav-link" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ link.name }}</a>
@@ -203,9 +201,14 @@
                         {% get_user_menu user request.current_app|default:"admin" as user_menu %}
                         {% for link in user_menu %}
                             <div class="dropdown-divider"></div>
-                            <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                                <i class="{{ link.icon }} me-2"></i> {% trans link.name %}
-                            </a>
+                            {% if link.children %}
+                                <h6 class="dropdown-header">{{ link.name }}</h6>
+                                {% include "jazzmin/includes/dropdown_items.html" with items=link.children %}
+                            {% else %}
+                                <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                                    <i class="{{ link.icon }} me-2"></i> {% trans link.name %}
+                                </a>
+                            {% endif %}
                         {% endfor %}
                         <div class="dropdown-divider"></div>
                         {% if perms|can_view_self %}
@@ -258,40 +261,19 @@
                             </li>
 
                             {% if jazzmin_settings.navigation_expanded %}
-                                {% for app in side_menu_list %}
-                                    <li class="nav-header">{{ app.name }}</li>
-                                    {% for model in app.models %}
-                                        <li class="nav-item">
-                                            {% if model.url %}
-                                            <a href="{{ model.url }}" class="nav-link" {% if model.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                                                <i class="nav-icon {{ model.icon }}"></i> <p>{{ model.name }}</p>
-                                            </a>
-                                        {% else %}
-                                            <span class="nav-link disabled">
-                                                <i class="nav-icon {{ model.icon }}"></i> <p>{{ model.name }}</p>
-                                            </span>
-                                        {% endif %}
-                                        </li>
-                                    {% endfor %}
+                                {% for group in side_menu_list %}
+                                    {% if group.children %}
+                                        <li class="nav-header">{{ group.name }}</li>
+                                        {% for item in group.children %}
+                                            {% include "jazzmin/includes/side_menu_item.html" %}
+                                        {% endfor %}
+                                    {% else %}
+                                        {% include "jazzmin/includes/side_menu_item.html" with item=group %}
+                                    {% endif %}
                                 {% endfor %}
                             {% else %}
-                                {% for app in side_menu_list %}
-                                    <li class="nav-item has-treeview">
-                                        <a href="#" class="nav-link">
-                                            <i class="nav-icon {{ app.icon }}"></i>
-                                            <p>{{ app.name|truncatechars:21 }} <i class="nav-arrow fas fa-chevron-right" aria-hidden="true"></i></p>
-                                        </a>
-                                        <ul class="nav nav-treeview">
-                                            {% for model in app.models %}
-                                                <li class="nav-item">
-                                                    <a href="{% if model.url %}{{ model.url }}{% else %}#{% endif %}" class="nav-link" {% if model.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                                                        <i class="nav-icon {{ model.icon }}"></i>
-                                                        <p>{{ model.name }}</p>
-                                                    </a>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                    </li>
+                                {% for item in side_menu_list %}
+                                    {% include "jazzmin/includes/side_menu_item.html" %}
                                 {% endfor %}
                             {% endif %}
                         </ul>

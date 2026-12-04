@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-import copy
 import itertools
 import json
 import logging
 import pprint
 import urllib.parse
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
 from django.conf import settings
 from django.contrib.admin import ListFilter, ModelAdmin
@@ -31,11 +30,13 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
+from ..menu import MenuEntry, default_side_menu, render_menu, resolve_menu
+from ..menu import SideMenuApp as SideMenuApp
 from ..settings import (
     CHANGEFORM_TEMPLATES,
     THEMES,
     JsonValue,
-    ResolvedSettings,
+    Settings,
     TemplateUITweaks,
     clean_ui_builder_tweaks,
     get_settings,
@@ -45,26 +46,13 @@ from ..utils import (
     MenuItem,
     get_admin_url,
     get_filter_id,
-    get_installed_apps,
     has_fieldsets_check,
-    make_menu,
     order_with_respect_to,
 )
 
 User = get_user_model()
 register = Library()
 logger = logging.getLogger(__name__)
-
-
-class SideMenuApp(TypedDict):
-    """An app as Django lists it for the side menu and dashboard, with the icon added"""
-
-    name: str
-    app_label: str
-    app_url: str
-    has_module_perms: bool
-    models: list[MenuItem]
-    icon: NotRequired[str]
 
 
 class ChangeListHeader(TypedDict, total=False):
@@ -107,80 +95,27 @@ class ActionMessage(TypedDict):
     colour: str
 
 
-def _side_menu_items_for_app(
-    app: SideMenuApp,
-    app_label: str,
-    app_custom_links: list[MenuItem],
-    options: ResolvedSettings,
-    ordering: list[str],
-) -> list[MenuItem]:
-    """Build ordered menu items (models + custom links) for one app in the side menu."""
-    menu_items: list[MenuItem] = []
-    for model in app.get("models", []):
-        model_str = "{}.{}".format(app_label, model["object_name"]).lower()
-        if model_str in options.get("hide_models", []):
-            continue
-        model["url"] = model["admin_url"]
-        model["model_str"] = model_str
-        model["icon"] = options["icons"].get(model_str, options["default_icon_children"])
-        menu_items.append(model)
-
-    menu_items.extend(app_custom_links)
-    custom_link_names = [x.get("name", "").lower() for x in app_custom_links]
-    model_ordering = [x for x in ordering if x.lower().startswith(f"{app_label}.") or x.lower() in custom_link_names]
-    if model_ordering:
-        menu_items = order_with_respect_to(
-            menu_items,
-            model_ordering,
-            getter=lambda x: x.get("model_str", x.get("name", "").lower()),
-        )
-    return menu_items
-
-
 @register.simple_tag(takes_context=True)
-def get_side_menu(context: Context, using: str = "available_apps") -> list[SideMenuApp]:
+def get_side_menu(context: Context, using: str = "available_apps") -> list[MenuItem]:
     """
-    Get the list of apps and models to render out in the side menu and on the dashboard page
-
-    N.B - Permissions are not checked here, as context["available_apps"] has already been filtered by django
+    The side menu, or with using="app_list" the dashboard: the side_menu setting, or else Django's app list (already
+    filtered to what the user can see) with jazzmin's menu settings applied
     """
     user = context.get("user")
     if not user:
         return []
 
     options = get_settings()
-    ordering = [x.lower() for x in options.get("order_with_respect_to", [])]
-    installed_apps = get_installed_apps()
-    available_apps: list[SideMenuApp] = copy.deepcopy(context.get(using) or [])
-
-    for app_label in options.get("custom_links", {}):
-        if app_label.lower() not in installed_apps:
-            available_apps.append(
-                {"name": app_label, "app_label": app_label, "app_url": "#", "has_module_perms": True, "models": []}
-            )
-
-    custom_links = {
-        app_name: make_menu(user, links, options, allow_appmenus=False, request=context.get("request"))
-        for app_name, links in options.get("custom_links", {}).items()
+    request = context.get("request")
+    app_list: list[SideMenuApp] = context.get(using) or []
+    listed = {
+        f"{app['app_label']}.{model['object_name']}".lower(): model for app in app_list for model in app["models"]
     }
-
-    menu: list[SideMenuApp] = []
-    for app in available_apps:
-        app_label = app["app_label"]
-        if app_label.lower() in options["hide_apps"]:
-            continue
-        app_custom_links = custom_links.get(app_label, [])
-        app["icon"] = options["icons"].get(app_label, options["default_icon_parents"])
-        menu_items = _side_menu_items_for_app(app, app_label, app_custom_links, options, ordering)
-        if menu_items:
-            app["models"] = menu_items
-            menu.append(app)
-
-    if ordering:
-        apps_order = [x for x in ordering if "." not in x]
-        menu = order_with_respect_to(menu, apps_order, getter=lambda x: x["app_label"].lower())
-
-    return menu
+    if options.side_menu is None:
+        menu: list[MenuEntry] = list(default_side_menu(app_list, options))
+    else:
+        menu = resolve_menu(options.side_menu, request)
+    return render_menu(menu, user, request, options, known_models=listed)
 
 
 @register.simple_tag(takes_context=True)
@@ -189,14 +124,8 @@ def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin"
     Produce the menu for the top nav bar
     """
     options = get_settings()
-    return make_menu(
-        user,
-        options.get("topmenu_links", []),
-        options,
-        allow_appmenus=True,
-        admin_site=admin_site,
-        request=context.get("request"),
-    )
+    request = context.get("request")
+    return render_menu(resolve_menu(options.topmenu_links, request), user, request, options, admin_site=admin_site)
 
 
 @register.simple_tag(takes_context=True)
@@ -205,18 +134,12 @@ def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin
     Produce the menu for the user dropdown
     """
     options = get_settings()
-    return make_menu(
-        user,
-        options.get("usermenu_links", []),
-        options,
-        allow_appmenus=False,
-        admin_site=admin_site,
-        request=context.get("request"),
-    )
+    request = context.get("request")
+    return render_menu(resolve_menu(options.usermenu_links, request), user, request, options, admin_site=admin_site)
 
 
 @register.simple_tag
-def get_jazzmin_settings(request: WSGIRequest) -> ResolvedSettings:
+def get_jazzmin_settings(request: WSGIRequest) -> Settings:
     """
     Get Jazzmin settings, update any defaults from the request, and return
     """
@@ -225,14 +148,14 @@ def get_jazzmin_settings(request: WSGIRequest) -> ResolvedSettings:
     # Admin views set current_app to the serving site's name; fall back to the default site elsewhere
     sites = {x.name: x for x in all_sites}
     admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin")
-    if not settings["site_title"]:
-        settings["site_title"] = getattr(admin_site, "site_title", None)
+    if not settings.site_title:
+        settings.site_title = getattr(admin_site, "site_title", None)
 
-    if not settings["site_header"]:
-        settings["site_header"] = getattr(admin_site, "site_header", None)
+    if not settings.site_header:
+        settings.site_header = getattr(admin_site, "site_header", None)
 
-    if not settings["site_brand"]:
-        settings["site_brand"] = getattr(admin_site, "site_header", None)
+    if not settings.site_brand:
+        settings.site_brand = getattr(admin_site, "site_header", None)
 
     return settings
 
@@ -245,7 +168,7 @@ def get_jazzmin_ui_tweaks(context: Context) -> TemplateUITweaks:
     # Inclusion tags (e.g. search_form) get a fresh context that only keeps request as an attribute
     request = context.get("request") or getattr(context, "request", None)
     overrides: JsonValue = None
-    if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
+    if request and request.user.is_staff and get_settings().show_ui_builder:
         try:
             overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
         except (ValueError, RecursionError):
@@ -281,7 +204,7 @@ def get_user_avatar(user: AbstractUser) -> str:
     """
     no_avatar = str(static("vendor/adminlte/img/user2-160x160.jpg"))
     options = get_settings()
-    avatar_field_name = options["user_avatar"]
+    avatar_field_name = options.user_avatar
 
     if not avatar_field_name:
         return no_avatar
@@ -377,8 +300,8 @@ def jazzy_admin_url(value: str | type[Model] | Model, admin_site: str = "admin")
 
 
 @register.filter
-def has_jazzmin_setting(settings: ResolvedSettings, key: str) -> bool:
-    return settings.get(key) is not None
+def has_jazzmin_setting(settings: Settings, key: str) -> bool:
+    return getattr(settings, key, None) is not None
 
 
 @register.filter
@@ -449,9 +372,9 @@ def get_changeform_template(adminform: AdminForm) -> str:
     model = model_admin.model
     model_name = f"{model._meta.app_label}.{model._meta.model_name}".lower()
 
-    changeform_format = options.get("changeform_format", "")
-    if model_name in options.get("changeform_format_overrides", {}):
-        changeform_format = options["changeform_format_overrides"][model_name]
+    changeform_format = options.changeform_format
+    if model_name in options.changeform_format_overrides:
+        changeform_format = options.changeform_format_overrides[model_name]
 
     if not has_fieldsets and not has_inlines:
         return CHANGEFORM_TEMPLATES["single"]

@@ -93,11 +93,23 @@ def parse_usermenu(response: TestResponse) -> list[UserMenuEntry]:
     return menu
 
 
+MENU_PARTIALS = {
+    "jazzmin/includes/side_menu_item.html",
+    "jazzmin/includes/dropdown_items.html",
+    "jazzmin/includes/dashboard_rows.html",
+}
+
+
 def templates_used(response: TestResponse) -> set[str]:
     """
     Names of the templates a response rendered, ignoring Django's form widget internals (which vary by Django version)
+    and the menu partials every admin page renders
     """
-    return {t.name for t in response.templates if t.name is not None and not t.name.startswith("django/forms/")}
+    return {
+        t.name
+        for t in response.templates
+        if t.name is not None and not t.name.startswith("django/forms/") and t.name not in MENU_PARTIALS
+    }
 
 
 def form_data(response: TestResponse, form_id: str) -> dict[str, str | list[str]]:
