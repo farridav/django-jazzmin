@@ -159,7 +159,7 @@ def default_side_menu(app_list: Sequence[SideMenuApp], options: Settings) -> lis
 
         model_strs = [f"{label}.{object_name}".lower() for object_name in object_names]
         models: list[MenuEntry] = [Model(m) for m in model_strs if m not in options.hide_models]
-        links = [entry for link in options.custom_links.get(label, []) if (entry := from_link(link))]
+        links = resolve_menu(options.custom_links.get(label, []), None)
 
         link_keys = {_order_key(entry) for entry in links}
         items_order = [x for x in ordering if x.startswith(f"{label.lower()}.") or x in link_keys]

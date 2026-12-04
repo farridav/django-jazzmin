@@ -335,6 +335,10 @@ def _from_setting(cls: type[S], name: str) -> S:
     return cls(**{x: y for x, y in (configured or {}).items() if x in known and y is not None})
 
 
+def _lower_list(value: str | list[str]) -> list[str]:
+    return [x.lower() for x in ([value] if isinstance(value, str) else value)]
+
+
 def get_settings() -> Settings:
     """
     JAZZMIN_SETTINGS with older forms normalised (a single string for hide_apps, Bootstrap 4 logo classes) and the
@@ -343,12 +347,8 @@ def get_settings() -> Settings:
     resolved = _from_setting(Settings, "JAZZMIN_SETTINGS")
     if isinstance(resolved.search_model, str):
         resolved.search_model = [resolved.search_model]
-    resolved.hide_apps = [
-        x.lower() for x in ([resolved.hide_apps] if isinstance(resolved.hide_apps, str) else resolved.hide_apps)
-    ]
-    resolved.hide_models = [
-        x.lower() for x in ([resolved.hide_models] if isinstance(resolved.hide_models, str) else resolved.hide_models)
-    ]
+    resolved.hide_apps = _lower_list(resolved.hide_apps)
+    resolved.hide_models = _lower_list(resolved.hide_models)
     resolved.icons = {x.lower(): y.lower() for x, y in resolved.icons.items()}
     # img-circle is Bootstrap 4; rounded-circle is its Bootstrap 5 name
     resolved.site_logo_classes = resolved.site_logo_classes.replace("img-circle", "rounded-circle")

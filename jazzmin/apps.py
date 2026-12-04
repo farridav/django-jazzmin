@@ -6,8 +6,8 @@ from django.conf import settings
 from django.core import checks
 from django.urls import NoReverseMatch, reverse
 
-from jazzmin.menu import App, Group, Link, MenuEntry, Model, from_link
-from jazzmin.settings import MenuLink, MenuSetting, Settings, UITweaks, get_settings
+from jazzmin.menu import App, Group, Link, MenuEntry, Model, resolve_menu
+from jazzmin.settings import MenuSetting, Settings, UITweaks, get_settings
 from jazzmin.utils import get_model_meta
 
 __all__ = ["JazzminConfig"]
@@ -53,11 +53,8 @@ def check_unknown_settings(app_configs: Sequence[AppConfig] | None, **kwargs: ob
     return warnings
 
 
-def _walk(entries: Sequence[MenuEntry | MenuLink]) -> Iterator[MenuEntry]:
-    for link in entries:
-        entry = from_link(link)
-        if entry is None:
-            continue
+def _walk(entries: MenuSetting) -> Iterator[MenuEntry]:
+    for entry in resolve_menu(entries, None):
         yield entry
         if isinstance(entry, Group):
             yield from _walk(entry.items)
