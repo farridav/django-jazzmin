@@ -12,6 +12,13 @@ class Publisher(models.Model):
         return str(self.name)
 
 
+class ExportablePublisher(Publisher):
+    """Exercises django-import-export's combined import and export buttons"""
+
+    class Meta:
+        proxy = True
+
+
 class Shelf(models.Model):
     """Exercises django-simple-history"""
 
