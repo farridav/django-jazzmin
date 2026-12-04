@@ -34,7 +34,6 @@ def test_render_menu_filters_and_nests() -> None:
                 {
                     "name": "Books",
                     "url": "/en/admin/books/book/",
-                    "children": None,
                     "new_window": False,
                     "icon": "fas fa-book",
                 }

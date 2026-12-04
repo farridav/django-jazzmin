@@ -7,6 +7,7 @@ resolve, or that the user can't see, is dropped when the menu renders.
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import NotRequired, TypeAlias, TypedDict
@@ -152,7 +153,7 @@ def _model_item(
     options: ResolvedSettings,
     admin_site: str,
     known_models: Mapping[str, AppListModel],
-    model_permissions: set[str],
+    model_permissions: Callable[[], set[str]],
 ) -> MenuItem | None:
     model_str = entry.model.lower()
     icon = entry.icon or options["icons"].get(model_str, options["default_icon_children"])
@@ -166,23 +167,24 @@ def _model_item(
             "new_window": entry.new_window,
             "icon": icon,
         }
-    if model_str not in model_permissions:
+    if model_str not in model_permissions():
         return None
     meta = get_model_meta(entry.model)
     return {
         "name": entry.name or (str(capfirst(meta.verbose_name_plural)) if meta else entry.model),
         "url": get_admin_url(entry.model, admin_site=admin_site),
-        "children": None,
         "new_window": entry.new_window,
         "icon": icon,
     }
 
 
-def _app_item(entry: App, options: ResolvedSettings, admin_site: str, model_permissions: set[str]) -> MenuItem | None:
+def _app_item(
+    entry: App, options: ResolvedSettings, admin_site: str, model_permissions: Callable[[], set[str]]
+) -> MenuItem | None:
     app_models: list[MenuItem] = [
         {"name": child["name"], "url": child["url"], "children": None}
         for child in get_app_admin_urls(entry.app, admin_site=admin_site)
-        if child["model"] in model_permissions
+        if child["model"] in model_permissions()
     ]
     if not app_models:
         return None
@@ -209,7 +211,8 @@ def render_menu(
     own listings, keyed on "app_label.model_name", used for models in them instead of looking the model up.
     """
     known_models = known_models or {}
-    model_permissions = get_view_permissions(user)
+    # Only needed for entries outside Django's app list, so worked out on first use
+    model_permissions = functools.cache(lambda: get_view_permissions(user))
 
     def visible(entry: Entry) -> bool:
         if not all(user.has_perm(perm) for perm in entry.permissions):

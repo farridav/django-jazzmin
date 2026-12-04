@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypedDict, TypeVar
+from typing import NotRequired, ParamSpec, TypedDict, TypeVar
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -14,9 +14,6 @@ from django.db.models.options import Options
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -43,7 +40,6 @@ class MenuItem(TypedDict):
     icon: NotRequired[str]
     add_url: NotRequired[str | None]
     view_only: NotRequired[bool]
-    custom: NotRequired[bool]
 
 
 def order_with_respect_to(
