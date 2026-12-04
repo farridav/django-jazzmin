@@ -9,101 +9,76 @@ full example, with some of the more complex items explained below that.
 JAZZMIN_SETTINGS = {
     # title of the window (Will default to current_admin_site.site_title if absent or None)
     "site_title": "Library Admin",
-
     # Title on the login screen (19 chars max) (defaults to current_admin_site.site_header if absent or None)
     "site_header": "Library",
-
     # Title on the brand (19 chars max) (defaults to current_admin_site.site_header if absent or None)
     "site_brand": "Library",
-
     # Logo to use for your site, must be present in static files, used for brand on top left
     "site_logo": "books/img/logo.png",
-
     # Logo to use for your site, must be present in static files, used for login form logo (defaults to site_logo)
     "login_logo": None,
-
     # Logo to use when color scheme is dark (defaults to login_logo)
     "login_logo_dark": None,
-
     # CSS classes that are applied to the logo above
     "site_logo_classes": "rounded-circle",
-
     # Relative path to a favicon for your site, will default to site_logo if absent (ideally 32x32 px)
     "site_icon": None,
-
     # Welcome text on the login screen
     "welcome_sign": "Welcome to the library",
-
     # Copyright on the footer
     "copyright": "Acme Library Ltd",
-
     # List of model admins to search from the search bar, search bar omitted if excluded
     # If you want to use a single search field you dont need to use a list, you can use a simple string
     "search_model": ["auth.User", "auth.Group"],
-
     # Field name on user model that contains avatar ImageField/URLField/Charfield or a callable that receives the user
     "user_avatar": None,
-
     ############
     # Top Menu #
     ############
-
     # Links to put along the top menu
     "topmenu_links": [
-
         # Url that gets reversed (Permissions can be added)
-        {"name": "Home",  "url": "admin:index", "permissions": ["auth.view_user"]},
-
+        {"name": "Home", "url": "admin:index", "permissions": ["auth.view_user"]},
         # external url that opens in a new window (Permissions can be added)
         {"name": "Support", "url": "https://github.com/farridav/django-jazzmin/issues", "new_window": True},
-
         # model admin to link to (Permissions checked against model)
         {"model": "auth.User"},
-
         # App with dropdown menu to all its models pages (Permissions checked against models)
         {"app": "books"},
     ],
-
     #############
     # User Menu #
     #############
-
     # Additional links to include in the user menu on the top right ("app" url type is not allowed)
     "usermenu_links": [
         {"name": "Support", "url": "https://github.com/farridav/django-jazzmin/issues", "new_window": True},
-        {"model": "auth.user"}
+        {"model": "auth.user"},
     ],
-
     #############
     # Side Menu #
     #############
-
     # Whether to display the side menu
     "show_sidebar": True,
-
     # Whether to aut expand the menu
     "navigation_expanded": True,
-
     # Hide these apps when generating side menu e.g (auth)
     "hide_apps": [],
-
     # Hide these models when generating side menu (e.g auth.user)
     "hide_models": [],
-
     # List of apps (and/or models) to base side menu ordering off of (does not need to contain all apps/models)
     "order_with_respect_to": ["auth", "books", "books.author", "books.book"],
-
     # Custom links to append to app groups
     # use the lower case app label to add links to that app, or use a new name to create a new group
     "custom_links": {
-        "books": [{
-            "name": "Make Messages",
-            "url": "make_messages",
-            "icon": "fas fa-comments",
-            "permissions": ["books.view_book"]
-        }]
+        "books": [
+            {
+                "name": "Make Messages",
+                "url": "make_messages",
+                "icon": "fas fa-comments",
+                "permissions": ["books.view_book"],
+            }
+        ]
     },
-
     # Custom icons for side menu apps/models See https://fontawesome.com/search?ic=free
     # for the full list of 5.13.0 free icon classes
     "icons": {
@@ -114,13 +89,11 @@ JAZZMIN_SETTINGS = {
     # Icons that are used when one is not manually specified
     "default_icon_parents": "fas fa-chevron-circle-right",
     "default_icon_children": "fas fa-circle",
-
     #################
     # Related Modal #
     #################
     # Use modals instead of popups
     "related_modal_active": False,
-
     #############
     # UI Tweaks #
     #############
@@ -133,7 +106,6 @@ JAZZMIN_SETTINGS = {
     "show_ui_builder": False,
     # Whether to show the theme chooser dropdown in the top navbar
     "show_theme_chooser": False,
-
     ###############
     # Change view #
     ###############
@@ -404,7 +376,7 @@ following to your admin class:
 ```python
 def response_change(self, request, obj):
     ret = super().response_change(request, obj)
-    if '_your_action' in request.POST:
+    if "_your_action" in request.POST:
         # Do something
         pass
     return ret
@@ -425,3 +397,15 @@ Jazzmin treats `JAZZMIN_SETTINGS` as trusted: it comes from you, not your users.
 The user menu avatar is an image URL taken from the user model (`user_avatar`). Every admin who sees that user's avatar loads it, so anyone who can edit users can point it at any server.
 
 The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`. That still stops other sites framing yours, which is what clickjacking protection is for; it only lets your own pages frame each other. If you send a Content Security Policy, `frame-ancestors 'self'` is the equivalent.
+
+### Content Security Policy
+
+Jazzmin's own pages use no inline scripts or styles, so a strict policy works:
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'
+```
+
+If `use_google_fonts_cdn` is on, add `https://fonts.googleapis.com` to `style-src` and `https://fonts.gstatic.com` to `font-src`.
+
+Two things sit outside that. Visitors whose browser asks for reduced motion get a `<style>` element from AdminLTE, which the policy blocks. They lose only AdminLTE's extra animation clamp. And your own `custom_js`, `custom_css` and third-party admin packages need to meet the policy themselves.

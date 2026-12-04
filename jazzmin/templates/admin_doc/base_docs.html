@@ -1,23 +1,6 @@
 {% extends "admin/base_site.html" %}
 
-{% block extrastyle %}
-
-<style>
-    .literal-block, .doctest-block {
-        background: #272822;
-        color: #f8f8f2;
-    }
-    .module {
-        padding: 20px;
-    }
-    .card-header .card-title a {
-        color: #ffffff !important;
-    }
-    .card-header .card-title a:hover {
-        color: #f8f8f2 !important;
-    }
-</style>
-{% endblock %}
+{% block bodyclass %}{{ block.super }} admin-docs{% endblock %}
 
 {% block content %}
 {% block alerts %}{% endblock %}

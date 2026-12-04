@@ -44,7 +44,7 @@
                     }
                     const $element = $(data.element);
                     let $wrapper = $('<span></span>');
-                    $wrapper.attr('style', $($element[0]).attr('style'));
+                    $wrapper[0].style.cssText = $element.attr('style') || '';
                     $wrapper.text(data.text);
                     return $wrapper;
                 },

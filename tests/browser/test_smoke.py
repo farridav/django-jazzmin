@@ -2,9 +2,11 @@ import re
 from collections.abc import Callable
 
 import pytest
+from django.contrib.auth.models import AbstractUser
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
+from django.utils.csp import CSP
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings
 
@@ -308,3 +310,63 @@ def test_import_export_exports_selected_rows(visit: Callable[[str], Page]) -> No
     page.click("button[name=index]")
 
     expect(page.get_by_text("Export 1 selected item")).to_be_visible()
+
+
+STRICT_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF, "data:"],
+    "font-src": [CSP.SELF],
+}
+
+COLLECT_CSP_VIOLATIONS = """
+window.__cspViolations = []
+document.addEventListener('securitypolicyviolation', (e) => {
+    window.__cspViolations.push(`${e.effectiveDirective} ${e.blockedURI} ${e.sample || ''}`.trim())
+})
+"""
+
+
+@pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible", "carousel"])
+def test_pages_obey_a_strict_content_security_policy(
+    visit: Callable[[str], Page],
+    page: Page,
+    book: Book,
+    admin_user: AbstractUser,
+    settings: Settings,
+    custom_jazzmin_settings: UserSettings,
+    changeform_format: str,
+) -> None:
+    """
+    No page needs inline script or style, so a policy with only 'self' sources raises no violations
+    """
+    settings.SECURE_CSP = STRICT_CSP
+    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings["show_theme_chooser"] = True
+    custom_jazzmin_settings["show_ui_builder"] = True
+    custom_jazzmin_settings["related_modal_active"] = True
+    # AdminLTE injects a <style> element when reduced motion is asked for, which only 'unsafe-inline' allows
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script(COLLECT_CSP_VIOLATIONS)
+    urls = [
+        reverse("admin:index"),
+        reverse("admin:loans_bookloan_changelist") + "?status__exact=a&q=a",
+        reverse("admin:books_book_change", args=(book.pk,)),
+        reverse("admin:books_book_add"),
+        reverse("admin:books_book_history", args=(book.pk,)),
+        reverse("admin:books_book_changelist") + "?_popup=1&_to_field=id",
+        reverse("admin:password_change"),
+        reverse("admin:auth_user_password_change", args=(admin_user.pk,)),
+    ]
+
+    violations = {}
+    for url in urls:
+        page.goto(url)
+        page.wait_for_load_state("load")
+        violations[url] = page.evaluate("window.__cspViolations")
+    page.context.clear_cookies()
+    page.goto(reverse("admin:login"))
+    violations["login"] = page.evaluate("window.__cspViolations")
+
+    assert {url: found for url, found in violations.items() if found} == {}

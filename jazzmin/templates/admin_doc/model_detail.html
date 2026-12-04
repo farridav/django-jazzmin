@@ -1,14 +1,6 @@
 {% extends "admin_doc/base_docs.html" %}
 {% load i18n %}
 
-{% block extrahead %}
-{{ block.super }}
-<style type="text/css">
-.module table { width:100%; }
-.module table p { padding: 0; margin: 0; }
-</style>
-{% endblock %}
-
 {% block breadcrumbs %}
 <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>

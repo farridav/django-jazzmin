@@ -326,7 +326,7 @@ def test_list_search_box_is_well_formed(admin_client: Client) -> None:
     response = admin_client.get(reverse("admin:books_book_changelist"))
     searchbar = as_tag(BeautifulSoup(response.content, "html.parser").find(id="searchbar"))
 
-    assert set(searchbar.attrs) == {"class", "style", "type", "name", "value", "id"}
+    assert set(searchbar.attrs) == {"class", "type", "name", "value", "id"}
 
 
 @pytest.mark.django_db
