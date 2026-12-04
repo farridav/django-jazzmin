@@ -2,18 +2,20 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Sequence
-from typing import NotRequired, ParamSpec, TypedDict, TypeVar
+from typing import TYPE_CHECKING, NotRequired, ParamSpec, TypedDict, TypeVar
 from urllib.parse import urlencode
 
 from django.apps import apps
 from django.contrib.admin import ListFilter
 from django.contrib.admin.helpers import AdminForm
-from django.contrib.auth.models import AbstractUser
 from django.db.models.base import Model, ModelBase
 from django.db.models.options import Options
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext
+
+if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractUser
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")

@@ -8,9 +8,9 @@ from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
 from playwright.sync_api import Page, expect
-from pytest_django.fixtures import Settings
+from pytest_django.fixtures import Settings as DjangoSettings
 
-from jazzmin.settings import UserSettings
+from jazzmin.settings import Settings
 
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Publisher
@@ -37,9 +37,9 @@ def test_pages_load_without_js_errors(visit: Callable[[str], Page], url_name: st
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_changeform_tabs_switch(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings, changeform_format: str
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings, changeform_format: str
 ) -> None:
-    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings.changeform_format = changeform_format
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
     page.click("#jazzy-tabs a[href='#other-tab']")
@@ -50,9 +50,9 @@ def test_changeform_tabs_switch(
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs"])
 def test_changeform_inline_tab_opens_on_first_click(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings, changeform_format: str
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings, changeform_format: str
 ) -> None:
-    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings.changeform_format = changeform_format
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
     page.locator("#jazzy-tabs a", has_text="Book loans").click()
@@ -62,9 +62,9 @@ def test_changeform_inline_tab_opens_on_first_click(
 
 
 def test_changeform_collapsible_expands(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
 ) -> None:
-    custom_jazzmin_settings["changeform_format"] = "collapsible"
+    custom_jazzmin_settings.changeform_format = "collapsible"
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
     summary = page.locator("#id_summary")
 
@@ -74,9 +74,9 @@ def test_changeform_collapsible_expands(
 
 
 def test_related_modal_lookup_fills_raw_id(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
 ) -> None:
-    custom_jazzmin_settings["related_modal_active"] = True
+    custom_jazzmin_settings.related_modal_active = True
     author = AuthorFactory.create()
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
@@ -90,12 +90,12 @@ def test_related_modal_lookup_fills_raw_id(
 
 
 def test_related_modal_adds_from_inside_another_modal(
-    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
 ) -> None:
     """
     An object added from a modal opened inside another modal lands in that modal's form, not the page's (#669)
     """
-    custom_jazzmin_settings["related_modal_active"] = True
+    custom_jazzmin_settings.related_modal_active = True
     librarian = UserFactory.create()
     page = visit(reverse("admin:loans_bookloan_add"))
 
@@ -113,13 +113,13 @@ def test_related_modal_adds_from_inside_another_modal(
 
 
 def test_related_modal_change_and_cancel(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
 ) -> None:
     """
     Saving a change in the modal updates the page's select; cancelling a delete closes the modal, confirming one
     removes the option
     """
-    custom_jazzmin_settings["related_modal_active"] = True
+    custom_jazzmin_settings.related_modal_active = True
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
     page.click("#change_id_library")
@@ -155,15 +155,15 @@ def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:
     expect(body).to_have_class(SIDEBAR_COLLAPSED)
 
 
-def test_sidebar_avatar_is_round(visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings) -> None:
+def test_sidebar_avatar_is_round(visit: Callable[[str], Page], custom_jazzmin_settings: Settings) -> None:
     avatar = static("vendor/adminlte/img/user2-160x160.jpg")
-    custom_jazzmin_settings["user_avatar"] = lambda user: avatar
+    custom_jazzmin_settings.user_avatar = lambda user: avatar
     page = visit(reverse("admin:index"))
 
     expect(page.locator(f".user-panel img[src='{avatar}']")).to_have_css("border-radius", "50%")
 
 
-def test_navbar_colour_classes_apply(visit: Callable[[str], Page], settings: Settings) -> None:
+def test_navbar_colour_classes_apply(visit: Callable[[str], Page], settings: DjangoSettings) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"navbar": "navbar-dark bg-danger"}
     page = visit(reverse("admin:index"))
     danger = page.evaluate(
@@ -192,9 +192,9 @@ def test_list_filter_select2_filters_changelist(visit: Callable[[str], Page]) ->
 
 
 def test_colour_mode_switch_applies_to_native_controls(
-    visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: Settings
 ) -> None:
-    custom_jazzmin_settings["show_theme_chooser"] = True
+    custom_jazzmin_settings.show_theme_chooser = True
     page.add_init_script("localStorage.setItem('lte-theme', 'dark')")
     page = visit(reverse("admin:index"))
 
@@ -207,7 +207,7 @@ def test_colour_mode_switch_applies_to_native_controls(
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
 def test_default_theme_mode_applies_until_visitor_chooses(
-    visit: Callable[[str], Page], settings: Settings, mode: str
+    visit: Callable[[str], Page], settings: DjangoSettings, mode: str
 ) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"default_theme_mode": mode}
     page = visit(reverse("admin:index"))
@@ -238,7 +238,7 @@ def test_filter_horizontal_is_not_flagged_invalid(visit: Callable[[str], Page]) 
 
 
 @pytest.mark.parametrize("theme", ["default", "flatly"])
-def test_rtl_languages_mirror_the_layout(visit: Callable[[str], Page], settings: Settings, theme: str) -> None:
+def test_rtl_languages_mirror_the_layout(visit: Callable[[str], Page], settings: DjangoSettings, theme: str) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"theme": theme}
     with translation.override("ar"):
         page = visit(reverse("admin:index"))
@@ -250,10 +250,8 @@ def test_rtl_languages_mirror_the_layout(visit: Callable[[str], Page], settings:
     expect(page.locator(".app-footer .float-end")).to_have_css("float", "left")
 
 
-def test_ui_builder_previews_and_prints_tweaks(
-    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
-) -> None:
-    custom_jazzmin_settings["show_ui_builder"] = True
+def test_ui_builder_previews_and_prints_tweaks(visit: Callable[[str], Page], custom_jazzmin_settings: Settings) -> None:
+    custom_jazzmin_settings.show_ui_builder = True
     page = visit(reverse("admin:index"))
 
     page.click("#jazzy-navbar [aria-controls='jazzy-ui-builder']")
@@ -273,10 +271,10 @@ def test_ui_builder_previews_and_prints_tweaks(
 
 
 def test_ui_builder_stays_out_of_popups(
-    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
 ) -> None:
-    custom_jazzmin_settings["show_ui_builder"] = True
-    custom_jazzmin_settings["related_modal_active"] = True
+    custom_jazzmin_settings.show_ui_builder = True
+    custom_jazzmin_settings.related_modal_active = True
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
     page.click("#lookup_id_author")
@@ -286,9 +284,9 @@ def test_ui_builder_stays_out_of_popups(
 
 
 def test_theme_chooser_switches_and_remembers_theme(
-    visit: Callable[[str], Page], custom_jazzmin_settings: UserSettings
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
 ) -> None:
-    custom_jazzmin_settings["show_theme_chooser"] = True
+    custom_jazzmin_settings.show_theme_chooser = True
     page = visit(reverse("admin:index"))
 
     page.click("#jazzy-navbar [title='Theme']")
@@ -322,7 +320,7 @@ def test_rtl_sidebar_toggle_hides_the_sidebar(visit: Callable[[str], Page]) -> N
 def test_changeform_opens_unicode_section_from_url_hash(
     visit: Callable[[str], Page],
     book: Book,
-    custom_jazzmin_settings: UserSettings,
+    custom_jazzmin_settings: Settings,
     changeform_format: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -331,7 +329,7 @@ def test_changeform_opens_unicode_section_from_url_hash(
     """
     from ..test_app.library.books.admin import BookAdmin
 
-    custom_jazzmin_settings["changeform_format"] = changeform_format
+    custom_jazzmin_settings.changeform_format = changeform_format
     monkeypatch.setattr(
         BookAdmin, "fieldsets", (("général", {"fields": ("title",)}), ("données", {"fields": ("isbn",)}))
     )
@@ -390,18 +388,18 @@ def test_pages_obey_a_strict_content_security_policy(
     page: Page,
     book: Book,
     admin_user: AbstractUser,
-    settings: Settings,
-    custom_jazzmin_settings: UserSettings,
+    settings: DjangoSettings,
+    custom_jazzmin_settings: Settings,
     changeform_format: str,
 ) -> None:
     """
     No page needs inline script or style, so a policy with only 'self' sources raises no violations
     """
     settings.SECURE_CSP = STRICT_CSP
-    custom_jazzmin_settings["changeform_format"] = changeform_format
-    custom_jazzmin_settings["show_theme_chooser"] = True
-    custom_jazzmin_settings["show_ui_builder"] = True
-    custom_jazzmin_settings["related_modal_active"] = True
+    custom_jazzmin_settings.changeform_format = changeform_format
+    custom_jazzmin_settings.show_theme_chooser = True
+    custom_jazzmin_settings.show_ui_builder = True
+    custom_jazzmin_settings.related_modal_active = True
     # AdminLTE injects a <style> element when reduced motion is asked for, which only 'unsafe-inline' allows
     page.emulate_media(reduced_motion="no-preference")
     page.add_init_script(COLLECT_CSP_VIOLATIONS)

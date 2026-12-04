@@ -30,13 +30,13 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
+from ..menu import App, MenuEntry, default_side_menu, render_menu, resolve_menu
 from ..menu import SideMenuApp as SideMenuApp
-from ..menu import default_side_menu, from_link, render_menu
 from ..settings import (
     CHANGEFORM_TEMPLATES,
     THEMES,
     JsonValue,
-    ResolvedSettings,
+    Settings,
     TemplateUITweaks,
     clean_ui_builder_tweaks,
     get_settings,
@@ -98,20 +98,24 @@ class ActionMessage(TypedDict):
 @register.simple_tag(takes_context=True)
 def get_side_menu(context: Context, using: str = "available_apps") -> list[MenuItem]:
     """
-    The side menu, or with using="app_list" the dashboard: Django's app list, already filtered to what the user can
-    see, with jazzmin's menu settings applied
+    The side menu, or with using="app_list" the dashboard: the side_menu setting, or else Django's app list (already
+    filtered to what the user can see) with jazzmin's menu settings applied
     """
     user = context.get("user")
     if not user:
         return []
 
     options = get_settings()
+    request = context.get("request")
     app_list: list[SideMenuApp] = context.get(using) or []
     listed = {
         f"{app['app_label']}.{model['object_name']}".lower(): model for app in app_list for model in app["models"]
     }
-    menu = default_side_menu(app_list, options)
-    return render_menu(menu, user, context.get("request"), options, known_models=listed, allow_apps=False)
+    if options.side_menu is None:
+        menu: list[MenuEntry] = list(default_side_menu(app_list, options))
+    else:
+        menu = resolve_menu(options.side_menu, request)
+    return render_menu(menu, user, request, options, known_models=listed)
 
 
 @register.simple_tag(takes_context=True)
@@ -120,22 +124,23 @@ def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin"
     Produce the menu for the top nav bar
     """
     options = get_settings()
-    menu = [entry for link in options["topmenu_links"] if (entry := from_link(link))]
-    return render_menu(menu, user, context.get("request"), options, admin_site=admin_site)
+    request = context.get("request")
+    return render_menu(resolve_menu(options.topmenu_links, request), user, request, options, admin_site=admin_site)
 
 
 @register.simple_tag(takes_context=True)
 def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[MenuItem]:
     """
-    Produce the menu for the user dropdown
+    Produce the menu for the user dropdown. An app dropdown has nowhere to go in it, so apps are left out.
     """
     options = get_settings()
-    menu = [entry for link in options["usermenu_links"] if (entry := from_link(link))]
-    return render_menu(menu, user, context.get("request"), options, admin_site=admin_site, allow_apps=False)
+    request = context.get("request")
+    menu = [entry for entry in resolve_menu(options.usermenu_links, request) if not isinstance(entry, App)]
+    return render_menu(menu, user, request, options, admin_site=admin_site)
 
 
 @register.simple_tag
-def get_jazzmin_settings(request: WSGIRequest) -> ResolvedSettings:
+def get_jazzmin_settings(request: WSGIRequest) -> Settings:
     """
     Get Jazzmin settings, update any defaults from the request, and return
     """
@@ -144,14 +149,14 @@ def get_jazzmin_settings(request: WSGIRequest) -> ResolvedSettings:
     # Admin views set current_app to the serving site's name; fall back to the default site elsewhere
     sites = {x.name: x for x in all_sites}
     admin_site = sites.get(getattr(request, "current_app", None) or "admin") or sites.get("admin")
-    if not settings["site_title"]:
-        settings["site_title"] = getattr(admin_site, "site_title", None)
+    if not settings.site_title:
+        settings.site_title = getattr(admin_site, "site_title", None)
 
-    if not settings["site_header"]:
-        settings["site_header"] = getattr(admin_site, "site_header", None)
+    if not settings.site_header:
+        settings.site_header = getattr(admin_site, "site_header", None)
 
-    if not settings["site_brand"]:
-        settings["site_brand"] = getattr(admin_site, "site_header", None)
+    if not settings.site_brand:
+        settings.site_brand = getattr(admin_site, "site_header", None)
 
     return settings
 
@@ -164,7 +169,7 @@ def get_jazzmin_ui_tweaks(context: Context) -> TemplateUITweaks:
     # Inclusion tags (e.g. search_form) get a fresh context that only keeps request as an attribute
     request = context.get("request") or getattr(context, "request", None)
     overrides: JsonValue = None
-    if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
+    if request and request.user.is_staff and get_settings().show_ui_builder:
         try:
             overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
         except (ValueError, RecursionError):
@@ -200,7 +205,7 @@ def get_user_avatar(user: AbstractUser) -> str:
     """
     no_avatar = str(static("vendor/adminlte/img/user2-160x160.jpg"))
     options = get_settings()
-    avatar_field_name = options["user_avatar"]
+    avatar_field_name = options.user_avatar
 
     if not avatar_field_name:
         return no_avatar
@@ -296,8 +301,8 @@ def jazzy_admin_url(value: str | type[Model] | Model, admin_site: str = "admin")
 
 
 @register.filter
-def has_jazzmin_setting(settings: ResolvedSettings, key: str) -> bool:
-    return settings.get(key) is not None
+def has_jazzmin_setting(settings: Settings, key: str) -> bool:
+    return getattr(settings, key, None) is not None
 
 
 @register.filter
@@ -368,9 +373,9 @@ def get_changeform_template(adminform: AdminForm) -> str:
     model = model_admin.model
     model_name = f"{model._meta.app_label}.{model._meta.model_name}".lower()
 
-    changeform_format = options.get("changeform_format", "")
-    if model_name in options.get("changeform_format_overrides", {}):
-        changeform_format = options["changeform_format_overrides"][model_name]
+    changeform_format = options.changeform_format
+    if model_name in options.changeform_format_overrides:
+        changeform_format = options.changeform_format_overrides[model_name]
 
     if not has_fieldsets and not has_inlines:
         return CHANGEFORM_TEMPLATES["single"]

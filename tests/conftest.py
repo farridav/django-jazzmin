@@ -5,10 +5,10 @@ import pytest
 from django.contrib.admin.helpers import AdminForm, InlineAdminFormSet
 from django.test import Client
 from django.urls import reverse
-from pytest_django.fixtures import Settings
+from pytest_django.fixtures import Settings as DjangoSettings
 from reversion.revisions import create_revision
 
-from jazzmin.settings import UserSettings
+from jazzmin.settings import Settings
 
 from .test_app.library.extras.models import Publisher, Review, Shelf
 from .test_app.library.factories import BookFactory
@@ -26,8 +26,8 @@ def change_form_context(admin_client: Client) -> tuple[AdminForm, list[InlineAdm
 
 
 @pytest.fixture(scope="function")
-def custom_jazzmin_settings(settings: Settings) -> Iterator[UserSettings]:
-    original_settings = copy.deepcopy(settings.JAZZMIN_SETTINGS)
+def custom_jazzmin_settings(settings: DjangoSettings) -> Iterator[Settings]:
+    original_settings: Settings = copy.deepcopy(settings.JAZZMIN_SETTINGS)
     settings.JAZZMIN_SETTINGS = original_settings
     yield original_settings
 

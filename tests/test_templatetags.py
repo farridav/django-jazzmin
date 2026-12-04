@@ -7,7 +7,7 @@ from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.auth.models import User
 from django.test import RequestFactory
 
-from jazzmin.settings import UserSettings
+from jazzmin.settings import Settings
 from jazzmin.templatetags import jazzmin
 
 
@@ -89,13 +89,13 @@ def test_get_user_avatar(
     field: str | None,
     expected: str,
     log: str | None,
-    custom_jazzmin_settings: UserSettings,
+    custom_jazzmin_settings: Settings,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """
     We can specify the name of a charfield or imagefield on our user model, or a callable that receives our user
     """
-    custom_jazzmin_settings["user_avatar"] = field
+    custom_jazzmin_settings.user_avatar = field
     assert jazzmin.get_user_avatar(test_input) == expected
     if log:
         assert log in caplog.text
@@ -141,9 +141,7 @@ def test_action_message_to_list_always_gives_messages(admin_user: User, change_m
     assert jazzmin.action_message_to_list(log_entry) == [{"msg": expected, "icon": "edit", "colour": "blue"}]
 
 
-def test_jazzmin_settings_follow_the_serving_admin_site(
-    rf: RequestFactory, custom_jazzmin_settings: UserSettings
-) -> None:
+def test_jazzmin_settings_follow_the_serving_admin_site(rf: RequestFactory, custom_jazzmin_settings: Settings) -> None:
     """
     With several admin sites, branding defaults come from the one serving the request (#461)
     """
@@ -151,10 +149,10 @@ def test_jazzmin_settings_follow_the_serving_admin_site(
 
     other = AdminSite(name="other")
     other.site_header = other.site_title = "Other admin"
-    custom_jazzmin_settings.update({"site_header": None, "site_title": None, "site_brand": None})
+    custom_jazzmin_settings.site_header = custom_jazzmin_settings.site_title = custom_jazzmin_settings.site_brand = None
     request = rf.get("/")
     request.current_app = "other"
 
     settings = jazzmin.get_jazzmin_settings(request)
 
-    assert (settings["site_header"], settings["site_title"], settings["site_brand"]) == ("Other admin",) * 3
+    assert (settings.site_header, settings.site_title, settings.site_brand) == ("Other admin",) * 3

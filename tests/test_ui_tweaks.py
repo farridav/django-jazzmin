@@ -2,9 +2,9 @@ import pytest
 from bs4 import BeautifulSoup
 from django.test import Client
 from django.urls import reverse
-from pytest_django.fixtures import Settings
+from pytest_django.fixtures import Settings as DjangoSettings
 
-from jazzmin.settings import UserSettings, get_ui_tweaks
+from jazzmin.settings import Settings, get_ui_tweaks
 
 from .utils import as_tag
 
@@ -14,7 +14,7 @@ def render_index(client: Client) -> BeautifulSoup:
 
 
 @pytest.mark.django_db
-def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: Settings) -> None:
+def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: DjangoSettings) -> None:
     """
     UI tweaks written for AdminLTE 3 (as the UI builder generated them) still colour and arrange the admin
     """
@@ -48,7 +48,7 @@ def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: Settings) 
 
 @pytest.mark.django_db
 def test_default_tweaks_give_a_dark_sidebar_and_a_header_that_follows_the_colour_mode(
-    admin_client: Client, settings: Settings
+    admin_client: Client, settings: DjangoSettings
 ) -> None:
     settings.JAZZMIN_UI_TWEAKS = {}
 
@@ -59,7 +59,9 @@ def test_default_tweaks_give_a_dark_sidebar_and_a_header_that_follows_the_colour
     assert as_tag(page.select_one("#jazzy-sidebar"))["data-bs-theme"] == "dark"
 
 
-def test_tweaks_without_an_adminlte_4_equivalent_warn(settings: Settings, caplog: pytest.LogCaptureFixture) -> None:
+def test_tweaks_without_an_adminlte_4_equivalent_warn(
+    settings: DjangoSettings, caplog: pytest.LogCaptureFixture
+) -> None:
     settings.JAZZMIN_UI_TWEAKS = {"layout_boxed": True}
 
     get_ui_tweaks()
@@ -80,9 +82,9 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(settings: Settings, caplog
     ],
 )
 def test_ui_builder_cookie_previews_tweaks(
-    admin_client: Client, custom_jazzmin_settings: UserSettings, show_ui_builder: bool, cookie: str, applied: bool
+    admin_client: Client, custom_jazzmin_settings: Settings, show_ui_builder: bool, cookie: str, applied: bool
 ) -> None:
-    custom_jazzmin_settings["show_ui_builder"] = show_ui_builder
+    custom_jazzmin_settings.show_ui_builder = show_ui_builder
     admin_client.cookies["jazzmin_ui_tweaks"] = cookie
 
     navbar = as_tag(render_index(admin_client).select_one("#jazzy-navbar"))
@@ -92,12 +94,12 @@ def test_ui_builder_cookie_previews_tweaks(
 
 @pytest.mark.django_db
 def test_ui_builder_cookie_cannot_inject_script(
-    admin_client: Client, custom_jazzmin_settings: UserSettings, settings: Settings
+    admin_client: Client, custom_jazzmin_settings: Settings, settings: DjangoSettings
 ) -> None:
     """
     The builder's cookie is user input, and its tweaks are rendered inside a <script> tag
     """
-    custom_jazzmin_settings["show_ui_builder"] = True
+    custom_jazzmin_settings.show_ui_builder = True
     settings.JAZZMIN_UI_TWEAKS = {"navbar": "</script><script>window.pwned=1</script>"}
     admin_client.cookies["jazzmin_ui_tweaks"] = (
         '{"sidebar_nav_compact_style": "</script><script>window.pwned=1</script>"}'

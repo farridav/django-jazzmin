@@ -10,14 +10,17 @@ from __future__ import annotations
 import functools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import NotRequired, TypeAlias, TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypeAlias, TypedDict
 
 from django.apps import apps
-from django.contrib.auth.models import AbstractUser
-from django.http import HttpRequest
 from django.utils.text import capfirst
 
-from jazzmin.settings import MenuLink, ResolvedSettings
+if TYPE_CHECKING:
+    from django.contrib.auth.models import AbstractUser
+    from django.http import HttpRequest
+
+    from jazzmin.settings import MenuLink, MenuSetting, Settings
+
 from jazzmin.utils import (
     MenuItem,
     get_admin_url,
@@ -97,10 +100,12 @@ class Group(Entry):
 MenuEntry: TypeAlias = Group | Model | App | Link
 
 
-def from_link(link: MenuLink) -> MenuEntry | None:
+def from_link(link: MenuEntry | MenuLink) -> MenuEntry | None:
     """
-    The entry for a link in the dict form the topmenu_links, usermenu_links and custom_links settings use
+    The entry for a link in the dict form the menu settings also take. Entries pass straight through.
     """
+    if not isinstance(link, dict):
+        return link
     entry: MenuEntry
     if "url" in link:
         entry = Link(link.get("name", "unspecified"), link["url"])
@@ -117,32 +122,50 @@ def from_link(link: MenuLink) -> MenuEntry | None:
     return entry
 
 
-def default_side_menu(app_list: Sequence[SideMenuApp], options: ResolvedSettings) -> list[Group]:
+def resolve_menu(setting: MenuSetting, request: HttpRequest | None) -> list[MenuEntry]:
+    """
+    The entries a menu setting gives for this request, calling it first if it's a function
+    """
+    if callable(setting):
+        if request is None:
+            return []
+        setting = setting(request)
+    return [entry for link in setting if (entry := from_link(link))]
+
+
+def _order_key(entry: MenuEntry) -> str:
+    """What order_with_respect_to matches an entry on: a model's label, or the name of anything else"""
+    if isinstance(entry, Model):
+        return entry.model.lower()
+    if isinstance(entry, App):
+        return entry.app.lower()
+    return entry.name.lower()
+
+
+def default_side_menu(app_list: Sequence[SideMenuApp], options: Settings) -> list[Group]:
     """
     One group per app in Django's app list, with hide_apps, hide_models, custom_links, order_with_respect_to and icons
     applied. A custom_links key that isn't an installed app gets a group of its own.
     """
-    ordering = [x.lower() for x in options["order_with_respect_to"]]
+    ordering = [x.lower() for x in options.order_with_respect_to]
     installed_apps = get_installed_apps()
     apps_and_models = [(app["app_label"], app["name"], [m["object_name"] for m in app["models"]]) for app in app_list]
-    apps_and_models += [(label, label, []) for label in options["custom_links"] if label.lower() not in installed_apps]
+    apps_and_models += [(label, label, []) for label in options.custom_links if label.lower() not in installed_apps]
 
     groups: list[tuple[str, Group]] = []
     for label, name, object_names in apps_and_models:
-        if label.lower() in options["hide_apps"]:
+        if label.lower() in options.hide_apps:
             continue
 
         model_strs = [f"{label}.{object_name}".lower() for object_name in object_names]
-        keyed: list[tuple[str, MenuEntry]] = [(m, Model(m)) for m in model_strs if m not in options["hide_models"]]
-        links = options["custom_links"].get(label, [])
-        keyed += [(link.get("name", "").lower(), entry) for link in links if (entry := from_link(link))]
+        models: list[MenuEntry] = [Model(m) for m in model_strs if m not in options.hide_models]
+        links = [entry for link in options.custom_links.get(label, []) if (entry := from_link(link))]
 
-        link_names = [link.get("name", "").lower() for link in links]
-        items_order = [x for x in ordering if x.startswith(f"{label.lower()}.") or x in link_names]
-        keyed = order_with_respect_to(keyed, items_order, getter=lambda pair: pair[0])
+        link_keys = {_order_key(entry) for entry in links}
+        items_order = [x for x in ordering if x.startswith(f"{label.lower()}.") or x in link_keys]
+        items = order_with_respect_to(models + links, items_order, getter=_order_key)
 
-        icon = options["icons"].get(label, options["default_icon_parents"])
-        groups.append((label.lower(), Group(name, [entry for _, entry in keyed], icon=icon)))
+        groups.append((label.lower(), Group(name, items, icon=options.icons.get(label, options.default_icon_parents))))
 
     apps_order = [x for x in ordering if "." not in x]
     return [group for _, group in order_with_respect_to(groups, apps_order, getter=lambda pair: pair[0])]
@@ -150,13 +173,13 @@ def default_side_menu(app_list: Sequence[SideMenuApp], options: ResolvedSettings
 
 def _model_item(
     entry: Model,
-    options: ResolvedSettings,
+    options: Settings,
     admin_site: str,
     known_models: Mapping[str, AppListModel],
     model_permissions: Callable[[], set[str]],
 ) -> MenuItem | None:
     model_str = entry.model.lower()
-    icon = entry.icon or options["icons"].get(model_str, options["default_icon_children"])
+    icon = entry.icon or options.icons.get(model_str, options.default_icon_children)
     if model_str in known_models:
         listed = known_models[model_str]
         return {
@@ -179,7 +202,7 @@ def _model_item(
 
 
 def _app_item(
-    entry: App, options: ResolvedSettings, admin_site: str, model_permissions: Callable[[], set[str]]
+    entry: App, options: Settings, admin_site: str, model_permissions: Callable[[], set[str]]
 ) -> MenuItem | None:
     app_models: list[MenuItem] = [
         {"name": child["name"], "url": child["url"], "children": None}
@@ -193,7 +216,7 @@ def _app_item(
         "url": "#",
         "children": app_models,
         "new_window": entry.new_window,
-        "icon": entry.icon or options["icons"].get(entry.app, options["default_icon_children"]),
+        "icon": entry.icon or options.icons.get(entry.app, options.default_icon_children),
     }
 
 
@@ -201,10 +224,9 @@ def render_menu(
     entries: Sequence[MenuEntry],
     user: AbstractUser,
     request: HttpRequest | None,
-    options: ResolvedSettings,
+    options: Settings,
     admin_site: str = "admin",
     known_models: Mapping[str, AppListModel] | None = None,
-    allow_apps: bool = True,
 ) -> list[MenuItem]:
     """
     What the templates render for these entries, leaving out anything the user can't see. known_models are Django's
@@ -229,14 +251,14 @@ def render_menu(
                 "url": get_custom_url(entry.url, admin_site=admin_site),
                 "children": None,
                 "new_window": entry.new_window,
-                "icon": entry.icon or options["default_icon_children"],
+                "icon": entry.icon or options.default_icon_children,
             }
 
         if isinstance(entry, Model):
             return _model_item(entry, options, admin_site, known_models, model_permissions)
 
         if isinstance(entry, App):
-            return _app_item(entry, options, admin_site, model_permissions) if allow_apps else None
+            return _app_item(entry, options, admin_site, model_permissions)
 
         children = [item for item in map(render, entry.items) if item]
         if not children:
@@ -246,7 +268,7 @@ def render_menu(
             "url": "#",
             "children": children,
             "new_window": entry.new_window,
-            "icon": entry.icon or options["default_icon_parents"],
+            "icon": entry.icon or options.default_icon_parents,
         }
 
     return [item for item in map(render, entries) if item]
