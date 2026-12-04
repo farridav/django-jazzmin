@@ -424,4 +424,4 @@ Jazzmin treats `JAZZMIN_SETTINGS` as trusted: it comes from you, not your users.
 
 The user menu avatar is an image URL taken from the user model (`user_avatar`). Every admin who sees that user's avatar loads it, so anyone who can edit users can point it at any server.
 
-The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`, which lets your own pages frame every page on the site. If you'd rather keep framing tighter, a Content Security Policy of `frame-ancestors 'self'` does the same job and can be set per view.
+The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`. That still stops other sites framing yours, which is what clickjacking protection is for; it only lets your own pages frame each other. If you send a Content Security Policy, `frame-ancestors 'self'` is the equivalent.
