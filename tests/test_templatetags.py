@@ -121,6 +121,11 @@ def test_remove_lang(url: str, expected: str) -> None:
     "change_message,expected",
     [
         ("[not json", "[not json"),
+        # Valid JSON in the wrong shape, as custom log_change() code can write
+        ("[1, 2]", "[1, 2]"),
+        ('[{"added": "x"}]', '[{"added": "x"}]'),
+        ('[{"changed": {}}]', '[{"changed": {}}]'),
+        ('[{"deleted": {"name": "a"}}]', '[{"deleted": {"name": "a"}}]'),
         (
             json.dumps([{"changed": {"name": "choice", "object": "Tea", "fields": ["Text"]}}]),
             "Changed Text for choice “Tea”.",
