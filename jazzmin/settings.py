@@ -88,7 +88,7 @@ class Settings:
     #############
     # User Menu #
     #############
-    # Additional links to include in the user menu on the top right ('app' url type is not allowed)
+    # Additional links to include in the user menu on the top right
     usermenu_links: MenuSetting = field(default_factory=list)
     #############
     # Side Menu #
@@ -325,7 +325,7 @@ def get_search_model_string(search_model: str) -> str:
 
 def _from_setting(cls: type[S], name: str) -> S:
     """
-    The named Django setting as an instance of cls. A dict keeps only the keys cls has (the jazzmin.E001 check reports
+    The named Django setting as an instance of cls. A dict keeps only the keys cls has (the jazzmin.W002 check reports
     the others), and a key set to None means use the default.
     """
     configured = getattr(settings, name, None)
@@ -371,7 +371,10 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
     enabled = {x: y for x, y in raw_tweaks.items() if isinstance(y, str | bool) and y not in ("", False)}
 
     # Backward compatibility: dark_mode_theme is removed; use default_theme_mode instead
-    if configured.dark_mode_theme is not None and configured.default_theme_mode == "light":
+    # dark_mode_theme only ever appears in dict settings, where an explicit default_theme_mode can be told apart
+    given = getattr(settings, "JAZZMIN_UI_TWEAKS", None)
+    mode_given = isinstance(given, dict) and "default_theme_mode" in given
+    if configured.dark_mode_theme is not None and not mode_given:
         raw_tweaks["default_theme_mode"] = "auto"
         enabled["default_theme_mode"] = "auto"
         logger.warning(

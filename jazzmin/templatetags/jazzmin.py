@@ -30,7 +30,7 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
-from ..menu import App, MenuEntry, default_side_menu, render_menu, resolve_menu
+from ..menu import MenuEntry, default_side_menu, render_menu, resolve_menu
 from ..menu import SideMenuApp as SideMenuApp
 from ..settings import (
     CHANGEFORM_TEMPLATES,
@@ -131,12 +131,11 @@ def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin"
 @register.simple_tag(takes_context=True)
 def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin") -> list[MenuItem]:
     """
-    Produce the menu for the user dropdown. An app dropdown has nowhere to go in it, so apps are left out.
+    Produce the menu for the user dropdown
     """
     options = get_settings()
     request = context.get("request")
-    menu = [entry for entry in resolve_menu(options.usermenu_links, request) if not isinstance(entry, App)]
-    return render_menu(menu, user, request, options, admin_site=admin_site)
+    return render_menu(resolve_menu(options.usermenu_links, request), user, request, options, admin_site=admin_site)
 
 
 @register.simple_tag

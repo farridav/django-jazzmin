@@ -59,6 +59,18 @@ def test_default_tweaks_give_a_dark_sidebar_and_a_header_that_follows_the_colour
     assert as_tag(page.select_one("#jazzy-sidebar"))["data-bs-theme"] == "dark"
 
 
+@pytest.mark.parametrize(
+    ("tweaks", "mode"),
+    [({"dark_mode_theme": "darkly"}, "auto"), ({"dark_mode_theme": "darkly", "default_theme_mode": "light"}, "light")],
+)
+def test_dark_mode_theme_means_auto_unless_a_mode_is_given(
+    settings: DjangoSettings, tweaks: dict[str, str], mode: str
+) -> None:
+    settings.JAZZMIN_UI_TWEAKS = tweaks
+
+    assert get_ui_tweaks()["default_theme_mode"] == mode
+
+
 def test_tweaks_without_an_adminlte_4_equivalent_warn(
     settings: DjangoSettings, caplog: pytest.LogCaptureFixture
 ) -> None:

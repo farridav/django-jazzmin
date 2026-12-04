@@ -5,7 +5,7 @@ from django.http import HttpRequest
 from django.test import Client
 from django.urls import reverse
 
-from jazzmin.menu import Group, Link, MenuEntry, Model
+from jazzmin.menu import App, Group, Link, MenuEntry, Model
 from jazzmin.settings import Settings
 from jazzmin.templatetags.jazzmin import SideMenuApp
 
@@ -307,3 +307,15 @@ def test_menus_can_be_functions_of_the_request(admin_client: Client, custom_jazz
     soup = BeautifulSoup(response.content, "html.parser")
     reading = as_tag(soup.select_one("#jazzy-navbar .dropdown-menu"))
     assert [h.text for h in reading.select(".dropdown-header")] == [f"For {response.wsgi_request.user}"]
+
+
+@pytest.mark.django_db
+def test_app_in_the_user_menu_is_a_section_of_its_models(
+    admin_client: Client, custom_jazzmin_settings: Settings
+) -> None:
+    custom_jazzmin_settings.usermenu_links = [App("books")]
+    soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
+
+    user_menu = as_tag(soup.select_one("#jazzy-usermenu"))
+    assert [h.text for h in user_menu.select(".dropdown-header")] == ["Account", "Books"]
+    assert user_menu.select_one('a[href="/en/admin/books/book/"]')

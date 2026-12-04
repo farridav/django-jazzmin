@@ -80,7 +80,7 @@ order_with_respect_to=["books.author", "Make Messages"]
 things. Each is a list of menu entries:
 
 - `Model("books.book")`: a model's change list. Shown to users who can view or change it.
-- `App("books")`: a dropdown of an app's models. Not in the user menu, which has nowhere to put it.
+- `App("books")`: an app's models, as a group of its own.
 - `Link("Docs", "https://example.com/docs")`: a url, or a url name to reverse such as `"admin:index"`.
 - `Group("Library", [...])`: a named group of entries. Groups can hold groups, and a group nobody can see anything in
   is left out.

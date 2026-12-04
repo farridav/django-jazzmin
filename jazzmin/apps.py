@@ -65,7 +65,7 @@ def _problem(entry: MenuEntry) -> str | None:
         return f"there's no model {entry.model!r}"
     if isinstance(entry, App) and entry.app not in apps.app_configs:
         return f"there's no app {entry.app!r}"
-    if isinstance(entry, Link) and "/" not in entry.url:
+    if isinstance(entry, Link) and entry.url and "/" not in entry.url:
         try:
             reverse(entry.url.lower())
         except NoReverseMatch:
@@ -92,12 +92,6 @@ def check_menus(app_configs: Sequence[AppConfig] | None, **kwargs: object) -> li
         for entry in _walk(menu):
             if problem := _problem(entry):
                 warnings.append(checks.Warning(f"{name}: {problem}, so it's left out.", id="jazzmin.W003"))
-            elif name == "usermenu_links" and isinstance(entry, App):
-                warnings.append(
-                    checks.Warning(
-                        f"{name}: apps can't go in the user menu, so {entry.app!r} is left out.", id="jazzmin.W003"
-                    )
-                )
     return warnings
 
 

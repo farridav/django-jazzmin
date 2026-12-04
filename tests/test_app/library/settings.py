@@ -174,7 +174,7 @@ JAZZMIN_SETTINGS = Settings(
     #############
     # User Menu #
     #############
-    # Additional links to include in the user menu on the top right ('app' url type is not allowed)
+    # Additional links to include in the user menu on the top right
     usermenu_links=[
         {"name": "Support", "url": "https://github.com/farridav/django-jazzmin/issues", "new_window": True},
         {"model": "auth.user"},

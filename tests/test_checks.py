@@ -40,7 +40,6 @@ def test_menus_warn_about_entries_that_wont_resolve() -> None:
         "side_menu: there's no model 'books.nope', so it's left out.",
         "side_menu: the url name 'no:such' doesn't reverse, so it's left out.",
         "topmenu_links: there's no app 'nope', so it's left out.",
-        "usermenu_links: apps can't go in the user menu, so 'books' is left out.",
         "custom_links['books']: there's no model 'nope.thing', so it's left out.",
     ]
 
@@ -62,3 +61,11 @@ def test_dict_and_typed_settings_resolve_the_same() -> None:
 
     assert from_dict == typed
     assert (typed.hide_apps, typed.site_icon, typed.copyright) == (["auth"], "logo.png", "")
+
+
+@override_settings(JAZZMIN_SETTINGS={"topmenu_links": [{"name": "Empty", "url": None}]})
+def test_menu_check_copes_with_a_link_without_a_url() -> None:
+    """
+    The menu renders such a link as "#", so the check mustn't fall over on it either
+    """
+    assert check_menus(None) == []

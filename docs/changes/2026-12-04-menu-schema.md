@@ -35,7 +35,16 @@ flowchart LR
 | `tests/` | Schema, `side_menu`, function menus, nested browser test, checks, dict/typed equivalence, dashboard buttons | Covers the new paths; `templates_used` ignores the menu partials |
 | `docs/menus.md`, `configuration.md`, `ui_customisation.md`, `upgrading.md` | Menus by level of control, Django first; typed settings | As agreed on the board |
 
+## Review fixes
+
+- `dark_mode_theme` in a dict only switches to `auto` when no `default_theme_mode` is given alongside it.
+- `jazzmin.W003` copes with a dict link whose `url` is `None`.
+- An `App` in the user menu renders as a heading over its models, as it does in a dropdown, instead of being dropped. The check no longer warns about it.
+- An `app` link in dict `custom_links` now renders its models rather than being dropped.
+
 ## Noticed, not acted on
+
+- Dropdown items don't show icons, but the user menu's own links do. This was already the case and is left for the UI/UX pass.
 
 - A `Model` renders from Django's app list when it's there, and falls back to `get_model_meta` / `get_view_permissions` otherwise. One resolver on the admin site's registry would be tidier, but it's a behaviour risk for little gain.
 - `str(capfirst(...verbose_name...))` appears three times (`_model_item`, `_app_item`, `get_app_admin_urls`). Not worth a helper yet.
