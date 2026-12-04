@@ -248,7 +248,7 @@ def get_jazzmin_ui_tweaks(context: Context) -> TemplateUITweaks:
     if request and request.user.is_staff and getattr(settings, "JAZZMIN_SETTINGS", {}).get("show_ui_builder"):
         try:
             overrides = json.loads(urllib.parse.unquote(request.COOKIES.get("jazzmin_ui_tweaks", "{}")))
-        except ValueError:
+        except (ValueError, RecursionError):
             pass
     return get_ui_tweaks(clean_ui_builder_tweaks(overrides))
 
@@ -553,33 +553,33 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
     if action.change_message and action.change_message[0] == "[":
         try:
             change_message: list[LogChange] = json.loads(action.change_message)
-        except json.JSONDecodeError:
-            return [changed(action.change_message)]
+            for sub_message in change_message:
+                if "added" in sub_message:
+                    if sub_message["added"]:
+                        sub_message["added"]["name"] = gettext(sub_message["added"]["name"])
+                        messages.append(added(gettext("Added {name} “{object}”.").format(**sub_message["added"])))
+                    else:
+                        messages.append(added(gettext("Added.")))
 
-        for sub_message in change_message:
-            if "added" in sub_message:
-                if sub_message["added"]:
-                    sub_message["added"]["name"] = gettext(sub_message["added"]["name"])
-                    messages.append(added(gettext("Added {name} “{object}”.").format(**sub_message["added"])))
-                else:
-                    messages.append(added(gettext("Added.")))
-
-            elif "changed" in sub_message:
-                sub_message["changed"]["fields"] = get_text_list(
-                    [gettext(field_name) for field_name in sub_message["changed"]["fields"]],
-                    gettext("and"),
-                )
-                if "name" in sub_message["changed"]:
-                    sub_message["changed"]["name"] = gettext(sub_message["changed"]["name"])
-                    messages.append(
-                        changed(gettext("Changed {fields} for {name} “{object}”.").format(**sub_message["changed"]))
+                elif "changed" in sub_message:
+                    sub_message["changed"]["fields"] = get_text_list(
+                        [gettext(field_name) for field_name in sub_message["changed"]["fields"]],
+                        gettext("and"),
                     )
-                else:
-                    messages.append(changed(gettext("Changed {fields}.").format(**sub_message["changed"])))
+                    if "name" in sub_message["changed"]:
+                        sub_message["changed"]["name"] = gettext(sub_message["changed"]["name"])
+                        messages.append(
+                            changed(gettext("Changed {fields} for {name} “{object}”.").format(**sub_message["changed"]))
+                        )
+                    else:
+                        messages.append(changed(gettext("Changed {fields}.").format(**sub_message["changed"])))
 
-            elif "deleted" in sub_message:
-                sub_message["deleted"]["name"] = gettext(sub_message["deleted"]["name"])
-                messages.append(deleted(gettext("Deleted “{object}”.").format(**sub_message["deleted"])))
+                elif "deleted" in sub_message:
+                    sub_message["deleted"]["name"] = gettext(sub_message["deleted"]["name"])
+                    messages.append(deleted(gettext("Deleted “{object}”.").format(**sub_message["deleted"])))
+        except (ValueError, RecursionError, KeyError, TypeError, AttributeError):
+            # Custom log_change() code can write any JSON; show what doesn't fit Django's shape as raw text
+            return [changed(action.change_message)]
 
     return messages if len(messages) else [changed(gettext(action.change_message))]
 

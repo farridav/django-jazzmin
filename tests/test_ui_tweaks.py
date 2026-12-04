@@ -75,6 +75,8 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(settings: Settings, caplog
         (False, '{"navbar": "navbar-navy"}', False),
         (True, "not json", False),
         (True, '{"navbar": "navbar-navy evil-class", "theme": []}', False),
+        # Nested deep enough to raise RecursionError on every supported Python
+        (True, "[" * 100_000 + "]" * 100_000, False),
     ],
 )
 def test_ui_builder_cookie_previews_tweaks(
