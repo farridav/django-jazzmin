@@ -13,7 +13,9 @@ def check_related_modal_frame_options(
     """
     The related modal loads admin pages in an iframe, which Django's default X_FRAME_OPTIONS of DENY blocks
     """
-    modal_active = getattr(settings, "JAZZMIN_SETTINGS", {}).get("related_modal_active")
+    from jazzmin.settings import get_settings  # imports admin models, so not until the app registry is ready
+
+    modal_active = get_settings()["related_modal_active"]
     frames_denied = (
         "django.middleware.clickjacking.XFrameOptionsMiddleware" in settings.MIDDLEWARE
         and settings.X_FRAME_OPTIONS.upper() == "DENY"
