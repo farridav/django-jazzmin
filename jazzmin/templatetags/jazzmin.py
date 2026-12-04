@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-import copy
 import itertools
 import json
 import logging
 import pprint
 import urllib.parse
-from typing import NotRequired, TypedDict
+from typing import TypedDict
 
 from django.conf import settings
 from django.contrib.admin import ListFilter, ModelAdmin
@@ -31,6 +30,8 @@ from django.utils.text import get_text_list, slugify
 from django.utils.translation import gettext
 
 from .. import version
+from ..menu import SideMenuApp as SideMenuApp
+from ..menu import default_side_menu, from_link, render_menu
 from ..settings import (
     CHANGEFORM_TEMPLATES,
     THEMES,
@@ -45,26 +46,13 @@ from ..utils import (
     MenuItem,
     get_admin_url,
     get_filter_id,
-    get_installed_apps,
     has_fieldsets_check,
-    make_menu,
     order_with_respect_to,
 )
 
 User = get_user_model()
 register = Library()
 logger = logging.getLogger(__name__)
-
-
-class SideMenuApp(TypedDict):
-    """An app as Django lists it for the side menu and dashboard, with the icon added"""
-
-    name: str
-    app_label: str
-    app_url: str
-    has_module_perms: bool
-    models: list[MenuItem]
-    icon: NotRequired[str]
 
 
 class ChangeListHeader(TypedDict, total=False):
@@ -107,80 +95,23 @@ class ActionMessage(TypedDict):
     colour: str
 
 
-def _side_menu_items_for_app(
-    app: SideMenuApp,
-    app_label: str,
-    app_custom_links: list[MenuItem],
-    options: ResolvedSettings,
-    ordering: list[str],
-) -> list[MenuItem]:
-    """Build ordered menu items (models + custom links) for one app in the side menu."""
-    menu_items: list[MenuItem] = []
-    for model in app.get("models", []):
-        model_str = "{}.{}".format(app_label, model["object_name"]).lower()
-        if model_str in options.get("hide_models", []):
-            continue
-        model["url"] = model["admin_url"]
-        model["model_str"] = model_str
-        model["icon"] = options["icons"].get(model_str, options["default_icon_children"])
-        menu_items.append(model)
-
-    menu_items.extend(app_custom_links)
-    custom_link_names = [x.get("name", "").lower() for x in app_custom_links]
-    model_ordering = [x for x in ordering if x.lower().startswith(f"{app_label}.") or x.lower() in custom_link_names]
-    if model_ordering:
-        menu_items = order_with_respect_to(
-            menu_items,
-            model_ordering,
-            getter=lambda x: x.get("model_str", x.get("name", "").lower()),
-        )
-    return menu_items
-
-
 @register.simple_tag(takes_context=True)
-def get_side_menu(context: Context, using: str = "available_apps") -> list[SideMenuApp]:
+def get_side_menu(context: Context, using: str = "available_apps") -> list[MenuItem]:
     """
-    Get the list of apps and models to render out in the side menu and on the dashboard page
-
-    N.B - Permissions are not checked here, as context["available_apps"] has already been filtered by django
+    The side menu, or with using="app_list" the dashboard: Django's app list, already filtered to what the user can
+    see, with jazzmin's menu settings applied
     """
     user = context.get("user")
     if not user:
         return []
 
     options = get_settings()
-    ordering = [x.lower() for x in options.get("order_with_respect_to", [])]
-    installed_apps = get_installed_apps()
-    available_apps: list[SideMenuApp] = copy.deepcopy(context.get(using) or [])
-
-    for app_label in options.get("custom_links", {}):
-        if app_label.lower() not in installed_apps:
-            available_apps.append(
-                {"name": app_label, "app_label": app_label, "app_url": "#", "has_module_perms": True, "models": []}
-            )
-
-    custom_links = {
-        app_name: make_menu(user, links, options, allow_appmenus=False, request=context.get("request"))
-        for app_name, links in options.get("custom_links", {}).items()
+    app_list: list[SideMenuApp] = context.get(using) or []
+    listed = {
+        f"{app['app_label']}.{model['object_name']}".lower(): model for app in app_list for model in app["models"]
     }
-
-    menu: list[SideMenuApp] = []
-    for app in available_apps:
-        app_label = app["app_label"]
-        if app_label.lower() in options["hide_apps"]:
-            continue
-        app_custom_links = custom_links.get(app_label, [])
-        app["icon"] = options["icons"].get(app_label, options["default_icon_parents"])
-        menu_items = _side_menu_items_for_app(app, app_label, app_custom_links, options, ordering)
-        if menu_items:
-            app["models"] = menu_items
-            menu.append(app)
-
-    if ordering:
-        apps_order = [x for x in ordering if "." not in x]
-        menu = order_with_respect_to(menu, apps_order, getter=lambda x: x["app_label"].lower())
-
-    return menu
+    menu = default_side_menu(app_list, options)
+    return render_menu(menu, user, context.get("request"), options, known_models=listed, allow_apps=False)
 
 
 @register.simple_tag(takes_context=True)
@@ -189,14 +120,8 @@ def get_top_menu(context: Context, user: AbstractUser, admin_site: str = "admin"
     Produce the menu for the top nav bar
     """
     options = get_settings()
-    return make_menu(
-        user,
-        options.get("topmenu_links", []),
-        options,
-        allow_appmenus=True,
-        admin_site=admin_site,
-        request=context.get("request"),
-    )
+    menu = [entry for link in options["topmenu_links"] if (entry := from_link(link))]
+    return render_menu(menu, user, context.get("request"), options, admin_site=admin_site)
 
 
 @register.simple_tag(takes_context=True)
@@ -205,14 +130,8 @@ def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin
     Produce the menu for the user dropdown
     """
     options = get_settings()
-    return make_menu(
-        user,
-        options.get("usermenu_links", []),
-        options,
-        allow_appmenus=False,
-        admin_site=admin_site,
-        request=context.get("request"),
-    )
+    menu = [entry for link in options["usermenu_links"] if (entry := from_link(link))]
+    return render_menu(menu, user, context.get("request"), options, admin_site=admin_site, allow_apps=False)
 
 
 @register.simple_tag

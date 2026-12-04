@@ -30,7 +30,7 @@
                         <div class="card-body">
                             <table class="table table-sm">
                                 <tbody>
-                                {% for model in app.models %}
+                                {% for model in app.children %}
                                     <tr>
                                         <td>
                                             {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}

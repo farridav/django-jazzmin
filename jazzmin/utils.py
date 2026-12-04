@@ -11,13 +11,12 @@ from django.contrib.admin.helpers import AdminForm
 from django.contrib.auth.models import AbstractUser
 from django.db.models.base import Model, ModelBase
 from django.db.models.options import Options
-from django.http import HttpRequest
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext
 
 if TYPE_CHECKING:
-    from .settings import MenuLink, ResolvedSettings
+    pass
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -33,8 +32,8 @@ class AppModelLink(TypedDict):
 
 class MenuItem(TypedDict):
     """
-    An entry in the top, user or side menu. Models Django lists for an app in the side menu are menu items too,
-    and carry their own extra keys.
+    A menu entry as the templates render it: a link, or a group or app dropdown with children. Models Django lists
+    also carry add_url and view_only for the dashboard.
     """
 
     name: str
@@ -42,9 +41,8 @@ class MenuItem(TypedDict):
     children: NotRequired[list[MenuItem] | None]
     new_window: NotRequired[bool]
     icon: NotRequired[str]
-    model_str: NotRequired[str]
-    object_name: NotRequired[str]
-    admin_url: NotRequired[str | None]
+    add_url: NotRequired[str | None]
+    view_only: NotRequired[bool]
     custom: NotRequired[bool]
 
 
@@ -185,83 +183,6 @@ def get_view_permissions(user: AbstractUser) -> set[str]:
         if action in ("view", "change"):
             models.add(f"{app}.{model}")
     return models
-
-
-def make_menu(
-    user: AbstractUser,
-    links: list[MenuLink],
-    options: ResolvedSettings,
-    allow_appmenus: bool = True,
-    admin_site: str = "admin",
-    request: HttpRequest | None = None,
-) -> list[MenuItem]:
-    """
-    Make a menu from a list of user supplied links. A link's optional is_visible callable gets the request and
-    decides whether it shows, on top of its permissions.
-    """
-    if not user:
-        return []
-
-    model_permissions = get_view_permissions(user)
-
-    menu: list[MenuItem] = []
-    for link in links:
-        if not all(user.has_perm(perm) for perm in link.get("permissions", [])):
-            continue
-
-        if "is_visible" in link and (request is None or not link["is_visible"](request)):
-            continue
-
-        # Url links
-        if "url" in link:
-            menu.append(
-                {
-                    "name": link.get("name", "unspecified"),
-                    "url": get_custom_url(link["url"], admin_site=admin_site),
-                    "children": None,
-                    "new_window": link.get("new_window", False),
-                    "icon": link.get("icon", options["default_icon_children"]),
-                }
-            )
-
-        # Model links
-        elif "model" in link:
-            if link["model"].lower() not in model_permissions:
-                continue
-
-            _meta = get_model_meta(link["model"])
-
-            name = str(capfirst(_meta.verbose_name_plural)) if _meta else link["model"]
-            menu.append(
-                {
-                    "name": name,
-                    "url": get_admin_url(link["model"], admin_site=admin_site),
-                    "children": [],
-                    "new_window": link.get("new_window", False),
-                    "icon": options["icons"].get(link["model"], options["default_icon_children"]),
-                }
-            )
-
-        # App links
-        elif "app" in link and allow_appmenus:
-            children: list[MenuItem] = [
-                {"name": child["name"], "url": child["url"], "children": None}
-                for child in get_app_admin_urls(link["app"], admin_site=admin_site)
-                if child["model"] in model_permissions
-            ]
-            if len(children) == 0:
-                continue
-
-            menu.append(
-                {
-                    "name": str(capfirst(getattr(apps.app_configs[link["app"]], "verbose_name", link["app"]))),
-                    "url": "#",
-                    "children": children,
-                    "icon": options["icons"].get(link["app"], options["default_icon_children"]),
-                }
-            )
-
-    return menu
 
 
 def has_fieldsets_check(adminform: AdminForm) -> bool:

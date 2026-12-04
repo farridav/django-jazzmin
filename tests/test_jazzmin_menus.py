@@ -240,3 +240,23 @@ def test_menu_names_keep_verbose_name_casing(admin_client: Client, custom_jazzmi
     assert parse_topmenu(admin_client.get(reverse("admin:index"))) == [
         {"name": "Book loans", "link": "/en/admin/loans/bookloan/"}
     ]
+
+
+@pytest.mark.django_db
+def test_dashboard_buttons_follow_permissions(client: Client) -> None:
+    """
+    The dashboard offers Add and Change to a user who can change a model, and only View to one who can view it
+    """
+    books = reverse("admin:books_book_changelist")
+    editor = UserFactory.create(permissions=("books.view_book", "books.add_book", "books.change_book"))
+    viewer = UserFactory.create(permissions=("books.view_book",))
+
+    client.force_login(editor)
+    soup = BeautifulSoup(client.get(reverse("admin:index")).content, "html.parser")
+    assert soup.select_one(f'a.addlink[href="{reverse("admin:books_book_add")}"]')
+    assert soup.select_one(f'a.changelink[href="{books}"]')
+
+    client.force_login(viewer)
+    soup = BeautifulSoup(client.get(reverse("admin:index")).content, "html.parser")
+    assert soup.select_one(f'a.viewlink[href="{books}"]')
+    assert not soup.select_one("a.addlink")
