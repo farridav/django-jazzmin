@@ -2,8 +2,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("[required]").forEach((el) => {
         const marker = document.createElement("span")
-        marker.className = "text-red"
-        marker.style.marginInlineStart = "-10px"
+        marker.className = "text-red required-marker"
         marker.textContent = "* "
         el.before(marker)
     })

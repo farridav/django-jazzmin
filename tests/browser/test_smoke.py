@@ -1,12 +1,12 @@
 import re
 from collections.abc import Callable
 
+import django
 import pytest
 from django.contrib.auth.models import AbstractUser
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
-from django.utils.csp import CSP
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings
 
@@ -313,11 +313,11 @@ def test_import_export_exports_selected_rows(visit: Callable[[str], Page]) -> No
 
 
 STRICT_CSP = {
-    "default-src": [CSP.SELF],
-    "script-src": [CSP.SELF],
-    "style-src": [CSP.SELF],
-    "img-src": [CSP.SELF, "data:"],
-    "font-src": [CSP.SELF],
+    "default-src": ["'self'"],
+    "script-src": ["'self'"],
+    "style-src": ["'self'"],
+    "img-src": ["'self'", "data:"],
+    "font-src": ["'self'"],
 }
 
 COLLECT_CSP_VIOLATIONS = """
@@ -328,6 +328,7 @@ document.addEventListener('securitypolicyviolation', (e) => {
 """
 
 
+@pytest.mark.skipif(django.VERSION < (6, 0), reason="Django's CSP middleware arrived in 6.0")
 @pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible", "carousel"])
 def test_pages_obey_a_strict_content_security_policy(
     visit: Callable[[str], Page],
@@ -363,7 +364,6 @@ def test_pages_obey_a_strict_content_security_policy(
     violations = {}
     for url in urls:
         page.goto(url)
-        page.wait_for_load_state("load")
         violations[url] = page.evaluate("window.__cspViolations")
     page.context.clear_cookies()
     page.goto(reverse("admin:login"))

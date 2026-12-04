@@ -465,115 +465,47 @@ ol.breadcrumbs li + li::before {
 /* ============================================================================
    SIDEBAR ACTIVE ITEM - colour chosen by the "sidebar" UI tweak
    ========================================================================== */
-#jazzy-sidebar.sidebar-active-primary {
-    --lte-sidebar-menu-active-bg: var(--bs-primary);
+#jazzy-sidebar[class*="sidebar-active-"] {
     --lte-sidebar-menu-active-color: #fff;
 }
-#jazzy-sidebar.sidebar-active-secondary {
-    --lte-sidebar-menu-active-bg: var(--bs-secondary);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-info {
-    --lte-sidebar-menu-active-bg: var(--bs-info);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-success {
-    --lte-sidebar-menu-active-bg: var(--bs-success);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-warning {
-    --lte-sidebar-menu-active-bg: var(--bs-warning);
-    --lte-sidebar-menu-active-color: #1f2d3d;
-}
-#jazzy-sidebar.sidebar-active-danger {
-    --lte-sidebar-menu-active-bg: var(--bs-danger);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-dark {
-    --lte-sidebar-menu-active-bg: var(--bs-dark);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-light {
-    --lte-sidebar-menu-active-bg: var(--bs-light);
-    --lte-sidebar-menu-active-color: #1f2d3d;
-}
-#jazzy-sidebar.sidebar-active-navy {
-    --lte-sidebar-menu-active-bg: var(--bs-navy);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-lightblue {
-    --lte-sidebar-menu-active-bg: var(--bs-lightblue);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-indigo {
-    --lte-sidebar-menu-active-bg: var(--bs-indigo);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-purple {
-    --lte-sidebar-menu-active-bg: var(--bs-purple);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-fuchsia {
-    --lte-sidebar-menu-active-bg: var(--bs-fuchsia);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-pink {
-    --lte-sidebar-menu-active-bg: var(--bs-pink);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-maroon {
-    --lte-sidebar-menu-active-bg: var(--bs-maroon);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-red {
-    --lte-sidebar-menu-active-bg: var(--bs-red);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-orange {
-    --lte-sidebar-menu-active-bg: var(--bs-orange);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-yellow {
-    --lte-sidebar-menu-active-bg: var(--bs-yellow);
-    --lte-sidebar-menu-active-color: #1f2d3d;
-}
+
+#jazzy-sidebar.sidebar-active-light,
+#jazzy-sidebar.sidebar-active-white,
+#jazzy-sidebar.sidebar-active-warning,
+#jazzy-sidebar.sidebar-active-yellow,
 #jazzy-sidebar.sidebar-active-lime {
-    --lte-sidebar-menu-active-bg: var(--bs-lime);
     --lte-sidebar-menu-active-color: #1f2d3d;
 }
-#jazzy-sidebar.sidebar-active-olive {
-    --lte-sidebar-menu-active-bg: var(--bs-olive);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-green {
-    --lte-sidebar-menu-active-bg: var(--bs-green);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-teal {
-    --lte-sidebar-menu-active-bg: var(--bs-teal);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-cyan {
-    --lte-sidebar-menu-active-bg: var(--bs-cyan);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-gray {
-    --lte-sidebar-menu-active-bg: var(--bs-gray);
-    --lte-sidebar-menu-active-color: #fff;
-}
-#jazzy-sidebar.sidebar-active-white {
-    --lte-sidebar-menu-active-bg: var(--bs-white);
-    --lte-sidebar-menu-active-color: #1f2d3d;
-}
+
+#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary); }
+#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary); }
+#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info); }
+#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success); }
+#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning); }
+#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger); }
+#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark); }
+#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light); }
+#jazzy-sidebar.sidebar-active-navy { --lte-sidebar-menu-active-bg: var(--bs-navy); }
+#jazzy-sidebar.sidebar-active-lightblue { --lte-sidebar-menu-active-bg: var(--bs-lightblue); }
+#jazzy-sidebar.sidebar-active-indigo { --lte-sidebar-menu-active-bg: var(--bs-indigo); }
+#jazzy-sidebar.sidebar-active-purple { --lte-sidebar-menu-active-bg: var(--bs-purple); }
+#jazzy-sidebar.sidebar-active-fuchsia { --lte-sidebar-menu-active-bg: var(--bs-fuchsia); }
+#jazzy-sidebar.sidebar-active-pink { --lte-sidebar-menu-active-bg: var(--bs-pink); }
+#jazzy-sidebar.sidebar-active-maroon { --lte-sidebar-menu-active-bg: var(--bs-maroon); }
+#jazzy-sidebar.sidebar-active-red { --lte-sidebar-menu-active-bg: var(--bs-red); }
+#jazzy-sidebar.sidebar-active-orange { --lte-sidebar-menu-active-bg: var(--bs-orange); }
+#jazzy-sidebar.sidebar-active-yellow { --lte-sidebar-menu-active-bg: var(--bs-yellow); }
+#jazzy-sidebar.sidebar-active-lime { --lte-sidebar-menu-active-bg: var(--bs-lime); }
+#jazzy-sidebar.sidebar-active-olive { --lte-sidebar-menu-active-bg: var(--bs-olive); }
+#jazzy-sidebar.sidebar-active-green { --lte-sidebar-menu-active-bg: var(--bs-green); }
+#jazzy-sidebar.sidebar-active-teal { --lte-sidebar-menu-active-bg: var(--bs-teal); }
+#jazzy-sidebar.sidebar-active-cyan { --lte-sidebar-menu-active-bg: var(--bs-cyan); }
+#jazzy-sidebar.sidebar-active-gray { --lte-sidebar-menu-active-bg: var(--bs-gray); }
+#jazzy-sidebar.sidebar-active-white { --lte-sidebar-menu-active-bg: var(--bs-white); }
 
 /* ============================================================================
-   SMALL LAYOUT TWEAKS - replace inline styles so pages work under a strict CSP
+   SMALL LAYOUT TWEAKS
    ========================================================================== */
-#jazzy-navbar .brand-image {
-    opacity: 0.8;
-    margin: 0 0 0 5px;
-}
-
 .popup .app-main {
     margin-inline-start: 0;
     padding-top: 20px;
@@ -584,15 +516,6 @@ ol.breadcrumbs li + li::before {
     min-width: 250px;
 }
 
-.jazzy-actions-go {
-    margin-inline-end: 5px;
-    margin-inline-start: 15px;
-}
-
-.jazzy-sort-icon {
-    margin-top: 0.2em;
-}
-
 div.actions span.clear {
     display: none;
 }
@@ -600,6 +523,10 @@ div.actions span.clear {
 /* Django's narrow first column is for the action checkbox, which is absent here */
 .change-list.no-actions #changelist table thead th:first-child {
     width: inherit;
+}
+
+.required-marker {
+    margin-inline-start: -10px;
 }
 
 /* ============================================================================

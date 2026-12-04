@@ -56,9 +56,10 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    # Sends nothing until a test sets SECURE_CSP
-    "django.middleware.csp.ContentSecurityPolicyMiddleware",
 ]
+if django.VERSION >= (6, 0):
+    # Sends nothing until a test sets SECURE_CSP
+    MIDDLEWARE.append("django.middleware.csp.ContentSecurityPolicyMiddleware")
 
 ROOT_URLCONF = "tests.test_app.library.urls"
 
