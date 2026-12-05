@@ -318,6 +318,32 @@ def test_theme_chooser_switches_and_remembers_theme(
     )
 
 
+def test_choosing_a_dark_theme_switches_to_dark_mode(
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
+) -> None:
+    """
+    Picking a dark Bootswatch theme forces dark mode and hides the light/dark buttons; leaving it restores the
+    visitor's own mode
+    """
+    custom_jazzmin_settings.show_theme_chooser = True
+    page = visit(reverse("admin:index"))
+    html = page.locator("html")
+    expect(html).to_have_attribute("data-bs-theme", "light")
+
+    page.click("#jazzy-navbar [title='Theme']")
+    page.select_option("#jazzmin-theme-select", "cyborg")
+    expect(html).to_have_attribute("data-bs-theme", "dark")
+    expect(page.locator("#jazzy-colour-mode")).to_be_hidden()
+
+    page.reload()
+    expect(html).to_have_attribute("data-bs-theme", "dark")
+
+    page.click("#jazzy-navbar [title='Theme']")
+    page.select_option("#jazzmin-theme-select", "flatly")
+    expect(html).to_have_attribute("data-bs-theme", "light")
+    expect(page.locator("#jazzy-colour-mode")).to_be_visible()
+
+
 def test_rtl_sidebar_toggle_collapses_to_a_rail(visit: Callable[[str], Page]) -> None:
     """
     In a right-to-left language the collapsed sidebar shrinks to an icon rail on the right, and the page fills the rest

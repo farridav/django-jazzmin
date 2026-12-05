@@ -39,14 +39,7 @@ django.jQuery = django.jQuery || jQuery;
         // Theme switching — #jazzmin-theme link is always present in the DOM
         $themeSelect.on('change', function () {
             const newTheme = $(this).val();
-            const $themeCSS = $('#jazzmin-theme');
-            const url = JSON.parse($('#jazzmin-theme-urls').text())[newTheme];
-
-            if (url) {
-                $themeCSS.attr('href', url);
-            } else {
-                $themeCSS.removeAttr('href');
-            }
+            window.jazzminSetTheme(newTheme);
 
             $('body').removeClass(function (index, className) {
                 return (className.match(/(^|\s)theme-\S+/g) || []).join(' ');

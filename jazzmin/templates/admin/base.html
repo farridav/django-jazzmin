@@ -6,7 +6,7 @@
 
 <!DOCTYPE html>
 {# default_theme_mode is the declared default; a visitor's own choice, stored by AdminLTE's ColorMode, wins #}
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.theme.dark %} data-bs-theme="dark" data-lte-color-mode="off"{% elif jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,8 +28,8 @@
     {# AdminLTE 3's colour names (navy, lightblue, olive...), used by the UI tweaks #}
     <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors-v3"|add:min_css %}">
     {% if jazzmin_settings.show_theme_chooser %}
-    {% get_theme_urls min_css as theme_urls %}
-    {{ theme_urls|json_script:"jazzmin-theme-urls" }}
+    {% get_theme_chooser min_css jazzmin_ui.default_theme_mode as theme_chooser %}
+    {{ theme_chooser|json_script:"jazzmin-theme-urls" }}
     <script src="{% static "jazzmin/js/theme-chooser.js" %}"></script>
     {% endif %}
 
@@ -141,14 +141,16 @@
                                 {% endfor %}
                             </select>
                         </div>
-                        <div class="dropdown-divider"></div>
-                        <span class="dropdown-header">{% trans 'Color Scheme' %}</span>
-                        <div class="dropdown-divider"></div>
-                        <div class="px-3 pb-2">
-                            <div class="btn-group btn-group-sm w-100" role="group" aria-label="{% trans 'Color Scheme' %}">
-                                <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="light"><i class="fas fa-sun"></i> {% trans 'Light' %}</button>
-                                <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="dark"><i class="fas fa-moon"></i> {% trans 'Dark' %}</button>
-                                <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="auto"><i class="fas fa-circle-half-stroke"></i> {% trans 'Auto' %}</button>
+                        <div id="jazzy-colour-mode">
+                            <div class="dropdown-divider"></div>
+                            <span class="dropdown-header">{% trans 'Color Scheme' %}</span>
+                            <div class="dropdown-divider"></div>
+                            <div class="px-3 pb-2">
+                                <div class="btn-group btn-group-sm w-100" role="group" aria-label="{% trans 'Color Scheme' %}">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="light"><i class="fas fa-sun"></i> {% trans 'Light' %}</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="dark"><i class="fas fa-moon"></i> {% trans 'Dark' %}</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="auto"><i class="fas fa-circle-half-stroke"></i> {% trans 'Auto' %}</button>
+                                </div>
                             </div>
                         </div>
                     </div>

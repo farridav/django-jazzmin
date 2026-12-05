@@ -32,6 +32,7 @@ JAZZMIN_UI_TWEAKS = {
     "footer_fixed": True,                     # keep the footer in view
     "sidebar_nav_child_indent": True,         # indent child menu items
     "sidebar_nav_compact_style": True,        # tighter sidebar menu
+    "compact_mode": True,                     # denser layout: AdminLTE's compact mode and a 14px base font
     "body_small_text": True,                  # also navbar_, footer_, brand_ and sidebar_nav_small_text
     "no_navbar_border": True,
     "actions_sticky_top": True,               # keep the change form's save buttons in view
@@ -45,10 +46,16 @@ A light navbar or sidebar follows the visitor's light/dark mode, so it stays rea
 With the ui customiser enabled (see above), you can try out different bootswatch themes, and combine the theme with our
 other UI tweaks.
 
+Each Bootswatch theme is a complete Bootstrap design, so it brings its own fonts, sizes and spacing as well as its
+colours. That's on purpose: Lux and Sketchy, say, are meant to look quite different from the default.
+
 ### Color scheme (light / dark)
 
-Any Bootswatch theme can be shown in light or dark. Jazzmin sets Bootstrap’s `data-bs-theme` on the `<html>` element
-to `"light"` or `"dark"`, so the same theme adapts to the chosen color scheme.
+The light Bootswatch themes, and the default, can be shown in light or dark. Jazzmin sets Bootstrap’s `data-bs-theme`
+on the `<html>` element to `"light"` or `"dark"`, so the same theme adapts to the chosen color scheme.
+
+The dark themes (Cyborg, Darkly, Slate, Solar, Superhero and Vapor) are dark designs, and Bootswatch only gives them
+dark colours for the page itself, so jazzmin always shows them in dark mode and hides the Light / Dark / Auto buttons.
 
 - **`default_theme_mode`** in `JAZZMIN_UI_TWEAKS`: `"light"`, `"dark"`, or `"auto"`. With `"auto"`, the scheme follows
   the system preference (`prefers-color-scheme`). Default is `"light"`.

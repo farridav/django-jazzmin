@@ -1,11 +1,26 @@
 /** Django-specific fixes for AdminLTE v4 / Bootstrap 5 UI **/
 
 /* ============================================================================
-   BASE FONT SIZE - Match AdminLTE v3 sizing (0.875rem / 14px)
-   AdminLTE v4 defaults to 1rem (16px) which is too large for an admin UI.
+   COMPACT MODE - the compact_mode UI tweak: AdminLTE's compact-mode, plus AdminLTE 3's 14px base font
    ========================================================================== */
-:root {
+.compact-mode {
     --bs-body-font-size: 0.875rem;
+}
+
+/* Bootswatch themes give .navbar link colours for a light background, and Bootstrap only swaps them on a navbar
+   marked dark itself, so a navbar that follows the page's mode gets Bootstrap's dark navbar colours in dark mode */
+[data-bs-theme="dark"] .app-header:not([data-bs-theme]) {
+    --bs-navbar-color: rgba(255, 255, 255, 0.55);
+    --bs-navbar-hover-color: rgba(255, 255, 255, 0.75);
+    --bs-navbar-disabled-color: rgba(255, 255, 255, 0.25);
+    --bs-navbar-active-color: #fff;
+    --bs-navbar-brand-color: #fff;
+    --bs-navbar-brand-hover-color: #fff;
+}
+
+/* A dark Bootswatch theme is always dark, so the light/dark choice doesn't apply */
+[data-lte-color-mode="off"] #jazzy-colour-mode {
+    display: none;
 }
 
 /* ============================================================================
