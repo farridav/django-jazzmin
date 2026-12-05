@@ -143,6 +143,25 @@ def test_dashboard(admin_client: Client) -> None:
 
 
 @pytest.mark.django_db
+def test_dashboard_counts(client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    The dashboard shows record counts for the dashboard_counts models the user can view, and skips unknown models
+    """
+    custom_jazzmin_settings.dashboard_counts = ["books.Book", "auth.user", "books.nonsense"]
+    BookFactory.create_batch(3)
+    user = UserFactory.create(is_staff=True, permissions=["books.view_book"])
+    client.force_login(user)
+
+    soup = BeautifulSoup(client.get(reverse("admin:index")).content, "html.parser")
+
+    counts = [
+        (as_tag(box.select_one(".info-box-text")).text, as_tag(box.select_one(".info-box-number")).text)
+        for box in soup.select(".info-box")
+    ]
+    assert counts == [("Books", "3")]
+
+
+@pytest.mark.django_db
 def test_detail(admin_client: Client) -> None:
     """
     We can render the detail view, and saving the form as rendered changes our object

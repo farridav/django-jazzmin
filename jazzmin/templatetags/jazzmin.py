@@ -46,6 +46,8 @@ from ..utils import (
     MenuItem,
     get_admin_url,
     get_filter_id,
+    get_model_meta,
+    get_view_permissions,
     has_fieldsets_check,
     order_with_respect_to,
 )
@@ -116,6 +118,39 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[MenuI
     else:
         menu = resolve_menu(options.side_menu, request)
     return render_menu(menu, user, request, options, known_models=listed)
+
+
+class DashboardCount(TypedDict):
+    name: str
+    count: int
+    url: str
+    icon: str
+
+
+@register.simple_tag(takes_context=True)
+def get_dashboard_counts(context: Context) -> list[DashboardCount]:
+    """
+    Record counts for the models in the dashboard_counts setting, leaving out any the user can't view
+    """
+    user = context.get("user")
+    options = get_settings()
+    if not user or not options.dashboard_counts:
+        return []
+    viewable = get_view_permissions(user)
+    counts: list[DashboardCount] = []
+    for model_str in options.dashboard_counts:
+        opts = get_model_meta(model_str)
+        if opts is None or f"{opts.app_label}.{opts.model_name}" not in viewable:
+            continue
+        counts.append(
+            {
+                "name": capfirst(str(opts.verbose_name_plural)),
+                "count": opts.model._default_manager.count(),
+                "url": get_admin_url(model_str),
+                "icon": options.icons.get(model_str, options.default_icon_children),
+            }
+        )
+    return counts
 
 
 @register.simple_tag(takes_context=True)
