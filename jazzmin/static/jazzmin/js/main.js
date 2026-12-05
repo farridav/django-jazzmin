@@ -50,9 +50,24 @@ django.jQuery = django.jQuery || jQuery;
         });
     }
 
+    // Change forms are laid out on the server, so the chosen layout goes in a cookie and the page reloads
+    function initChangeformChooser() {
+        const select = document.getElementById('jazzmin-changeform-select');
+        if (!select) {
+            return;
+        }
+        const saved = document.cookie.match(/(?:^|; )jazzmin_changeform_format=([^;]*)/);
+        select.value = saved ? saved[1] : '';
+        select.addEventListener('change', function () {
+            document.cookie = 'jazzmin_changeform_format=' + select.value + '; path=/; SameSite=Lax' + (select.value ? '' : '; max-age=0');
+            location.reload();
+        });
+    }
+
     $(document).ready(function () {
         // Theme chooser (navbar dropdown)
         initThemeChooser();
+        initChangeformChooser();
 
         // Add minimal changelist styling to templates that we have been unable to override (e.g MPTT)
         // Needs to be here and not in change_list.js because this is the only JS we are guaranteed to run

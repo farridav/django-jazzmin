@@ -405,11 +405,11 @@ def remove_lang(url: str, language_code: str) -> str:
 register.filter("pformat", pprint.pformat)
 
 
-@register.simple_tag
-def get_changeform_template(adminform: AdminForm) -> str:
+@register.simple_tag(takes_context=True)
+def get_changeform_template(context: Context, adminform: AdminForm) -> str:
     """
     Go get the correct change form template based on the modeladmin being used,
-    the default template, or the overridden one for this modeladmin
+    the default template, the overridden one for this modeladmin, or the layout picked in the theme chooser
     """
     options = get_settings()
     has_fieldsets = has_fieldsets_check(adminform)
@@ -424,6 +424,9 @@ def get_changeform_template(adminform: AdminForm) -> str:
     changeform_format = options.changeform_format
     if model_name in options.changeform_format_overrides:
         changeform_format = options.changeform_format_overrides[model_name]
+    request = context.get("request")
+    if request and options.show_theme_chooser:
+        changeform_format = request.COOKIES.get("jazzmin_changeform_format") or changeform_format
 
     if not has_fieldsets and not has_inlines:
         return CHANGEFORM_TEMPLATES["single"]

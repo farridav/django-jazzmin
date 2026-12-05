@@ -135,7 +135,7 @@ class Settings:
     use_google_fonts_cdn: bool = False
     # Whether to show the UI customizer on the sidebar
     show_ui_builder: bool = False
-    # Whether to show the theme chooser dropdown in the top navbar
+    # Whether to show the theme chooser dropdown in the top navbar, which also lets visitors pick a change form layout
     show_theme_chooser: bool = False
     ###############
     # Change view #

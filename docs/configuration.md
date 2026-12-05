@@ -149,7 +149,7 @@ JAZZMIN_SETTINGS = {
     "use_google_fonts_cdn": False,
     # Whether to show the UI customizer on the sidebar
     "show_ui_builder": False,
-    # Whether to show the theme chooser dropdown in the top navbar
+    # Whether to show the theme chooser dropdown in the top navbar, which also lets visitors pick a change form layout
     "show_theme_chooser": False,
 
     ###############
@@ -190,6 +190,8 @@ Will use `horizontal_tabs` throughout the admin, but use the `collapsible` templ
 The default style is horizontal tabs, *unless* you have no fieldsets and no inlines, in which case you will get the basic single form
 rendered out, See [Django docs on fieldset](https://docs.djangoproject.com/en/dev/ref/contrib/admin/#django.contrib.admin.ModelAdmin.fieldsets)
 on how to add fieldsets to your admin classes.
+
+With `show_theme_chooser` on, visitors can pick a layout for themselves from the theme chooser in the navbar. Their pick is kept in a cookie and applies to every change form.
 
 See below for the different styles:
 
