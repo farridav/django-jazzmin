@@ -56,10 +56,6 @@
         // Ensure all raw_id_fields have the search icon in them
         $('.related-lookup').append('<i class="fa fa-search"></i>')
 
-        // Allow for styling of selects
-        const noSelect2 = '.empty-form select, .select2-hidden-accessible, .selectfilter, .selector-available select, .selector-chosen select, select[data-autocomplete-light-function=select2]'
-        $('.actions select').not(noSelect2).addClass('form-control').select2({ width: 'element' });
-
         searchFilters();
     });
 

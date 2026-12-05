@@ -1,23 +1,26 @@
-{% load jazzmin %}
-{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+{% load i18n %}
 
 {% if show %}
-<div class="col-12 pb-4" id="change-list-date-hierarchy">
-    <div class="btn-group date-hierarchy text-sm">
+<nav class="col-12 pb-4" id="change-list-date-hierarchy" aria-label="{% trans 'Date hierarchy' %}">
+    <ul class="nav nav-pills date-hierarchy">
         {% block date-hierarchy-toplinks %}
             {% block date-hierarchy-back %}
                 {% if back %}
-                    <a class="btn {{ jazzmin_ui.button_classes.secondary }}" href="{{ back.link }}">&lsaquo; {{ back.title }}</a>
+                    <li class="nav-item"><a class="nav-link" href="{{ back.link }}">&lsaquo; {{ back.title }}</a></li>
                 {% endif %}
             {% endblock %}
             {% block date-hierarchy-choices %}
                 {% for choice in choices %}
-                    <a {% if choice.link %}href="{{ choice.link }}" class="btn {{ jazzmin_ui.button_classes.primary }}"{% else %}class="btn {{ jazzmin_ui.button_classes.primary }} active"{% endif %}>
-                        {{ choice.title }}
-                    </a>
+                    <li class="nav-item">
+                        {% if choice.link %}
+                            <a class="nav-link" href="{{ choice.link }}">{{ choice.title }}</a>
+                        {% else %}
+                            <span class="nav-link active" aria-current="page">{{ choice.title }}</span>
+                        {% endif %}
+                    </li>
                 {% endfor %}
             {% endblock %}
         {% endblock %}
-    </div>
-</div>
+    </ul>
+</nav>
 {% endif %}

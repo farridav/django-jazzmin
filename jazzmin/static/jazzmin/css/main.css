@@ -187,9 +187,8 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
 }
 
 /* Inline selects (action bars) should not be full width */
-.actions select {
+.actions select:not(.form-select) {
     width: auto;
-    display: inline-block;
 }
 
 
@@ -501,11 +500,6 @@ ol.breadcrumbs li + li::before {
 .popup .app-main {
     margin-inline-start: 0;
     padding-top: 20px;
-}
-
-.jazzy-search-input {
-    width: auto;
-    min-width: 250px;
 }
 
 div.actions span.clear {

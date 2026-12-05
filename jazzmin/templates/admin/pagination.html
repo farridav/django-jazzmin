@@ -1,27 +1,23 @@
 {% load admin_list jazzmin i18n %}
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
-<div class="col-5">
-    <div role="status" aria-live="polite">
+<div class="card-footer d-flex flex-wrap align-items-center gap-2">
+    <span role="status" aria-live="polite">
         {{ cl.result_count }}
         {% if cl.result_count == 1 %}
             {{ cl.opts.verbose_name }}
         {% else %}
             {{ cl.opts.verbose_name_plural }}
         {% endif %}
-
-        {% if show_all_url %}&nbsp;&nbsp;
-            <a href="{{ show_all_url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.secondary }}">{% trans 'Show all' %}</a>
-        {% endif %}
-        {% if cl.formset and cl.result_count %}
-            <input type="submit" name="_save" class="btn btn-sm {{ jazzmin_ui.button_classes.success }}" value="{% trans 'Save' %}">
-        {% endif %}
-    </div>
-</div>
-
-<div class="col-7">
-    <ul class="pagination pagination-sm m-0 float-end">
-        {% if pagination_required %}
+    </span>
+    {% if show_all_url %}
+        <a href="{{ show_all_url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.secondary }}">{% trans 'Show all' %}</a>
+    {% endif %}
+    {% if cl.formset and cl.result_count %}
+        <input type="submit" name="_save" class="btn btn-sm {{ jazzmin_ui.button_classes.success }}" value="{% trans 'Save' %}">
+    {% endif %}
+    {% if pagination_required %}
+        <ul class="pagination pagination-sm m-0 ms-auto">
             <li class="page-item{% if cl.page_num <= 1 %} disabled{% endif %}">
                 <a class="page-link" href="{% if cl.page_num > 1 %}{% jazzmin_page_url cl cl.page_num|add:-1 %}{% else %}#{% endif %}" aria-label="{% trans 'Previous' %}">«</a>
             </li>
@@ -37,6 +33,6 @@
             <li class="page-item{% if cl.page_num >= cl.paginator.num_pages %} disabled{% endif %}">
                 <a class="page-link" href="{% if cl.page_num < cl.paginator.num_pages %}{% jazzmin_page_url cl cl.page_num|add:1 %}{% else %}#{% endif %}" aria-label="{% trans 'Next' %}">»</a>
             </li>
-        {% endif %}
-    </ul>
+        </ul>
+    {% endif %}
 </div>

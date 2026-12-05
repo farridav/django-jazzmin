@@ -355,12 +355,13 @@ def test_change_form_actions(admin_client: Client) -> None:
 @pytest.mark.django_db
 def test_list_search_box_is_well_formed(admin_client: Client) -> None:
     """
-    The search box only carries its own attributes, with no stray quote when there is no search_help_text
+    The search box only carries its own attributes, falling back to a "Search" placeholder without search_help_text
     """
     response = admin_client.get(reverse("admin:books_book_changelist"))
     searchbar = as_tag(BeautifulSoup(response.content, "html.parser").find(id="searchbar"))
 
-    assert set(searchbar.attrs) == {"class", "type", "name", "value", "id"}
+    assert set(searchbar.attrs) == {"class", "type", "name", "value", "id", "placeholder", "aria-label"}
+    assert searchbar["placeholder"] == "Search"
 
 
 @pytest.mark.django_db
