@@ -1,6 +1,7 @@
 import pytest
 from bs4 import BeautifulSoup
 from django.test import Client
+from django.urls import reverse
 
 # import-export's plain export page and filer's listing and new-folder pages leave context unset that their own
 # templates read, which Django renders as empty
@@ -31,6 +32,26 @@ def test_third_party_pages_render_inside_jazzmin(
     Each third-party app's admin pages render with jazzmin's sidebar
     """
     response = admin_client.get(third_party_urls[page], follow=True)
+
+    assert response.status_code == 200
+    assert BeautifulSoup(response.content, "html.parser").find(id="jazzy-sidebar")
+
+
+@pytest.mark.django_db
+@pytest.mark.ignore_template_errors  # the export page leaves export_url unset, as in UPSTREAM_GAPS
+def test_import_export_buttons_on_changelist(admin_client: Client) -> None:
+    """
+    A changelist with import and export enabled shows both buttons, and the export page loads
+    """
+    soup = BeautifulSoup(
+        admin_client.get(reverse("admin:extras_exportablepublisher_changelist")).content, "html.parser"
+    )
+    links = {str(a["href"]) for a in soup.select(".object-tools a") if a.get("href")}
+
+    assert reverse("admin:extras_exportablepublisher_import") in links
+    assert any(href.startswith(reverse("admin:extras_exportablepublisher_export")) for href in links)
+
+    response = admin_client.get(reverse("admin:extras_exportablepublisher_export"))
 
     assert response.status_code == 200
     assert BeautifulSoup(response.content, "html.parser").find(id="jazzy-sidebar")

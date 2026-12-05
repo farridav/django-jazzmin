@@ -15,7 +15,7 @@ from jazzmin.settings import Settings
 
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Publisher
-from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, UserFactory
+from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, GenreFactory, UserFactory
 
 pytestmark = pytest.mark.browser
 
@@ -440,3 +440,103 @@ def test_pages_obey_a_strict_content_security_policy(
     violations["login"] = page.evaluate("window.__cspViolations")
 
     assert {url: found for url, found in violations.items() if found} == {}
+
+
+def test_tabular_inline_add_another_and_remove(visit: Callable[[str], Page]) -> None:
+    """
+    "Add another" on a tabular inline adds a visible empty row, and its remove control takes it away again
+    """
+    author = AuthorFactory.create()
+    page = visit(reverse("admin:books_author_change", args=(author.pk,)))
+    total = page.locator("#id_book_set-TOTAL_FORMS")
+
+    page.locator("#jazzy-tabs a", has_text="Books").click()
+    expect(total).to_have_value("3")
+    page.locator("#book_set-group .add-row a").click()
+
+    expect(total).to_have_value("4")
+    new_row = page.locator("#book_set-3")
+    expect(new_row).to_be_visible()
+    expect(new_row.locator("#id_book_set-3-title")).to_be_editable()
+    new_row.locator("#id_book_set-3-title").fill("A new title")
+    new_row.locator("a.inline-deletelink").click()
+
+    expect(page.locator("#book_set-3")).to_have_count(0)
+    expect(total).to_have_value("3")
+
+
+def test_stacked_inline_add_another_and_remove(visit: Callable[[str], Page], book: Book) -> None:
+    """
+    "Add another" on a stacked inline adds a visible empty form, and its remove control takes it away again
+    """
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+    total = page.locator("#id_bookloan_set-TOTAL_FORMS")
+
+    page.locator("#jazzy-tabs a", has_text="Book loans").click()
+    expect(total).to_have_value("1")
+    page.locator("#bookloan_set-group .add-row a").click()
+
+    expect(total).to_have_value("2")
+    new_form = page.locator("#bookloan_set-1")
+    expect(new_form).to_be_visible()
+    expect(new_form.locator("#id_bookloan_set-1-imprint")).to_be_editable()
+    new_form.locator("#id_bookloan_set-1-imprint").fill("Penguin")
+    new_form.locator("a.inline-deletelink").click()
+
+    expect(page.locator("#bookloan_set-1")).to_have_count(0)
+    expect(total).to_have_value("1")
+
+
+def test_date_shortcuts_fill_the_field(visit: Callable[[str], Page]) -> None:
+    """
+    The date field's "Today" shortcut and calendar popup both fill it
+    """
+    page = visit(reverse("admin:books_author_add"))
+    born = page.locator("#id_date_of_birth")
+
+    page.locator(".datetimeshortcuts a", has_text="Today").first.click()
+    expect(born).not_to_have_value("")
+
+    born.fill("")
+    page.locator(".datetimeshortcuts .date-icon").first.click()
+    calendar = page.locator("#calendarbox0")
+    expect(calendar).to_be_visible()
+    calendar.locator("tbody a").first.click()
+
+    expect(calendar).to_be_hidden()
+    expect(born).to_have_value(re.compile(r"^\d{4}-\d{2}-01$"))
+
+
+def test_time_shortcut_fills_the_field(visit: Callable[[str], Page], book: Book) -> None:
+    """
+    The time field's "Now" shortcut fills it
+    """
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+    page.locator("#jazzy-tabs a", has_text="Book loans").click()
+    loan_time = page.locator("#id_bookloan_set-0-loan_start_1")
+
+    expect(loan_time).to_have_value("")
+    page.locator("#bookloan_set-0 .datetimeshortcuts a", has_text="Now").click()
+
+    expect(loan_time).to_have_value(re.compile(r"^\d{2}:\d{2}:\d{2}$"))
+
+
+def test_autocomplete_field_selects_and_saves(visit: Callable[[str], Page], book: Book) -> None:
+    """
+    Typing in an autocomplete field finds the matching object, choosing it selects it, and it persists on save
+    """
+    genre = GenreFactory.create(name="Zymurgy")
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+    page.locator("#jazzy-tabs a", has_text="other").click()
+
+    page.locator("#id_genre + .select2-container").click()
+    page.locator(".select2-search__field").fill("Zymu")
+    option = page.locator(".select2-results__option", has_text="Zymurgy")
+    expect(option).to_have_count(1)
+    option.click()
+
+    expect(page.locator("#id_genre option:checked", has_text="Zymurgy")).to_have_count(1)
+    page.locator("input[name=_continue]").first.click()
+
+    expect(page.locator(".alert-success")).to_be_visible()
+    assert book.genre.filter(pk=genre.pk).exists()

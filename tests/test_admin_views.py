@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 import django
 import pytest
@@ -8,12 +9,13 @@ from django.contrib.auth.models import User
 from django.core import mail
 from django.test import Client
 from django.urls import reverse
+from django.utils import translation
 from pytest_django.fixtures import Settings as DjangoSettings
 
 from jazzmin.settings import Settings
 
 from .test_app.library.books.models import Book
-from .test_app.library.factories import BookFactory, BookLoanFactory
+from .test_app.library.factories import BookFactory, BookLoanFactory, UserFactory
 from .utils import as_tag, form_data, templates_used
 
 
@@ -409,3 +411,271 @@ def test_search_show_all_link_keeps_facets(admin_client: Client) -> None:
     soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
 
     assert as_tag(soup.find("a", string=re.compile(r"total|Show all")))["href"] == "?_facets"
+
+
+@pytest.mark.django_db
+def test_app_index_lists_models_with_links(admin_client: Client) -> None:
+    """
+    An app's index page lists its models, each linking to its changelist
+    """
+    response = admin_client.get(reverse("admin:app_list", args=("books",)))
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    assert response.status_code == 200
+    assert "admin/app_index.html" in templates_used(response)
+    assert as_tag(soup.find(id="jazzy-sidebar"))
+    links = {a["href"] for a in soup.select(".app-content table a") if a.get("href")}
+    assert {
+        reverse("admin:books_author_changelist"),
+        reverse("admin:books_book_changelist"),
+        reverse("admin:books_genre_changelist"),
+    } <= links
+
+
+@pytest.mark.django_db
+def test_user_add_form_creates_user(admin_client: Client) -> None:
+    """
+    The user add form renders in jazzmin's layout, and posting a username and password creates the user and lands on
+    their change page
+    """
+    url = reverse("admin:auth_user_add")
+
+    response = admin_client.get(url)
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    assert response.status_code == 200
+    assert "admin/auth/user/add_form.html" in templates_used(response)
+    assert as_tag(soup.find(id="jazzy-sidebar"))
+    assert "First, enter a username and password" in as_tag(soup.find(id="user_form")).text
+
+    response = admin_client.post(
+        url, data={"username": "newreader", "password1": "PickleRick123!!", "password2": "PickleRick123!!"}
+    )
+
+    user = User.objects.get(username="newreader")
+    assert response["Location"] == reverse("admin:auth_user_change", args=(user.pk,))
+
+
+@pytest.mark.django_db
+def test_bulk_delete_action(admin_client: Client) -> None:
+    """
+    The delete action asks for confirmation listing the selected objects, and deletes them once confirmed
+    """
+    books = BookFactory.create_batch(3)
+    keep = BookFactory.create()
+    url = reverse("admin:books_book_changelist")
+    selected = [str(b.pk) for b in books]
+
+    response = admin_client.post(url, data={"action": "delete_selected", "_selected_action": selected})
+
+    assert response.status_code == 200
+    assert "admin/delete_selected_confirmation.html" in templates_used(response)
+    page = response.content.decode()
+    for book in books:
+        assert book.title in page
+    assert Book.objects.count() == 4
+
+    response = admin_client.post(
+        url, data={"action": "delete_selected", "_selected_action": selected, "post": "yes"}, follow=True
+    )
+
+    assert response.resolver_match.url_name == "books_book_changelist"
+    assert list(Book.objects.all()) == [keep]
+
+
+@pytest.mark.django_db
+@pytest.mark.ignore_template_errors  # admindocs views don't set request.current_app, which the user menu defaults
+@pytest.mark.parametrize(
+    "url_name,kwargs",
+    [
+        ("django-admindocs-docroot", {}),
+        ("django-admindocs-bookmarklets", {}),
+        ("django-admindocs-tags", {}),
+        ("django-admindocs-filters", {}),
+        ("django-admindocs-views-index", {}),
+        ("django-admindocs-views-detail", {"view": "django.contrib.admin.sites.index"}),
+        ("django-admindocs-models-index", {}),
+        ("django-admindocs-models-detail", {"app_label": "books", "model_name": "book"}),
+        ("django-admindocs-templates", {"template": "admin/base.html"}),
+    ],
+)
+def test_admin_docs_pages_render_inside_jazzmin(admin_client: Client, url_name: str, kwargs: dict[str, str]) -> None:
+    """
+    Every admin documentation page renders in jazzmin's layout, including the please-install-docutils page when
+    docutils is missing
+    """
+    response = admin_client.get(reverse(url_name, kwargs=kwargs))
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    assert response.status_code == 200
+    assert as_tag(soup.find(id="jazzy-sidebar"))
+    assert "admin-docs" in as_tag(soup.body)["class"]
+    assert soup.select_one("#content-main .card-body")
+
+
+@pytest.mark.django_db
+def test_add_book_save_buttons(admin_client: Client) -> None:
+    """
+    Saving a new book lands on the changelist with a success message, save and add another returns to the add form,
+    and save and continue lands on the new book's change page
+    """
+    url = reverse("admin:books_book_add")
+    existing = BookFactory.create()
+    author, library, genre = existing.author, existing.library, existing.genre.first()
+    assert author and genre
+    existing.delete()
+
+    def book_data(title: str, button: str) -> dict[str, str | list[str]]:
+        data = form_data(admin_client.get(url), "book_form")
+        data.update(
+            title=title,
+            author=str(author.pk),
+            library=str(library.pk),
+            genre=[str(genre.pk)],
+            summary="A summary",
+            isbn="9780123456472",
+            published_on="1999-01-01",
+            pages="100",
+        )
+        data[button] = "Save"
+        return data
+
+    response = admin_client.post(url, data=book_data("Plain", "_save"), follow=True)
+    assert response.resolver_match.url_name == "books_book_changelist"
+    assert BeautifulSoup(response.content, "html.parser").select(".alert-success")
+
+    response = admin_client.post(url, data=book_data("Another", "_addanother"))
+    assert response["Location"] == url
+
+    response = admin_client.post(url, data=book_data("Continued", "_continue"))
+    assert response["Location"] == reverse("admin:books_book_change", args=(Book.objects.get(title="Continued").pk,))
+    assert Book.objects.count() == 3
+
+
+@pytest.mark.django_db
+def test_list_editable_saves_from_changelist(admin_client: Client) -> None:
+    """
+    Editing a list_editable column on the changelist and saving persists the change
+    """
+    book = BookFactory.create()
+    url = reverse("admin:books_book_changelist")
+
+    soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    assert as_tag(soup.find("input", attrs={"name": "form-0-title"}))["value"] == book.title
+
+    data = form_data(admin_client.get(url), "changelist-form")
+    data.update({"form-0-title": "Edited in the list", "_save": "Save"})
+    response = admin_client.post(url, data=data, follow=True)
+
+    book.refresh_from_db()
+    assert book.title == "Edited in the list"
+    assert BeautifulSoup(response.content, "html.parser").select(".alert-success")
+
+
+@pytest.mark.django_db
+def test_date_hierarchy_filters_rows(admin_client: Client) -> None:
+    """
+    The date hierarchy filters the changelist to the chosen year and month, and links down to the next level
+    """
+    BookFactory.create(published_on=date(1990, 3, 5), title="March nineties")
+    BookFactory.create(published_on=date(1990, 7, 5), title="July nineties")
+    BookFactory.create(published_on=date(1980, 3, 5), title="March eighties")
+    url = reverse("admin:books_book_changelist")
+
+    soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    years = {a["href"] for a in soup.select("a[href*='published_on__year']")}
+    assert {"?published_on__year=1990", "?published_on__year=1980"} <= years
+
+    soup = BeautifulSoup(admin_client.get(url + "?published_on__year=1990").content, "html.parser")
+    assert {a.text.strip() for a in soup.select("#result_list tbody th a") if a.text.strip().endswith("nineties")} == {
+        "March nineties",
+        "July nineties",
+    }
+    months = {a["href"] for a in soup.select("a[href*='published_on__month']")}
+    assert "?published_on__month=3&published_on__year=1990" in months
+
+    soup = BeautifulSoup(
+        admin_client.get(url + "?published_on__month=3&published_on__year=1990").content, "html.parser"
+    )
+    titles = [a.text.strip() for a in soup.select("#result_list tbody th a")]
+    assert titles == ["March nineties"]
+    assert soup.select("a[href*='published_on__day']")
+
+
+@pytest.mark.django_db
+def test_navbar_search_finds_users(admin_client: Client) -> None:
+    """
+    Searching from the navbar lands on the user changelist, filtered by the search term
+    """
+    UserFactory.create(username="findable")
+    UserFactory.create(username="other")
+    soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
+    form = as_tag(soup.select_one(f"#jazzy-navbar form[action='{reverse('admin:auth_user_changelist')}']"))
+    field = as_tag(form.find("input", attrs={"type": "search"}))
+
+    response = admin_client.get(str(form["action"]), data={str(field["name"]): "findable"})
+    page = BeautifulSoup(response.content, "html.parser")
+
+    assert response.resolver_match.url_name == "auth_user_changelist"
+    assert [a.text for a in page.select("#result_list tbody th a")] == ["findable"]
+
+
+@pytest.mark.django_db
+def test_language_chooser_switches_language(admin_client: Client) -> None:
+    """
+    Picking a language in the navbar chooser switches the language of the admin pages that follow
+    """
+    url = reverse("admin:index")
+    soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    assert as_tag(soup.html)["lang"] == "en"
+    form = as_tag(soup.select_one("#jazzy-languagemenu form"))
+    assert form["action"] == reverse("set_language")
+    next_url = as_tag(form.find("input", attrs={"name": "next"}))["value"]
+
+    # The request leaves the thread's active language switched, so put it back for the tests that follow
+    with translation.override("en"):
+        response = admin_client.post(str(form["action"]), data={"next": next_url, "language": "fr"}, follow=True)
+        soup = BeautifulSoup(response.content, "html.parser")
+
+        assert response.redirect_chain[-1][0] == "/fr/admin/"
+        assert as_tag(soup.html)["lang"] == "fr"
+        assert as_tag(soup.select_one("#jazzy-languagemenu button.active"))["lang"] == "fr"
+
+
+@pytest.mark.django_db
+def test_show_sidebar_off_removes_sidebar(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    Turning show_sidebar off leaves the page without a sidebar
+    """
+    url = reverse("admin:index")
+    assert BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzy-sidebar")
+
+    custom_jazzmin_settings.show_sidebar = False
+    soup = BeautifulSoup(admin_client.get(url).content, "html.parser")
+
+    assert soup.find(id="jazzy-sidebar") is None
+    assert "no-sidebar" in as_tag(soup.body)["class"]
+
+
+@pytest.mark.django_db
+def test_custom_css_and_js_are_linked(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    custom_css and custom_js appear as a stylesheet link and a script tag
+    """
+    custom_jazzmin_settings.custom_css = "books/css/custom.css"
+    custom_jazzmin_settings.custom_js = "books/js/custom.js"
+    soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
+
+    assert soup.find("link", rel="stylesheet", href="/static/books/css/custom.css")
+    assert soup.find("script", src="/static/books/js/custom.js")
+
+
+@pytest.mark.django_db
+def test_welcome_sign_shows_on_login(client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    The welcome sign text is shown on the login page
+    """
+    custom_jazzmin_settings.welcome_sign = "Shh, books sleeping"
+    soup = BeautifulSoup(client.get(reverse("admin:login")).content, "html.parser")
+
+    assert as_tag(soup.select_one(".login-box-msg")).text.strip() == "Shh, books sleeping"
