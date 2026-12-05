@@ -5,50 +5,23 @@ django.jQuery = django.jQuery || jQuery;
 (function($) {
     'use strict';
 
-    function setCookie(key, value) {
-        document.cookie = key + '=' + value + ';max-age=31536000;SameSite=Strict;path=/';
-    }
-
-    function getCookie(key) {
-        const keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-        return keyValue ? keyValue[2] : null;
-    }
-
-    function handleMenu() {
-        $('[data-lte-toggle=sidebar]').on('click', function () {
-            const menuClosed = getCookie('jazzy_menu') === 'closed';
-            if (!menuClosed) {
-                setCookie('jazzy_menu', 'closed');
-            } else {
-                setCookie('jazzy_menu', 'open');
-            }
-        });
-    }
-
-
     function setActiveLinks() {
         /*
-         Set the currently active menu item based on the current url, or failing that, find the parent
-         item from the breadcrumbs
+         Mark the link to the current url, or failing that the last breadcrumb, and open the groups above it. This runs
+         before DOMContentLoaded, so AdminLTE's Treeview finds menu-open and sets aria-expanded itself.
          */
-        const url = window.location.pathname;
-        const $breadcrumb = $('.breadcrumb a').last();
-        const $link = $('a[href="' + CSS.escape(url) + '"]');
-        const $parent_link = $('a[href="' + CSS.escape($breadcrumb.attr('href') || '') + '"]');
+        const breadcrumb = $('.breadcrumb a').last().attr('href') || '';
+        let $link = $('a[href="' + CSS.escape(window.location.pathname) + '"]');
+        if (!$link.length) {
+            $link = $('a[href="' + CSS.escape(breadcrumb) + '"]');
+        }
 
-        if ($link.length) {
-            $link.addClass('active');
-        } else if ($parent_link.length) {
-            $parent_link.addClass('active');
-        };
+        $link.addClass('active');
+        $link.filter('.nav-link').attr('aria-current', 'page');
+        $link.filter('.nav-link').parents('li.nav-item:has(> .nav-treeview)').addClass('menu-open');
+    }
 
-        const $a_active = $('a.nav-link.active');
-        const $main_li_parent = $a_active.parents('li.nav-item.has-treeview');
-        const $ul_child = $main_li_parent.children('ul');
-
-        $ul_child.show();
-        $main_li_parent.addClass('menu-is-opening menu-open');
-    };
+    setActiveLinks();
 
     function initThemeChooser() {
         const $themeSelect = $('#jazzmin-theme-select');
@@ -66,14 +39,7 @@ django.jQuery = django.jQuery || jQuery;
         // Theme switching — #jazzmin-theme link is always present in the DOM
         $themeSelect.on('change', function () {
             const newTheme = $(this).val();
-            const $themeCSS = $('#jazzmin-theme');
-            const url = JSON.parse($('#jazzmin-theme-urls').text())[newTheme];
-
-            if (url) {
-                $themeCSS.attr('href', url);
-            } else {
-                $themeCSS.removeAttr('href');
-            }
+            window.jazzminSetTheme(newTheme);
 
             $('body').removeClass(function (index, className) {
                 return (className.match(/(^|\s)theme-\S+/g) || []).join(' ');
@@ -84,12 +50,6 @@ django.jQuery = django.jQuery || jQuery;
     }
 
     $(document).ready(function () {
-        // Set active status on links
-        setActiveLinks()
-
-        // When we use the menu, store its state in a cookie to preserve it
-        handleMenu();
-
         // Theme chooser (navbar dropdown)
         initThemeChooser();
 

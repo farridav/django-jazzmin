@@ -159,7 +159,6 @@ def test_user_menu(admin_user: User, client: Client, custom_jazzmin_settings: Se
 
     assert parse_usermenu(response) == [
         {"link": "/en/admin/password_change/", "name": "Change password"},
-        {"link": "/en/admin/logout/", "name": "Log out"},
         {"link": "/en/admin/", "name": "Home"},
         {
             "link": "https://github.com/farridav/django-jazzmin/issues",
@@ -170,6 +169,7 @@ def test_user_menu(admin_user: User, client: Client, custom_jazzmin_settings: Se
             "link": f"/en/admin/auth/user/{admin_user.pk}/change/",
             "name": "See Profile",
         },
+        {"link": "/en/admin/logout/", "name": "Log out"},
     ]
 
 
@@ -317,5 +317,5 @@ def test_app_in_the_user_menu_is_a_section_of_its_models(
     soup = BeautifulSoup(admin_client.get(reverse("admin:index")).content, "html.parser")
 
     user_menu = as_tag(soup.select_one("#jazzy-usermenu"))
-    assert [h.text for h in user_menu.select(".dropdown-header")] == ["Account", "Books"]
+    assert [h.text for h in user_menu.select(".dropdown-header")] == ["Books"]
     assert user_menu.select_one('a[href="/en/admin/books/book/"]')

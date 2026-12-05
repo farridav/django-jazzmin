@@ -28,7 +28,7 @@
                 {{ opts.verbose_name_plural|capfirst }}
             {% endif %}
         </li>
-        <li class="breadcrumb-item active">
+        <li class="breadcrumb-item active" aria-current="page">
             {% if add %}
                 {% blocktrans with name=opts.verbose_name %}Add {{ name }}{% endblocktrans %}
             {% else %}

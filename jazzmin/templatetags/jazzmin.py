@@ -19,7 +19,6 @@ from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.auth.models import AbstractUser
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models.base import Model
-from django.http import HttpRequest
 from django.template import Context, Library
 from django.template.defaultfilters import capfirst
 from django.template.loader import get_template
@@ -34,6 +33,7 @@ from ..menu import MenuEntry, default_side_menu, render_menu, resolve_menu
 from ..menu import SideMenuApp as SideMenuApp
 from ..settings import (
     CHANGEFORM_TEMPLATES,
+    DARK_THEMES,
     THEMES,
     JsonValue,
     Settings,
@@ -176,13 +176,24 @@ def get_jazzmin_ui_tweaks(context: Context) -> TemplateUITweaks:
     return get_ui_tweaks(clean_ui_builder_tweaks(overrides))
 
 
+class ThemeChooser(TypedDict):
+    # Each Bootswatch theme's stylesheet URL, built file by file so hashed static storages can find every one
+    urls: dict[str, str]
+    dark: list[str]
+    # default_theme_mode, which applies again when a visitor leaves a dark theme
+    mode: str
+
+
 @register.simple_tag
-def get_theme_urls(min_css: str) -> dict[str, str]:
+def get_theme_chooser(min_css: str, mode: str) -> ThemeChooser:
     """
-    Each Bootswatch theme's stylesheet URL, for the theme chooser. Built file by file, so hashed static storages
-    can find every one
+    What the theme chooser needs to switch themes in the browser
     """
-    return {name: static(f"vendor/bootswatch/{name}/bootstrap{min_css}") for name in THEMES if name != "default"}
+    return {
+        "urls": {name: static(f"vendor/bootswatch/{name}/bootstrap{min_css}") for name in THEMES if name != "default"},
+        "dark": sorted(DARK_THEMES),
+        "mode": mode,
+    }
 
 
 @register.simple_tag
@@ -383,17 +394,6 @@ def get_changeform_template(adminform: AdminForm) -> str:
         return CHANGEFORM_TEMPLATES["horizontal_tabs"]
 
     return CHANGEFORM_TEMPLATES[changeform_format]
-
-
-@register.simple_tag
-def sidebar_status(request: HttpRequest) -> str:
-    """
-    Check if our sidebar is open or closed
-    """
-
-    if request.COOKIES.get("jazzy_menu", "") == "closed":
-        return "sidebar-collapse"
-    return ""
 
 
 @register.filter

@@ -43,7 +43,7 @@ def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: DjangoSett
     brand = as_tag(page.select_one(".sidebar-brand"))
     assert "bg-navy" in brand["class"]
     assert brand["data-bs-theme"] == "dark"
-    assert {"nav-indent", "nav-compact"} <= set(as_tag(page.select_one("#jazzy-navigation"))["class"])
+    assert {"nav-indent", "nav-compact"} <= set(as_tag(page.select_one("#navigation"))["class"])
 
 
 @pytest.mark.django_db
@@ -57,6 +57,31 @@ def test_default_tweaks_give_a_dark_sidebar_and_a_header_that_follows_the_colour
     assert not as_tag(page.html).has_attr("data-lte-primary")
     assert not as_tag(page.select_one("#jazzy-navbar")).has_attr("data-bs-theme")
     assert as_tag(page.select_one("#jazzy-sidebar"))["data-bs-theme"] == "dark"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("theme", "dark"), [("cyborg", True), ("flatly", False)])
+def test_dark_bootswatch_themes_are_always_dark(
+    admin_client: Client, settings: DjangoSettings, theme: str, dark: bool
+) -> None:
+    """
+    A dark Bootswatch theme only darkens the page itself, so it forces dark mode and keeps AdminLTE's ColorMode out
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"theme": theme, "default_theme_mode": "light"}
+
+    html = as_tag(render_index(admin_client).html)
+
+    assert html["data-bs-theme"] == ("dark" if dark else "light")
+    assert html.has_attr("data-lte-color-mode") == dark
+
+
+@pytest.mark.django_db
+def test_compact_mode_is_opt_in(admin_client: Client, settings: DjangoSettings) -> None:
+    settings.JAZZMIN_UI_TWEAKS = {}
+    assert "compact-mode" not in as_tag(render_index(admin_client).body)["class"]
+
+    settings.JAZZMIN_UI_TWEAKS = {"compact_mode": True}
+    assert "compact-mode" in as_tag(render_index(admin_client).body)["class"]
 
 
 @pytest.mark.parametrize(

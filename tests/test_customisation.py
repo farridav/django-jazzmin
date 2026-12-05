@@ -38,9 +38,7 @@ def test_update_login_logo(client: Client, custom_jazzmin_settings: Settings) ->
     response = client.get(url)
     soup = BeautifulSoup(response.content, "html.parser")
 
-    assert (
-        as_tag(as_tag(soup.find("div", class_="login-logo")).find("img"))["src"] == "/static/books/img/logo-login.png"
-    )
+    assert as_tag(as_tag(soup.find(class_="login-logo")).find("img"))["src"] == "/static/books/img/logo-login.png"
 
 
 @pytest.mark.django_db

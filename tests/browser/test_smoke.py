@@ -156,9 +156,9 @@ def test_nested_side_menu_opens_to_the_current_page(
 
     page = visit(reverse("admin:loans_bookloan_changelist"))
 
-    link = page.locator('#jazzy-navigation a.nav-link.active[href$="/loans/bookloan/"]')
+    link = page.locator('#navigation a.nav-link.active[href$="/loans/bookloan/"]')
     expect(link).to_be_visible()
-    expect(page.locator("#jazzy-navigation li.menu-open")).to_have_count(2)
+    expect(page.locator("#navigation li.menu-open")).to_have_count(2)
 
 
 def test_sidebar_state_survives_reload(visit: Callable[[str], Page]) -> None:
@@ -177,7 +177,7 @@ def test_sidebar_avatar_is_round(visit: Callable[[str], Page], custom_jazzmin_se
     custom_jazzmin_settings.user_avatar = lambda user: avatar
     page = visit(reverse("admin:index"))
 
-    expect(page.locator(f".user-panel img[src='{avatar}']")).to_have_css("border-radius", "50%")
+    expect(page.locator(f".user-menu .user-image[src='{avatar}']")).to_have_css("border-radius", "50%")
 
 
 def test_navbar_colour_classes_apply(visit: Callable[[str], Page], settings: DjangoSettings) -> None:
@@ -318,19 +318,48 @@ def test_theme_chooser_switches_and_remembers_theme(
     )
 
 
-def test_rtl_sidebar_toggle_hides_the_sidebar(visit: Callable[[str], Page]) -> None:
+def test_choosing_a_dark_theme_switches_to_dark_mode(
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
+) -> None:
+    """
+    Picking a dark Bootswatch theme forces dark mode and hides the light/dark buttons; leaving it restores the
+    visitor's own mode
+    """
+    custom_jazzmin_settings.show_theme_chooser = True
+    page = visit(reverse("admin:index"))
+    html = page.locator("html")
+    expect(html).to_have_attribute("data-bs-theme", "light")
+
+    page.click("#jazzy-navbar [title='Theme']")
+    page.select_option("#jazzmin-theme-select", "cyborg")
+    expect(html).to_have_attribute("data-bs-theme", "dark")
+    expect(page.locator("#jazzy-colour-mode")).to_be_hidden()
+
+    page.reload()
+    expect(html).to_have_attribute("data-bs-theme", "dark")
+
+    page.click("#jazzy-navbar [title='Theme']")
+    page.select_option("#jazzmin-theme-select", "flatly")
+    expect(html).to_have_attribute("data-bs-theme", "light")
+    expect(page.locator("#jazzy-colour-mode")).to_be_visible()
+
+
+def test_rtl_sidebar_toggle_collapses_to_a_rail(visit: Callable[[str], Page]) -> None:
+    """
+    In a right-to-left language the collapsed sidebar shrinks to an icon rail on the right, and the page fills the rest
+    """
     with translation.override("ar"):
         page = visit(reverse("admin:index"))
 
     page.click("#jazzy-navbar [data-lte-toggle='sidebar']")
 
     expect(page.locator("body")).to_have_class(SIDEBAR_COLLAPSED)
-    page.wait_for_function(
-        "document.querySelector('.app-sidebar').getBoundingClientRect().left >= window.innerWidth - 1"
-    )
+    page.wait_for_function("document.querySelector('.app-sidebar').getBoundingClientRect().width < 100")
+    sidebar = page.locator(".app-sidebar").bounding_box()
     main = page.locator(".app-main").bounding_box()
-    assert main and page.viewport_size
-    assert main["x"] + main["width"] >= page.viewport_size["width"] - 1
+    assert sidebar and main and page.viewport_size
+    assert sidebar["x"] + sidebar["width"] >= page.viewport_size["width"] - 1
+    assert main["x"] + main["width"] <= sidebar["x"] + 1
 
 
 @pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "collapsible"])

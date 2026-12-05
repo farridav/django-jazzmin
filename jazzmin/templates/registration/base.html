@@ -6,7 +6,7 @@
 
 <!DOCTYPE html>
 {# default_theme_mode is the declared default; a visitor's own choice, stored by AdminLTE's ColorMode, wins #}
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.theme.dark %} data-bs-theme="dark" data-lte-color-mode="off"{% elif jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,8 +50,8 @@
 </head>
 <body class="login-page bg-body-secondary">
 
-<div class="login-box">
-    <div class="login-logo">
+<main class="login-box">
+    <h1 class="login-logo">
         {% if jazzmin_settings.login_logo_dark %}
             <img class="logo-light" src="{% static jazzmin_settings.login_logo %}" alt="{{ jazzmin_settings.site_header }}">
             <img class="logo-dark" src="{% static jazzmin_settings.login_logo_dark %}" alt="{{ jazzmin_settings.site_header }}">
@@ -60,14 +60,14 @@
         {% else %}
             <a href="{% url 'admin:index' %}"><b>{{ jazzmin_settings.site_header }}</b></a>
         {% endif %}
-    </div>
+    </h1>
 
     <div class="card">
         <div class="card-body login-card-body">
             {% block content %} {% endblock %}
         </div>
     </div>
-</div>
+</main>
 
 <!-- jQuery -->
 <script src="{% static "admin/js/vendor/jquery/jquery.js" %}"></script>

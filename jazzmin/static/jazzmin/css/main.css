@@ -1,11 +1,32 @@
 /** Django-specific fixes for AdminLTE v4 / Bootstrap 5 UI **/
 
 /* ============================================================================
-   BASE FONT SIZE - Match AdminLTE v3 sizing (0.875rem / 14px)
-   AdminLTE v4 defaults to 1rem (16px) which is too large for an admin UI.
+   COMPACT MODE - the compact_mode UI tweak: AdminLTE's compact-mode, plus AdminLTE 3's 14px base font
    ========================================================================== */
-:root {
+.compact-mode {
     --bs-body-font-size: 0.875rem;
+}
+
+/* Bootswatch themes give .navbar link colours for a light background, and Bootstrap only swaps them on a navbar
+   marked dark itself, so a navbar that follows the page's mode gets Bootstrap's dark navbar colours in dark mode */
+[data-bs-theme="dark"] .app-header:not([data-bs-theme]) {
+    --bs-navbar-color: rgba(255, 255, 255, 0.55);
+    --bs-navbar-hover-color: rgba(255, 255, 255, 0.75);
+    --bs-navbar-disabled-color: rgba(255, 255, 255, 0.25);
+    --bs-navbar-active-color: #fff;
+    --bs-navbar-brand-color: #fff;
+    --bs-navbar-brand-hover-color: #fff;
+}
+
+/* Bootstrap tables paint every cell with the page background; inside a card, which Bootswatch's dark themes shade
+   differently, let the card's own background show through */
+.card .table {
+    --bs-table-bg: transparent;
+}
+
+/* A dark Bootswatch theme is always dark, so the light/dark choice doesn't apply */
+[data-lte-color-mode="off"] #jazzy-colour-mode {
+    display: none;
 }
 
 /* ============================================================================
@@ -72,15 +93,15 @@ iframe.related-iframe {
 .vDateField,
 .vTimeField,
 .change-form input[type="text"]:not([class]) {
-    height: calc(2.25rem + 2px);
+    height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
     padding: .375rem .75rem;
     font-size: var(--bs-body-font-size);
     font-weight: 400;
     line-height: 1.5;
     background-color: var(--bs-body-bg);
     background-clip: padding-box;
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
     color: var(--bs-body-color);
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
@@ -95,7 +116,7 @@ iframe.related-iframe {
 .vTimeField:focus {
     border-color: var(--bs-primary);
     outline: 0;
-    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width) rgba(var(--bs-primary-rgb), var(--bs-focus-ring-opacity));
 }
 
 .vDateField,
@@ -117,7 +138,7 @@ iframe.related-iframe {
 
 .vLargeTextField {
     height: auto;
-    min-height: calc(2.25rem + 2px);
+    min-height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
 }
 
 /* Dark mode theming for bare inputs (no .form-control class) */
@@ -150,15 +171,15 @@ select:not(.form-select):not([multiple]) {
     background-repeat: no-repeat;
     background-position: right .75rem center;
     background-size: 16px 12px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
 
 select:not(.form-select):not([multiple]):focus {
     border-color: var(--bs-primary);
     outline: 0;
-    box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width) rgba(var(--bs-primary-rgb), var(--bs-focus-ring-opacity));
 }
 
 html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
@@ -227,6 +248,12 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     color: var(--bs-emphasis-color);
 }
 
+/* AdminLTE zeroes the header breadcrumb's padding, but Bootswatch themes that give breadcrumbs a background
+   (Superhero, Darkly, Solar…) need their horizontal padding back */
+.app-main .app-content-header .breadcrumb {
+    padding-inline: var(--bs-breadcrumb-padding-x);
+}
+
 /* Django's own breadcrumbs (a div before 6.1, a list from 6.1), as rendered by third-party pages */
 div.breadcrumbs,
 ol.breadcrumbs {
@@ -278,35 +305,13 @@ ol.breadcrumbs li + li::before {
 
 
 /* ============================================================================
-   DJANGO SIDEBAR - Fixed layout scrolling
-   ========================================================================== */
-.layout-fixed #jazzy-sidebar {
-    top: 0;
-    bottom: 0;
-    overflow-y: scroll;
-    overflow-x: hidden;
-    scrollbar-width: none;
-}
-
-.layout-fixed #jazzy-sidebar::-webkit-scrollbar {
-    width: 0;
-}
-
-
-
-/* ============================================================================
-   FORM SPACING - Django form-row / form-group
+   FORM SPACING - Django form-row
    ========================================================================== */
 .form-row {
     margin-bottom: 1rem;
 }
 
-.form-group {
-    margin-bottom: 1rem;
-}
-
-.inline-related .form-row,
-.inline-related .form-group {
+.inline-related .form-row {
     padding: 0.5rem;
 }
 
@@ -394,8 +399,8 @@ ol.breadcrumbs li + li::before {
 .readonly {
     padding: .375rem .75rem;
     background-color: var(--bs-secondary-bg);
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
     color: var(--bs-secondary-color);
 }
 
@@ -413,21 +418,6 @@ ol.breadcrumbs li + li::before {
     width: 1.5em;
     text-align: center;
     padding-inline-end: 0 !important;
-}
-
-
-/* ============================================================================
-   USER PANEL - Sidebar user info (not a native AdminLTE v4 component)
-   ========================================================================== */
-.user-panel {
-    padding: 0.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.user-panel .info {
-    display: flex;
-    align-items: center;
-    padding-inline-start: 0.5rem;
 }
 
 
@@ -469,22 +459,24 @@ ol.breadcrumbs li + li::before {
     --lte-sidebar-menu-active-color: #fff;
 }
 
-#jazzy-sidebar.sidebar-active-light,
 #jazzy-sidebar.sidebar-active-white,
-#jazzy-sidebar.sidebar-active-warning,
 #jazzy-sidebar.sidebar-active-yellow,
 #jazzy-sidebar.sidebar-active-lime {
     --lte-sidebar-menu-active-color: #1f2d3d;
 }
 
-#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary); }
-#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary); }
-#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info); }
-#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success); }
-#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning); }
-#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger); }
-#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark); }
-#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light); }
+/* Theme colours change with every Bootswatch theme, so white text on them can be unreadable (Brite's lime primary);
+   Bootstrap's subtle background and emphasis text are made to be read together, in light and dark */
+#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-primary-text-emphasis); }
+#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-secondary-text-emphasis); }
+#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-info-text-emphasis); }
+#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-success-text-emphasis); }
+#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-warning-text-emphasis); }
+#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-danger-text-emphasis); }
+#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-dark-text-emphasis); }
+#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-light-text-emphasis); }
+
+/* AdminLTE's own palette colours are fixed, so solid with the text colours above reads fine */
 #jazzy-sidebar.sidebar-active-navy { --lte-sidebar-menu-active-bg: var(--bs-navy); }
 #jazzy-sidebar.sidebar-active-lightblue { --lte-sidebar-menu-active-bg: var(--bs-lightblue); }
 #jazzy-sidebar.sidebar-active-indigo { --lte-sidebar-menu-active-bg: var(--bs-indigo); }

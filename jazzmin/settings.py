@@ -222,10 +222,12 @@ class UITweaks:
     sidebar_nav_child_indent: bool = False
     # Use a compact sidebar
     sidebar_nav_compact_style: bool = False
+    # Denser layout: AdminLTE's compact mode, with a 14px base font rather than 16px
+    compact_mode: bool = False
     # Bootstrap theme to use (default, or from bootswatch, see THEMES below)
     theme: str = "default"
     # Default color scheme: "light", "dark", or "auto" (follow prefers-color-scheme).
-    # Any theme can be shown in light or dark via data-bs-theme on the html element.
+    # Light themes can be shown in light or dark; the dark Bootswatch themes (DARK_THEMES) are always dark.
     default_theme_mode: str = "light"
     # The classes/styles to use with buttons
     button_classes: ButtonClasses = field(default_factory=_default_button_classes)
@@ -245,6 +247,8 @@ S = TypeVar("S", Settings, UITweaks)
 
 class ThemeName(TypedDict):
     name: str
+    # A dark design, shown in dark mode only
+    dark: bool
 
 
 class TemplateUITweaks(TypedDict):
@@ -295,6 +299,7 @@ THEMES = [
     "united",
     "yeti",
     "zephyr",
+    # dark themes, see DARK_THEMES
     "darkly",
     "cyborg",
     "slate",
@@ -302,6 +307,10 @@ THEMES = [
     "superhero",
     "vapor",
 ]
+
+# Bootswatch's dark designs only set dark colours for light mode, so in light mode AdminLTE's light surfaces show
+# through; jazzmin always shows them in dark mode
+DARK_THEMES = {"darkly", "cyborg", "slate", "solar", "superhero", "vapor"}
 
 CHANGEFORM_TEMPLATES = {
     "single": "jazzmin/includes/single.html",
@@ -380,7 +389,7 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
         logger.warning(
             "JAZZMIN_UI_TWEAKS['dark_mode_theme'] is deprecated and ignored. "
             "Use default_theme_mode='auto' (or 'light'/'dark') instead. "
-            "All themes now support light/dark via data-bs-theme."
+            "Light themes now support light/dark via data-bs-theme."
         )
     raw_tweaks.pop("dark_mode_theme", None)
     enabled.pop("dark_mode_theme", None)
@@ -399,6 +408,7 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
         "no_navbar_border": "border-bottom-0",
         "sidebar_nav_child_indent": "nav-indent",
         "sidebar_nav_compact_style": "nav-compact",
+        "compact_mode": "compact-mode",
         "navbar_fixed": "fixed-header",
         "footer_fixed": "fixed-footer",
         "actions_sticky_top": "sticky-top",
@@ -432,14 +442,14 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
 
     ret: TemplateUITweaks = {
         "raw": raw_tweaks,
-        "theme": {"name": theme},
+        "theme": {"name": theme, "dark": theme in DARK_THEMES},
         "default_theme_mode": default_theme_mode,
         "accent": _translate_accent(tweaks.get("accent", "")),
         "sidebar_theme": sidebar_theme,
         "sidebar_active_class": sidebar_active_class,
         "navbar_theme": navbar_theme,
         "navbar_classes": classes("navbar", "no_navbar_border", "navbar_small_text"),
-        "body_classes": classes("body_small_text", "navbar_fixed", "footer_fixed") + theme_body_classes,
+        "body_classes": classes("body_small_text", "compact_mode", "navbar_fixed", "footer_fixed") + theme_body_classes,
         "actions_classes": classes("actions_sticky_top"),
         "sidebar_list_classes": classes(
             "sidebar_nav_small_text",
