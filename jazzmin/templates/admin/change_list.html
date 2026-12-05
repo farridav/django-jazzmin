@@ -3,8 +3,6 @@
 
 {% block extrastyle %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'vendor/select2/css/select2.min.css' %}">
-
     {% if cl.formset or action_form %}
         <script type="text/javascript" src="{% url 'admin:jsi18n' %}"></script>
     {% endif %}
@@ -92,7 +90,7 @@
 
 {% block extrajs %}
     {{  block.super }}
-    <script type="text/javascript" src="{% static 'vendor/select2/js/select2.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'vendor/tom-select/tom-select.complete.min.js' %}"></script>
     {% if cl.model_admin.filter_input_length %}{{ cl.model_admin.filter_input_length|json_script:"jazzmin-filter-input-length" }}{% endif %}
     <script type="text/javascript" src="{% static 'jazzmin/js/change_list.js' %}"></script>
 {% endblock %}

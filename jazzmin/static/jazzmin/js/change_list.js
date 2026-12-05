@@ -17,39 +17,28 @@
 
     const filterInputLength = JSON.parse(document.getElementById('jazzmin-filter-input-length')?.textContent || '{}');
 
-    function getMinimuInputLength(element) {
-        return filterInputLength[element.data('name')] ?? 0;
+    // MPTT filters indent each option with an inline padding style; copy it across as a property, which CSP allows
+    function renderOption(data) {
+        const option = document.createElement('div');
+        option.textContent = data.text;
+        option.style.paddingLeft = data.$option?.style.paddingLeft || '';
+        return option;
     }
 
     function searchFilters() {
-        // Make search filters select2 and ensure they work for filtering
-        const $ele = $('.search-filter');
-        $ele.search_filters();
-        $ele.each(function () {
-            const $this = $(this);
-            $this.select2({ minimumInputLength: getMinimuInputLength($this) });
-        });
-
-        // Use select2 for mptt dropdowns
-        const $mptt = $('.search-filter-mptt');
-        if ($mptt.length) {
-            $mptt.search_filters();
-            $mptt.select2({
-                minimumInputLength: getMinimuInputLength($mptt),
-                templateResult: function (data) {
-                    // https://stackoverflow.com/questions/30820215/selectable-optgroups-in-select2#30948247
-                    // rewrite templateresult for build tree hierarchy
-                    if (!data.element) {
-                        return data.text;
-                    }
-                    const $element = $(data.element);
-                    let $wrapper = $('<span></span>');
-                    $wrapper[0].style.cssText = $element.attr('style') || '';
-                    $wrapper.text(data.text);
-                    return $wrapper;
-                },
+        const $filters = $('select.search-filter, select.search-filter-mptt');
+        $filters.search_filters();
+        $filters.each(function () {
+            new TomSelect(this, {
+                allowEmptyOption: true,
+                // Filters marked as long (filter_input_length) render Tom Select's default 50 matches; the rest list everything
+                maxOptions: this.dataset.name in filterInputLength ? 50 : null,
+                // Keep the search box (inside the dropdown) open even when nothing matches yet
+                shouldOpen: true,
+                plugins: ['dropdown_input'],
+                render: { option: renderOption },
             });
-        }
+        });
     }
 
     $(document).ready(function () {

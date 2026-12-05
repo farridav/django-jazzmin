@@ -293,7 +293,8 @@ ol.breadcrumbs li + li::before {
     gap: 0.25rem;
 }
 
-.related-widget-wrapper .select2-container {
+.related-widget-wrapper .select2-container,
+.related-widget-wrapper .ts-wrapper {
     flex: 1;
     min-width: 0;
 }
@@ -579,4 +580,93 @@ div.actions span.clear {
 .admin-docs .module table p {
     padding: 0;
     margin: 0;
+}
+
+/* ============================================================================
+   TOM SELECT & FLATPICKR - both hard-code light colours; point them at
+   Bootstrap's variables so dark mode and Bootswatch themes carry through
+   ========================================================================== */
+/* The control takes its colours from the select's form-select class, which Bootswatch themes set */
+.ts-wrapper .ts-control,
+.ts-wrapper .ts-control input {
+    color: inherit;
+}
+
+.ts-dropdown {
+    color: var(--bs-body-color);
+}
+
+.ts-dropdown {
+    border-color: var(--bs-border-color);
+}
+
+/* List filters are sized to their label, so let their options run wider */
+#changelist-search .ts-dropdown {
+    width: max-content;
+    min-width: 100%;
+}
+
+.ts-wrapper.multi .ts-control > div {
+    background: var(--bs-secondary-bg);
+    color: var(--bs-body-color);
+}
+
+.ts-wrapper.plugin-remove_button:not(.rtl) .item .remove,
+.ts-wrapper.plugin-remove_button.rtl .item .remove,
+.plugin-dropdown_input .dropdown-input {
+    border-color: var(--bs-border-color);
+}
+
+.ts-wrapper.multi .ts-control > div.active {
+    background: var(--bs-primary);
+    color: #fff;
+}
+
+.flatpickr-calendar {
+    background: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow);
+}
+
+.flatpickr-calendar.arrowTop::after {
+    border-bottom-color: var(--bs-body-bg);
+}
+
+.flatpickr-calendar.arrowBottom::after {
+    border-top-color: var(--bs-body-bg);
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month,
+span.flatpickr-weekday,
+.flatpickr-day,
+.flatpickr-time input,
+.flatpickr-time .flatpickr-time-separator {
+    color: var(--bs-body-color);
+    fill: var(--bs-body-color);
+}
+
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay,
+.flatpickr-day.flatpickr-disabled {
+    color: var(--bs-tertiary-color);
+}
+
+.flatpickr-day:hover,
+.flatpickr-day:focus,
+.flatpickr-time input:hover,
+.flatpickr-time input:focus {
+    background: var(--bs-tertiary-bg);
+    border-color: var(--bs-tertiary-bg);
+}
+
+.flatpickr-day.today {
+    border-color: var(--bs-secondary-color);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+    background: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #fff;
 }

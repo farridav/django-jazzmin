@@ -14,8 +14,9 @@ from jazzmin.menu import Group, Model
 from jazzmin.settings import Settings
 
 from ..test_app.library.books.models import Book
-from ..test_app.library.extras.models import Publisher
+from ..test_app.library.extras.models import Publisher, Shelf
 from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, GenreFactory, UserFactory
+from ..test_app.library.loans.admin import BookLoanAdmin
 
 pytestmark = pytest.mark.browser
 
@@ -210,14 +211,43 @@ def test_hidden_class_hides_elements(visit: Callable[[str], Page]) -> None:
     expect(page.locator("#probe")).to_be_hidden()
 
 
-def test_list_filter_select2_filters_changelist(visit: Callable[[str], Page]) -> None:
+def test_list_filter_filters_changelist(visit: Callable[[str], Page]) -> None:
     page = visit(reverse("admin:loans_bookloan_changelist"))
 
-    page.click("select[data-name='status'] + .select2-container")
-    page.click(".select2-results__option >> text=Available")
+    page.click("select[data-name='status'] + .ts-wrapper")
+    page.click(".ts-dropdown .option >> text=Available")
     page.click("#changelist-search button[type='submit']")
 
     expect(page).to_have_url(re.compile(r"status__exact=a"))
+
+
+def test_long_list_filters_cap_what_they_render(visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Filters named in filter_input_length render a capped number of matches; the others list every option
+    """
+    monkeypatch.setattr(BookLoanAdmin, "filter_input_length", {"status": 2}, raising=False)
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    max_options = page.evaluate(
+        "[...document.querySelectorAll('select.search-filter')]"
+        ".map(s => [s.dataset.name, s.tomselect.settings.maxOptions])"
+    )
+
+    assert dict(max_options) == {"status": 50, "due_back": None}
+
+
+def test_multi_select_picks_and_saves(visit: Callable[[str], Page], book: Book) -> None:
+    """
+    A plain many-to-many is a Tom Select, and what's picked in it is saved
+    """
+    page = visit(reverse("admin:extras_shelf_add"))
+    page.locator("#id_name").fill("Fiction")
+    page.locator("#id_books + .ts-wrapper").click()
+    page.locator(".ts-dropdown .option", has_text=str(book)).click()
+    page.locator("input[name=_save]").click()
+
+    expect(page.locator(".alert-success")).to_be_visible()
+    assert Shelf.objects.get(name="Fiction").books.get() == book
 
 
 def test_colour_mode_switch_applies_to_native_controls(
@@ -466,6 +496,7 @@ def test_pages_obey_a_strict_content_security_policy(
         reverse("admin:loans_bookloan_changelist") + "?status__exact=a&q=a",
         reverse("admin:books_book_change", args=(book.pk,)),
         reverse("admin:books_book_add"),
+        reverse("admin:extras_shelf_add"),
         reverse("admin:books_book_history", args=(book.pk,)),
         reverse("admin:books_book_changelist") + "?_popup=1&_to_field=id",
         reverse("admin:password_change"),
@@ -528,9 +559,9 @@ def test_stacked_inline_add_another_and_remove(visit: Callable[[str], Page], boo
     expect(total).to_have_value("1")
 
 
-def test_date_shortcuts_fill_the_field(visit: Callable[[str], Page]) -> None:
+def test_date_shortcut_and_picker_fill_the_field(visit: Callable[[str], Page]) -> None:
     """
-    The date field's "Today" shortcut and calendar popup both fill it
+    The date field keeps Django's "Today" shortcut, and its calendar is flatpickr's
     """
     page = visit(reverse("admin:books_author_add"))
     born = page.locator("#id_date_of_birth")
@@ -539,13 +570,13 @@ def test_date_shortcuts_fill_the_field(visit: Callable[[str], Page]) -> None:
     expect(born).not_to_have_value("")
 
     born.fill("")
-    page.locator(".datetimeshortcuts .date-icon").first.click()
-    calendar = page.locator("#calendarbox0")
-    expect(calendar).to_be_visible()
-    calendar.locator("tbody a").first.click()
+    born.click()
+    calendar = page.locator(".flatpickr-calendar.open")
+    calendar.locator(".flatpickr-day:not(.prevMonthDay)", has_text=re.compile(r"^1$")).first.click()
 
-    expect(calendar).to_be_hidden()
+    expect(calendar).to_have_count(0)
     expect(born).to_have_value(re.compile(r"^\d{4}-\d{2}-01$"))
+    expect(page.locator("#id_date_of_birth + .datetimeshortcuts .date-icon")).to_have_count(0)
 
 
 def test_time_shortcut_fills_the_field(visit: Callable[[str], Page], book: Book) -> None:

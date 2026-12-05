@@ -84,11 +84,57 @@
         });
     }
 
-    function applySelect2() {
-        // Apply select2 to any select boxes that don't yet have it
-        // and are not part of the django's empty-form inline
-        const noSelect2 = '.empty-form select, .select2-hidden-accessible, .selectfilter, .selector-available select, .selector-chosen select, select[data-autocomplete-light-function=select2]';
-        $('#content-main select').not(noSelect2).select2({ width: '100%' });
+    // Django's dual list, autocomplete and the inline template row keep their own widgets
+    const noTomSelect = '.selectfilter, .selectfilterstacked, .admin-autocomplete, [data-autocomplete-light-function], .empty-form select';
+
+    function applyTomSelect(root) {
+        root.querySelectorAll('select[multiple]').forEach(function (select) {
+            if (select.tomselect || select.matches(noTomSelect)) return;
+            select.classList.add('form-select');
+            new TomSelect(select, { plugins: ['remove_button'] });
+        });
+    }
+
+    const flatpickrTokens = { '%d': 'd', '%m': 'm', '%Y': 'Y', '%y': 'y', '%H': 'H', '%M': 'i', '%S': 'S' };
+
+    // Django's input format in flatpickr tokens, or null if it has anything that doesn't map exactly
+    function flatpickrFormat(format) {
+        const parts = format.split(/(%.)/);
+        const unmapped = parts.some((part, i) => i % 2 ? !(part in flatpickrTokens) : /[a-zA-Z\\]/.test(part));
+        return unmapped ? null : parts.map((part, i) => i % 2 ? flatpickrTokens[part] : part).join('');
+    }
+
+    // Date and time pickers use Django's input formats and the translations its own calendar already loads
+    function applyFlatpickr(root) {
+        if (typeof CalendarNamespace === 'undefined') return;
+        const locale = {
+            firstDayOfWeek: parseInt(get_format('FIRST_DAY_OF_WEEK'), 10),
+            months: { longhand: CalendarNamespace.monthsOfYear, shorthand: CalendarNamespace.monthsOfYearAbbrev },
+            weekdays: { longhand: CalendarNamespace.daysOfWeek, shorthand: CalendarNamespace.daysOfWeekAbbrev },
+        };
+        const dateFormat = flatpickrFormat(get_format('DATE_INPUT_FORMATS')[0]);
+        const timeFormat = flatpickrFormat(get_format('TIME_INPUT_FORMATS')[0]);
+        const pickers = [
+            ['input.vDateField', dateFormat && { dateFormat: dateFormat }],
+            ['input.vTimeField', timeFormat && {
+                dateFormat: timeFormat, enableTime: true, noCalendar: true, time_24hr: true, enableSeconds: timeFormat.includes('S'),
+            }],
+        ];
+        pickers.forEach(function ([selector, options]) {
+            if (!options) return;
+            root.querySelectorAll(selector).forEach(function (input) {
+                if (input._flatpickr || input.closest('.empty-form')) return;
+                flatpickr(input, { ...options, allowInput: true, monthSelectorType: 'static', locale: locale });
+            });
+        });
+    }
+
+    // Keep Django's Today/Now shortcuts, drop its calendar and clock where flatpickr took over
+    function dropDjangoPickers() {
+        document.querySelectorAll('.flatpickr-input + .datetimeshortcuts > :is([id^=calendarlink], [id^=clocklink])').forEach(function (button) {
+            button.previousSibling.remove();
+            button.remove();
+        });
     }
 
     $(document).ready(function () {
@@ -105,18 +151,22 @@
         if ($tabs.length) { handleTabs($tabs); }
         else if ($collapsible.length) { handleCollapsible($collapsible); }
 
-        applySelect2();
+        applyTomSelect(document);
+        applyFlatpickr(document);
 
-        $('body').on('change', '.related-widget-wrapper select', function(e) {
-            const event = $.Event('django:update-related');
-            $(this).trigger(event);
-            if (!event.isDefaultPrevented() && typeof(window.updateRelatedObjectLinks) !== 'undefined') {
-                updateRelatedObjectLinks(this);
-            }
-        });
     });
 
-    // Apply select2 to all select boxes when new inline row is created
-    django.jQuery(document).on('formset:added', applySelect2);
+    // Django's add/change popups update the underlying select and announce it with a jQuery-only change event
+    django.jQuery(document).on('change', '.related-widget-wrapper select', function () {
+        this.tomselect?.sync();
+    });
+
+    // Django adds its date shortcuts on load, and re-adds them all when an inline row is added
+    window.addEventListener('load', dropDjangoPickers);
+    document.addEventListener('formset:added', function (e) {
+        applyTomSelect(e.target);
+        applyFlatpickr(e.target);
+        dropDjangoPickers();
+    });
 
 })(jQuery);
