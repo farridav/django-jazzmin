@@ -8,9 +8,10 @@ django.jQuery = django.jQuery || jQuery;
     function setActiveLinks() {
         /*
          Mark the link to the current url, or failing that the last breadcrumb, and open the groups above it. This runs
-         before DOMContentLoaded, so AdminLTE's Treeview finds menu-open and sets aria-expanded itself.
+         before DOMContentLoaded, so AdminLTE's Treeview finds menu-open and sets aria-expanded itself. The first
+         breadcrumb is always Home, so pages with no menu entry of their own (e.g the app index) don't mark the dashboard.
          */
-        const breadcrumb = $('.breadcrumb a').last().attr('href') || '';
+        const breadcrumb = $('.breadcrumb a').slice(1).last().attr('href') || '';
         let $link = $('a[href="' + CSS.escape(window.location.pathname) + '"]');
         if (!$link.length) {
             $link = $('a[href="' + CSS.escape(breadcrumb) + '"]');

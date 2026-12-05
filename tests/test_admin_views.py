@@ -162,6 +162,19 @@ def test_dashboard_counts(client: Client, custom_jazzmin_settings: Settings) -> 
 
 
 @pytest.mark.django_db
+def test_app_index(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    The app index lists only that app's models, without the dashboard's counts or recent actions
+    """
+    custom_jazzmin_settings.dashboard_counts = ["books.book", "auth.user"]
+
+    soup = BeautifulSoup(admin_client.get(reverse("admin:app_list", args=("books",))).content, "html.parser")
+
+    assert [a.text for a in soup.select(".card td:first-child a")] == ["Authors", "Books", "Genres"]
+    assert not soup.select(".info-box, #recent-actions-module")
+
+
+@pytest.mark.django_db
 def test_detail(admin_client: Client) -> None:
     """
     We can render the detail view, and saving the form as rendered changes our object
