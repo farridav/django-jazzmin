@@ -405,6 +405,63 @@ ol.breadcrumbs li + li::before {
 
 
 /* ============================================================================
+   CHANGELIST - Date hierarchy as a timeline: one slot per year, month or day, so
+   gaps in time show as gaps. Bootstrap has no horizontal timeline to lean on.
+   ========================================================================== */
+.date-timeline {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 .25rem;
+    overflow-x: auto;
+}
+
+.date-timeline li {
+    flex: 1 0 2.25rem;
+    position: relative;
+    padding-top: 1.25rem;
+    text-align: center;
+    font-size: .8125rem;
+    white-space: nowrap;
+}
+
+/* The line, and a small dot for each slot */
+.date-timeline li::before,
+.date-timeline li::after {
+    content: "";
+    position: absolute;
+    top: .5rem;
+}
+
+.date-timeline li::before {
+    inset-inline: 0;
+    border-top: 2px solid var(--bs-border-color);
+}
+
+.date-timeline li::after {
+    left: 50%;
+    width: .375rem;
+    height: .375rem;
+    border-radius: 50%;
+    background: var(--bs-border-color);
+    transform: translate(-50%, calc(-50% + 1px));
+}
+
+.date-timeline li.has-records::after {
+    width: .75rem;
+    height: .75rem;
+    background: var(--bs-primary);
+}
+
+.date-timeline li.active::after {
+    box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+
+.date-timeline li.active {
+    font-weight: 600;
+}
+
+/* ============================================================================
    CHANGELIST - Checkbox select-all column
    ========================================================================== */
 .djn-checkbox-select-all {

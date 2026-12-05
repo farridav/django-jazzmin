@@ -712,3 +712,27 @@ def test_welcome_sign_shows_on_login(client: Client, custom_jazzmin_settings: Se
     soup = BeautifulSoup(client.get(reverse("admin:login")).content, "html.parser")
 
     assert as_tag(soup.select_one(".login-box-msg")).text.strip() == "Shh, books sleeping"
+
+
+@pytest.mark.django_db
+def test_date_hierarchy_timeline(admin_client: Client) -> None:
+    """
+    The date hierarchy lays out every year, then every month, across the range, linking only those with records
+    """
+    for published_on in (date(1950, 3, 1), date(1953, 11, 5)):
+        BookFactory.create(published_on=published_on)
+    url = reverse("admin:books_book_changelist")
+
+    def timeline(query: str) -> tuple[str, list[tuple[str, bool]]]:
+        page = BeautifulSoup(admin_client.get(url + query).content, "html.parser")
+        nav = as_tag(page.find(id="change-list-date-hierarchy"))
+        period = nav.select_one(".fw-semibold")
+        slots = [(li.text.strip(), li.a is not None) for li in nav.select(".date-timeline li")]
+        return (period.text if period else ""), slots
+
+    assert timeline("") == ("", [("1950", True), ("1951", False), ("1952", False), ("1953", True)])
+
+    period, months = timeline("?published_on__year=1953")
+    assert period == "1953"
+    assert len(months) == 12
+    assert [label for label, linked in months if linked] == ["Nov"]

@@ -1,26 +1,29 @@
-{% load i18n %}
+{% load i18n jazzmin %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
 {% if show %}
-<nav class="col-12 pb-4" id="change-list-date-hierarchy" aria-label="{% trans 'Date hierarchy' %}">
-    <ul class="nav nav-pills date-hierarchy">
-        {% block date-hierarchy-toplinks %}
-            {% block date-hierarchy-back %}
-                {% if back %}
-                    <li class="nav-item"><a class="nav-link" href="{{ back.link }}">&lsaquo; {{ back.title }}</a></li>
-                {% endif %}
-            {% endblock %}
-            {% block date-hierarchy-choices %}
-                {% for choice in choices %}
-                    <li class="nav-item">
-                        {% if choice.link %}
-                            <a class="nav-link" href="{{ choice.link }}">{{ choice.title }}</a>
-                        {% else %}
-                            <span class="nav-link active" aria-current="page">{{ choice.title }}</span>
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            {% endblock %}
+{% date_timeline choices as timeline %}
+<nav class="col-12 pb-4 d-flex align-items-baseline gap-3" id="change-list-date-hierarchy" aria-label="{% trans 'Date hierarchy' %}">
+    {% block date-hierarchy-toplinks %}
+        {% block date-hierarchy-back %}
+            {% if back %}
+                <a class="btn btn-sm {{ jazzmin_ui.button_classes.secondary }} text-nowrap" href="{{ back.link }}">&lsaquo; {{ back.title }}</a>
+            {% endif %}
+            {% if timeline.period %}<span class="fw-semibold text-nowrap">{{ timeline.period }}</span>{% endif %}
         {% endblock %}
-    </ul>
+        {% block date-hierarchy-choices %}
+            <ol class="date-timeline flex-grow-1">
+                {% for slot in timeline.slots %}
+                    {% if slot.link %}
+                        <li class="has-records"><a href="{{ slot.link }}" class="stretched-link" title="{{ slot.title }}">{{ slot.label|default:slot.title }}</a></li>
+                    {% elif slot.label %}
+                        <li class="text-body-tertiary" title="{{ slot.title }}" aria-hidden="true">{{ slot.label }}</li>
+                    {% else %}
+                        <li class="has-records active" aria-current="page">{{ slot.title }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ol>
+        {% endblock %}
+    {% endblock %}
 </nav>
 {% endif %}
