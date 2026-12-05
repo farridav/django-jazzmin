@@ -580,6 +580,9 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
     if action.change_message and action.change_message[0] == "[":
         try:
             change_message: list[LogChange] = json.loads(action.change_message)
+            if not change_message:
+                # Saving without changing anything logs an empty list, which Django shows as no message
+                return []
             for sub_message in change_message:
                 if "added" in sub_message:
                     if sub_message["added"]:

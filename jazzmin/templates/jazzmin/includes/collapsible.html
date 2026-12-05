@@ -2,23 +2,23 @@
 {% trans "General" as general_tab %}
 {% get_sections adminform inline_admin_formsets as forms %}
 
-<div id="jazzy-collapsible">
-    {% for fieldset in forms %}
-        <div class="card card-default {{ fieldset.classes }}">
-            <div class="card-header collapsible-header" data-bs-toggle="collapse" data-bs-parent="#jazzy-collapsible" data-bs-target="#{{ fieldset.name|default:general_tab|unicode_slugify }}-tab">
-                <h3 class="card-title{% if fieldset|has_errors %} text-danger{% endif %}">
-                    {{ fieldset.name|default:general_tab }}{% if fieldset|has_errors %} <i class="fas fa-circle-exclamation" title="{% trans 'Please correct the errors below.' %}"></i>{% endif %}
-                </h3>
-            </div>
-            <div id="{{ fieldset.name|default:general_tab|unicode_slugify }}-tab" class="panel-collapse {% if forloop.first %}show{% else %}collapse{% endif %}">
-                <div class="card-body">
+<div class="accordion mb-3" id="jazzy-collapsible">
+    {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify errors=fieldset|has_errors %}
+        <div class="accordion-item {{ fieldset.classes|cut:"collapse" }}">
+            <h2 class="accordion-header">
+                <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}{% if errors %} text-danger{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#{{ slug }}-tab" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="{{ slug }}-tab">
+                    {{ fieldset.name|default:general_tab }}{% if errors %}&nbsp;<i class="fas fa-circle-exclamation" title="{% trans 'Please correct the errors below.' %}"></i>{% endif %}
+                </button>
+            </h2>
+            <div id="{{ slug }}-tab" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}">
+                <div class="accordion-body">
                     {% if fieldset.is_inline %}
                         {% include fieldset.opts.template with inline_admin_formset=fieldset %}
                     {% else %}
-                        {% include "admin/includes/fieldset.html" with card=True %}
+                        {% include "admin/includes/fieldset.html" with card=False %}
                     {% endif %}
                 </div>
             </div>
         </div>
-    {% endfor %}
+    {% endwith %}{% endfor %}
 </div>

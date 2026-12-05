@@ -102,14 +102,16 @@
                                         {% endif %}
                                     </h3>
                                     {% if entry.is_change %}
-                                        <div class="timeline-body">
-                                            <ul class="list-unstyled">
-                                                {% action_message_to_list entry as action_message_list %}
-                                                {% for action_message in action_message_list %}
-                                                    <li>{{ action_message.msg|style_bold_first_word }}</li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
+                                        {% action_message_to_list entry as action_message_list %}
+                                        {% if action_message_list %}
+                                            <div class="timeline-body">
+                                                <ul class="list-unstyled">
+                                                    {% for action_message in action_message_list %}
+                                                        <li>{{ action_message.msg|style_bold_first_word }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        {% endif %}
                                     {% endif %}
                                 </div>
                             </div>

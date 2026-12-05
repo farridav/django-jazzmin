@@ -160,7 +160,6 @@ JAZZMIN_SETTINGS = {
     # - horizontal_tabs (default)
     # - vertical_tabs
     # - collapsible
-    # - carousel
     "changeform_format": "horizontal_tabs",
     # override change forms on a per modeladmin basis
     "changeform_format_overrides": {"auth.user": "collapsible", "auth.group": "vertical_tabs"},
@@ -188,7 +187,7 @@ a dictionary mapping of model names to changeform templates e.g:
 Will use `horizontal_tabs` throughout the admin, but use the `collapsible` template on the user model admin, and
 `vertical_tabs` on the group model admin.
 
-The default style is vertical tabs, *unless* you have no fieldsets and no inlines, in which case you will get the basic single form
+The default style is horizontal tabs, *unless* you have no fieldsets and no inlines, in which case you will get the basic single form
 rendered out, See [Django docs on fieldset](https://docs.djangoproject.com/en/dev/ref/contrib/admin/#django.contrib.admin.ModelAdmin.fieldsets)
 on how to add fieldsets to your admin classes.
 
@@ -202,31 +201,22 @@ Render the form out in one page, including inlines, plain and simple, closest to
 
 ### Horizontal tabs (`horizontal_tabs`)
 
-Puts all fieldsets and inlines into tab panes with horizontal nav tab controls, this is the default view for change
-forms that have fieldsets. or an inline
+Puts each fieldset and inline in a tab, with the tabs along the top of one card (AdminLTE's tabbed card). This is
+the default for change forms that have fieldsets or inlines.
 
 ![Horizontal tabs](./img/changeform_horizontal_tabs.png)
 
 ### Vertical tabs (`vertical_tabs`)
 
-Puts each fieldset or inline in a separate pane, controlled by vertical tabs on the left hand side.
-
-Future enhancement: Allow tabs to be on the left or right
+Puts each fieldset or inline in its own card, picked from a list down the left, like AdminLTE's settings page.
 
 ![Vertical tabs](./img/changeform_vertical_tabs.png)
 
 ### Collapsible (`collapsible`)
 
-Puts all fieldsets and inlines in bootstrap collapsibles in an collapsible, allows many collapsibles to be open at the
-same time, the first collapsible is opened
+Puts each fieldset and inline in a Bootstrap accordion. The first is open, and any number can be open at once.
 
 ![Collapsible](./img/changeform_collapsible.png)
-
-### Carousel (`carousel`)
-
-Puts fieldsets and inlines into a bootstrap carousel, and allows paginaton with previous/next buttons, as well as an indicators.
-
-![Carousel](./img/changeform_carousel.png)
 
 ## Ordering of page content
 

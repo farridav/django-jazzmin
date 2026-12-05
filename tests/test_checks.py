@@ -1,6 +1,11 @@
 from django.test import override_settings
 
-from jazzmin.apps import check_menus, check_related_modal_frame_options, check_unknown_settings
+from jazzmin.apps import (
+    check_changeform_formats,
+    check_menus,
+    check_related_modal_frame_options,
+    check_unknown_settings,
+)
 from jazzmin.menu import App, Group, Link, Model
 from jazzmin.settings import Settings, get_settings
 
@@ -69,3 +74,12 @@ def test_menu_check_copes_with_a_link_without_a_url() -> None:
     The menu renders such a link as "#", so the check mustn't fall over on it either
     """
     assert check_menus(None) == []
+
+
+@override_settings(
+    JAZZMIN_SETTINGS=Settings(changeform_format="carousel", changeform_format_overrides={"books.book": "single"})
+)
+def test_unknown_changeform_formats_warn() -> None:
+    assert [w.msg for w in check_changeform_formats(None)] == [
+        "changeform_format: there's no layout 'carousel', so horizontal_tabs is used."
+    ]

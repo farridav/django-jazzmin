@@ -70,7 +70,7 @@ def test_changeform_collapsible_expands(
     summary = page.locator("#id_summary")
 
     expect(summary).to_be_hidden()
-    page.locator(".collapsible-header", has_text="other").click()
+    page.get_by_role("button", name="other").click()
     expect(summary).to_be_visible()
 
 
@@ -428,7 +428,7 @@ document.addEventListener('securitypolicyviolation', (e) => {
 
 
 @pytest.mark.skipif(django.VERSION < (6, 0), reason="Django's CSP middleware arrived in 6.0")
-@pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible", "carousel"])
+@pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible"])
 def test_pages_obey_a_strict_content_security_policy(
     visit: Callable[[str], Page],
     page: Page,

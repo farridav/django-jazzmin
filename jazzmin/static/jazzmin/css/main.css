@@ -325,48 +325,27 @@ ol.breadcrumbs li + li::before {
     top: 4rem;
 }
 
-#jazzy-actions .d-flex {
-    flex-direction: column;
-}
-
-#jazzy-actions .d-flex .btn,
-#jazzy-actions .d-flex input[type="submit"] {
-    width: 100%;
-}
-
-#jazzy-actions .object-tools {
-    list-style: none;
-    padding: 0;
-    margin: 1rem 0 0 0;
-}
-
+/* Third-party apps (import-export, solo) add their object tools as <li><a>, so match the list-group rows */
 #jazzy-actions .object-tools li {
-    margin-bottom: 0;
+    list-style: none;
 }
 
 #jazzy-actions .object-tools li a {
     display: block;
-    padding: .25rem .5rem;
-    font-size: var(--bs-body-font-size);
-    text-align: center;
-    border-radius: .375rem;
-    background-color: var(--bs-secondary-bg);
-    border: 1px solid var(--bs-border-color);
-    color: var(--bs-body-color);
+    padding: var(--bs-list-group-item-padding-y) var(--bs-list-group-item-padding-x);
+    border-top: var(--bs-list-group-border-width) solid var(--bs-list-group-border-color);
+    color: var(--bs-list-group-action-color);
+    text-decoration: none;
 }
 
 #jazzy-actions .object-tools li a:hover {
-    background-color: var(--bs-tertiary-bg);
+    background-color: var(--bs-list-group-action-hover-bg);
 }
 
 
 /* ============================================================================
    TAB CONTENT - Prevent inline overflow in tabbed change forms
    ========================================================================== */
-.tab-content {
-    overflow-x: auto;
-}
-
 .tab-pane .inline-related {
     overflow-x: auto;
 }

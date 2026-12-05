@@ -25,42 +25,6 @@
         }
     }
 
-    function handleCarousel($carousel) {
-        const errors = $('.errorlist li', $carousel);
-        const hash = currentHash();
-
-        // If we have errors, open that tab first
-        if (errors.length) {
-            const errorCarousel = errors.eq(0).closest('.carousel-item');
-            $carousel.carousel(errorCarousel.data('carouselid'));
-            $('.carousel-fieldset-label', $carousel).text(errorCarousel.data()["label"]);
-        } else if (hash) {
-            // If we have a tab hash, open that
-            const activeCarousel = $('.carousel-item[data-bs-target="' + hash + '"]', $carousel);
-            $carousel.carousel(activeCarousel.data()["carouselid"]);
-            $('.carousel-fieldset-label', $carousel).text(activeCarousel.data()["label"]);
-        }
-
-        // Update page hash/history on slide
-        $carousel.on('slide.bs.carousel', function (e) {
-
-            FixSelectorHeight();
-            // call resize in change view after tab switch
-            window.dispatchEvent(new Event('resize'));
-
-            if (e.relatedTarget.dataset.hasOwnProperty("label")) {
-                $('.carousel-fieldset-label', $carousel).text(e.relatedTarget.dataset.label);
-            }
-            const hash = e.relatedTarget.dataset.bsTarget;
-
-            if (history.pushState) {
-                history.pushState(null, null, hash);
-            } else {
-                location.hash = hash;
-            }
-        });
-    }
-
     function handleTabs($tabs) {
         const errors = $('.change-form .errorlist li');
         const hash = currentHash();
@@ -96,12 +60,12 @@
 
         // If we have errors, open that tab first
         if (errors.length) {
-            $('.panel-collapse', $collapsible).collapse('hide');
-            errors.eq(0).closest('.panel-collapse').collapse('show');
+            $('.accordion-collapse', $collapsible).collapse('hide');
+            errors.eq(0).closest('.accordion-collapse').collapse('show');
 
         } else if (hash) {
             // If we have a tab hash, open that
-            $('.panel-collapse', $collapsible).collapse('hide');
+            $('.accordion-collapse', $collapsible).collapse('hide');
             $(hash, $collapsible).collapse('show');
         }
 
@@ -128,7 +92,6 @@
     }
 
     $(document).ready(function () {
-        const $carousel = $('#content-main form #jazzy-carousel');
         const $tabs = $('#content-main form #jazzy-tabs');
         const $collapsible = $('#content-main form #jazzy-collapsible');
 
@@ -140,7 +103,6 @@
 
         // Ensure we preserve the tab the user was on using the url hash, even on page reload
         if ($tabs.length) { handleTabs($tabs); }
-        else if ($carousel.length) { handleCarousel($carousel); }
         else if ($collapsible.length) { handleCollapsible($collapsible); }
 
         applySelect2();

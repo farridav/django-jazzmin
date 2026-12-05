@@ -145,7 +145,6 @@ class Settings:
     # - horizontal_tabs (default)
     # - vertical_tabs
     # - collapsible
-    # - carousel
     changeform_format: str = "horizontal_tabs"
     # override change forms on a per modeladmin basis
     changeform_format_overrides: dict[str, str] = field(default_factory=dict)
@@ -319,7 +318,6 @@ DARK_THEMES = {"darkly", "cyborg", "slate", "solar", "superhero", "vapor"}
 
 CHANGEFORM_TEMPLATES = {
     "single": "jazzmin/includes/single.html",
-    "carousel": "jazzmin/includes/carousel.html",
     "collapsible": "jazzmin/includes/collapsible.html",
     "horizontal_tabs": "jazzmin/includes/horizontal_tabs.html",
     "vertical_tabs": "jazzmin/includes/vertical_tabs.html",

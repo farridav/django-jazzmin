@@ -64,7 +64,7 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
     We can set a global template, and override it per model
     """
     custom_jazzmin_settings.changeform_format = "vertical_tabs"
-    custom_jazzmin_settings.changeform_format_overrides = {"books.book": "carousel"}
+    custom_jazzmin_settings.changeform_format_overrides = {"books.book": "collapsible"}
 
     user = UserFactory.create()
     book = BookFactory.create()
@@ -74,7 +74,7 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
 
     response = admin_client.get(books_url)
 
-    assert CHANGEFORM_TEMPLATES["carousel"] in templates_used(response)
+    assert CHANGEFORM_TEMPLATES["collapsible"] in templates_used(response)
 
     response = admin_client.get(users_url)
 

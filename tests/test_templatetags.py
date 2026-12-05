@@ -156,3 +156,13 @@ def test_jazzmin_settings_follow_the_serving_admin_site(rf: RequestFactory, cust
     settings = jazzmin.get_jazzmin_settings(request)
 
     assert (settings.site_header, settings.site_title, settings.site_brand) == ("Other admin",) * 3
+
+
+@pytest.mark.django_db
+def test_action_message_to_list_is_empty_when_nothing_changed(admin_user: User) -> None:
+    """
+    Saving without changing anything logs an empty list, which has no message to show
+    """
+    log_entry = LogEntry.objects.create(user=admin_user, action_flag=CHANGE, change_message="[]")
+
+    assert jazzmin.action_message_to_list(log_entry) == []
