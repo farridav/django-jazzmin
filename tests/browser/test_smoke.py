@@ -74,6 +74,18 @@ def test_changeform_collapsible_expands(
     expect(summary).to_be_visible()
 
 
+def test_theme_chooser_switches_the_changeform_layout(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
+) -> None:
+    custom_jazzmin_settings.show_theme_chooser = True
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    page.get_by_role("link", name="Theme").click()
+    with page.expect_navigation():
+        page.get_by_label("Form layout").select_option("collapsible")
+    expect(page.locator("#jazzy-collapsible")).to_be_visible()
+
+
 def test_related_modal_lookup_fills_raw_id(
     visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
 ) -> None:

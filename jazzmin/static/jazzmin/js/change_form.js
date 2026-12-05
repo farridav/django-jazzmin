@@ -88,7 +88,7 @@
         // Apply select2 to any select boxes that don't yet have it
         // and are not part of the django's empty-form inline
         const noSelect2 = '.empty-form select, .select2-hidden-accessible, .selectfilter, .selector-available select, .selector-chosen select, select[data-autocomplete-light-function=select2]';
-        $('select').not(noSelect2).select2({ width: '100%' });
+        $('#content-main select').not(noSelect2).select2({ width: '100%' });
     }
 
     $(document).ready(function () {
