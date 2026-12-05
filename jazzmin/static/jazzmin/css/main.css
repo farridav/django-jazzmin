@@ -248,6 +248,12 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     color: var(--bs-emphasis-color);
 }
 
+/* AdminLTE zeroes the header breadcrumb's padding, but Bootswatch themes that give breadcrumbs a background
+   (Superhero, Darkly, Solar…) need their horizontal padding back */
+.app-main .app-content-header .breadcrumb {
+    padding-inline: var(--bs-breadcrumb-padding-x);
+}
+
 /* Django's own breadcrumbs (a div before 6.1, a list from 6.1), as rendered by third-party pages */
 div.breadcrumbs,
 ol.breadcrumbs {

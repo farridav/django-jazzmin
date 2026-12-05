@@ -130,10 +130,8 @@
                         <i class="fas fa-palette"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end" id="jazzy-theme-chooser">
-                        <span class="dropdown-header">{% trans 'Theme' %}</span>
-                        <div class="dropdown-divider"></div>
-                        <div class="px-3 pb-2">
-                            <select class="form-select form-select-sm" id="jazzmin-theme-select">
+                        <div class="px-3">
+                            <select class="form-select form-select-sm" id="jazzmin-theme-select" aria-label="{% trans 'Theme' %}">
                                 {% for theme_name in jazzmin_ui.theme_list %}
                                     <option value="{{ theme_name }}" {% if theme_name == jazzmin_ui.theme.name %}selected{% endif %}>
                                         {{ theme_name|title }}
@@ -143,9 +141,7 @@
                         </div>
                         <div id="jazzy-colour-mode">
                             <div class="dropdown-divider"></div>
-                            <span class="dropdown-header">{% trans 'Color Scheme' %}</span>
-                            <div class="dropdown-divider"></div>
-                            <div class="px-3 pb-2">
+                            <div class="px-3">
                                 <div class="btn-group btn-group-sm w-100" role="group" aria-label="{% trans 'Color Scheme' %}">
                                     <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="light"><i class="fas fa-sun"></i> {% trans 'Light' %}</button>
                                     <button type="button" class="btn btn-outline-secondary" data-bs-theme-value="dark"><i class="fas fa-moon"></i> {% trans 'Dark' %}</button>
