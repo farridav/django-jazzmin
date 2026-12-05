@@ -5,7 +5,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
         <li class="breadcrumb-item"><a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a></li>
-        <li class="breadcrumb-item active">{{ opts.verbose_name|capfirst }}</li>
+        <li class="breadcrumb-item active" aria-current="page">{{ opts.verbose_name|capfirst }}</li>
     </ol>
 {% endblock %}
 

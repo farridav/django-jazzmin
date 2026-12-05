@@ -50,8 +50,8 @@
 </head>
 <body class="login-page bg-body-secondary">
 
-<div class="login-box">
-    <div class="login-logo">
+<main class="login-box">
+    <h1 class="login-logo">
         {% if jazzmin_settings.login_logo_dark %}
             <img class="logo-light" src="{% static jazzmin_settings.login_logo %}" alt="{{ jazzmin_settings.site_header }}">
             <img class="logo-dark" src="{% static jazzmin_settings.login_logo_dark %}" alt="{{ jazzmin_settings.site_header }}">
@@ -60,14 +60,14 @@
         {% else %}
             <a href="{% url 'admin:index' %}"><b>{{ jazzmin_settings.site_header }}</b></a>
         {% endif %}
-    </div>
+    </h1>
 
     <div class="card">
         <div class="card-body login-card-body">
             {% block content %} {% endblock %}
         </div>
     </div>
-</div>
+</main>
 
 <!-- jQuery -->
 <script src="{% static "admin/js/vendor/jquery/jquery.js" %}"></script>

@@ -19,7 +19,6 @@ from django.contrib.auth.context_processors import PermWrapper
 from django.contrib.auth.models import AbstractUser
 from django.core.handlers.wsgi import WSGIRequest
 from django.db.models.base import Model
-from django.http import HttpRequest
 from django.template import Context, Library
 from django.template.defaultfilters import capfirst
 from django.template.loader import get_template
@@ -383,17 +382,6 @@ def get_changeform_template(adminform: AdminForm) -> str:
         return CHANGEFORM_TEMPLATES["horizontal_tabs"]
 
     return CHANGEFORM_TEMPLATES[changeform_format]
-
-
-@register.simple_tag
-def sidebar_status(request: HttpRequest) -> str:
-    """
-    Check if our sidebar is open or closed
-    """
-
-    if request.COOKIES.get("jazzy_menu", "") == "closed":
-        return "sidebar-collapse"
-    return ""
 
 
 @register.filter

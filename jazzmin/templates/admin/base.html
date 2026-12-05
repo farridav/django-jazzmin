@@ -55,7 +55,7 @@
     <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-select2"|add:min_css %}">
     {% endwith %}
 </head>
-<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg{% else %} no-sidebar{% endif %} bg-body-tertiary {% sidebar_status request %} {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
+<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg sidebar-mini{% else %} no-sidebar{% endif %} bg-body-tertiary {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
 
     <div class="app-wrapper">
 
@@ -67,7 +67,7 @@
 
                 {% if jazzmin_settings.show_sidebar %}
                     <li class="nav-item">
-                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button"><i class="fas fa-bars"></i></a>
+                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="{% trans 'Toggle navigation' %}"><i class="fas fa-bars" aria-hidden="true"></i></a>
                     </li>
                 {% else %}
                     <li class="nav-item">
@@ -126,7 +126,7 @@
 
                 {% if jazzmin_settings.show_theme_chooser %}
                 <li class="nav-item dropdown">
-                    <a class="nav-link btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" href="#" title="{% trans 'Theme' %}">
+                    <a class="nav-link btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" href="#" title="{% trans 'Theme' %}" aria-label="{% trans 'Theme' %}">
                         <i class="fas fa-palette"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end" id="jazzy-theme-chooser">
@@ -160,7 +160,7 @@
                     {% get_language_info_list for LANGUAGES as languages %}
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link btn" data-bs-toggle="dropdown" href="#" title="Choose language">
+                        <a class="nav-link btn" data-bs-toggle="dropdown" href="#" title="{% trans 'Choose language' %}" aria-label="{% trans 'Choose language' %}">
                             <i class="fas fa-globe" aria-hidden="true"></i>
                         </a>
                         <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end" id="jazzy-languagemenu">
@@ -183,38 +183,55 @@
                     </li>
                 {% endif %}
 
-                <li class="nav-item dropdown">
-                    <a class="nav-link btn" data-bs-toggle="dropdown" href="#" title="{{ request.user }}">
-                        <i class="far fa-user" aria-hidden="true"></i>
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end" id="jazzy-usermenu">
-                        <span class="dropdown-header">{% trans 'Account' %}</span>
-                        <div class="dropdown-divider"></div>
-                        <a href="{% url 'admin:password_change' %}" class="dropdown-item">
-                            <i class="fas fa-key me-2"></i> {% trans 'Change password' %}
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="dropdown-item"><i class="fas fa-users me-2"></i> {% translate 'Log out' %}</button>
-                        </form>
-                        {% get_user_menu user request.current_app|default:"admin" as user_menu %}
-                        {% for link in user_menu %}
-                            <div class="dropdown-divider"></div>
-                            {% if link.children %}
-                                <h6 class="dropdown-header">{{ link.name }}</h6>
-                                {% include "jazzmin/includes/dropdown_items.html" with items=link.children %}
-                            {% else %}
-                                <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                                    <i class="{{ link.icon }} me-2"></i> {% trans link.name %}
-                                </a>
-                            {% endif %}
-                        {% endfor %}
-                        <div class="dropdown-divider"></div>
-                        {% if perms|can_view_self %}
-                            <a href="{% jazzy_admin_url request.user request.current_app|default:"admin" %}" class="dropdown-item dropdown-footer">{% trans 'See Profile' %}</a>
+                {% if jazzmin_settings|has_jazzmin_setting:"user_avatar" %}{% get_user_avatar request.user as avatar %}{% endif %}
+                <li class="nav-item dropdown user-menu">
+                    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+                        {% if avatar %}
+                            <img src="{{ avatar }}" class="user-image rounded-circle shadow" alt="">
+                        {% else %}
+                            <i class="far fa-user-circle fa-lg" aria-hidden="true"></i>
                         {% endif %}
-                    </div>
+                        <span class="d-none d-md-inline">{{ request.user }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end" id="jazzy-usermenu">
+                        <li class="user-header text-bg-primary">
+                            {% if avatar %}
+                                <img src="{{ avatar }}" class="rounded-circle shadow" alt="">
+                            {% else %}
+                                <i class="fas fa-user-circle fa-5x" aria-hidden="true"></i>
+                            {% endif %}
+                            <p>
+                                {{ request.user.get_full_name|default:request.user }}
+                                {% if request.user.email %}<small>{{ request.user.email }}</small>{% endif %}
+                            </p>
+                        </li>
+                        <li>
+                            <a href="{% url 'admin:password_change' %}" class="dropdown-item">
+                                <i class="fas fa-key me-2" aria-hidden="true"></i> {% trans 'Change password' %}
+                            </a>
+                            {% get_user_menu user request.current_app|default:"admin" as user_menu %}
+                            {% for link in user_menu %}
+                                {% if link.children %}
+                                    <div class="dropdown-divider"></div>
+                                    <h6 class="dropdown-header">{{ link.name }}</h6>
+                                    {% include "jazzmin/includes/dropdown_items.html" with items=link.children %}
+                                {% else %}
+                                    <a href="{{ link.url }}" class="dropdown-item" {% if link.new_window %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                                        <i class="{{ link.icon }} me-2" aria-hidden="true"></i> {% trans link.name %}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                        </li>
+                        <li class="user-footer">
+                            {% if perms|can_view_self %}
+                                <a href="{% jazzy_admin_url request.user request.current_app|default:"admin" %}" class="btn btn-outline-secondary">{% trans 'See Profile' %}</a>
+                            {% endif %}
+                            <form id="logout-form" method="post" action="{% url 'admin:logout' %}" class="float-end">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger">{% translate 'Log out' %}</button>
+                            </form>
+                        </li>
+                    </ul>
                 </li>
             </ul>
         </div>
@@ -224,7 +241,7 @@
         {% if jazzmin_settings.show_sidebar %}
             {% get_side_menu as side_menu_list %}
 
-            <aside class="app-sidebar bg-body-secondary shadow{% if jazzmin_ui.sidebar_active_class %} {{ jazzmin_ui.sidebar_active_class }}{% endif %}" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}>
+            <aside data-enable-persistence="true" class="app-sidebar bg-body-secondary shadow{% if jazzmin_ui.sidebar_active_class %} {{ jazzmin_ui.sidebar_active_class }}{% endif %}" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}>
                 <div class="sidebar-brand {{ jazzmin_ui.brand_classes }}"{% if jazzmin_ui.brand_theme %} data-bs-theme="{{ jazzmin_ui.brand_theme }}"{% endif %}>
                     <a href="{% url 'admin:index' %}" class="brand-link" id="jazzy-logo">
                         <img src="{% static jazzmin_settings.site_logo %}" alt="{{ jazzmin_settings.site_header }} Logo" class="{{ jazzmin_settings.site_logo_classes }} brand-image opacity-75 shadow">
@@ -233,25 +250,8 @@
                 </div>
 
                 <div class="sidebar-wrapper">
-                    <div class="user-panel d-flex">
-                        <div class="image">
-                            {% if jazzmin_settings|has_jazzmin_setting:"user_avatar" %}
-                                <img src="{% get_user_avatar request.user %}" width="160px" class="rounded-circle shadow-sm" alt="User Image">
-                            {% else %}
-                                <i class="fas fa-inverse user-profile fa-user-circle"></i>
-                            {% endif %}
-                        </div>
-                        <div class="info">
-                            {% if perms|can_view_self %}
-                                <a href="{% jazzy_admin_url request.user request.current_app|default:"admin" %}" class="d-block">{{ request.user }}</a>
-                            {% else %}
-                                <span class="d-block opacity-75">{{ request.user }}</span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <nav class="mt-2">
-                        <ul class="nav sidebar-menu flex-column {{ jazzmin_ui.sidebar_list_classes }}" data-lte-toggle="treeview" role="navigation" aria-label="Main navigation" data-accordion="false" id="jazzy-navigation">
+                    <nav class="mt-2" aria-label="{% trans 'Main navigation' %}">
+                        <ul class="nav sidebar-menu flex-column {{ jazzmin_ui.sidebar_list_classes }}" data-lte-toggle="treeview" data-accordion="false" id="navigation">
 
                             <li class="nav-item">
                                 <a href="{% url 'admin:index' %}" class="nav-link">
@@ -291,10 +291,10 @@
                 <div class="container-fluid">
                     <div class="row g-2 align-items-center">
                         <div class="col-sm-6">
-                            <h3 class="mb-0">{% block content_title %}{% endblock %}</h3>
+                            <h1 class="mb-0 fs-3">{% block content_title %}{% endblock %}</h1>
                         </div>
                         <div class="col-sm-6">
-                            <div class="float-sm-end">{% block breadcrumbs %}{% endblock %}</div>
+                            <nav class="float-sm-end" aria-label="{% trans 'Breadcrumbs' %}">{% block breadcrumbs %}{% endblock %}</nav>
                             {% block page_actions %}{% endblock %}
                         </div>
                     </div>

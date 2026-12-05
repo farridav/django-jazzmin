@@ -72,15 +72,15 @@ iframe.related-iframe {
 .vDateField,
 .vTimeField,
 .change-form input[type="text"]:not([class]) {
-    height: calc(2.25rem + 2px);
+    height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
     padding: .375rem .75rem;
     font-size: var(--bs-body-font-size);
     font-weight: 400;
     line-height: 1.5;
     background-color: var(--bs-body-bg);
     background-clip: padding-box;
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
     color: var(--bs-body-color);
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
@@ -95,7 +95,7 @@ iframe.related-iframe {
 .vTimeField:focus {
     border-color: var(--bs-primary);
     outline: 0;
-    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width) rgba(var(--bs-primary-rgb), var(--bs-focus-ring-opacity));
 }
 
 .vDateField,
@@ -117,7 +117,7 @@ iframe.related-iframe {
 
 .vLargeTextField {
     height: auto;
-    min-height: calc(2.25rem + 2px);
+    min-height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
 }
 
 /* Dark mode theming for bare inputs (no .form-control class) */
@@ -150,15 +150,15 @@ select:not(.form-select):not([multiple]) {
     background-repeat: no-repeat;
     background-position: right .75rem center;
     background-size: 16px 12px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 }
 
 select:not(.form-select):not([multiple]):focus {
     border-color: var(--bs-primary);
     outline: 0;
-    box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+    box-shadow: 0 0 0 var(--bs-focus-ring-width) rgba(var(--bs-primary-rgb), var(--bs-focus-ring-opacity));
 }
 
 html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
@@ -278,35 +278,13 @@ ol.breadcrumbs li + li::before {
 
 
 /* ============================================================================
-   DJANGO SIDEBAR - Fixed layout scrolling
-   ========================================================================== */
-.layout-fixed #jazzy-sidebar {
-    top: 0;
-    bottom: 0;
-    overflow-y: scroll;
-    overflow-x: hidden;
-    scrollbar-width: none;
-}
-
-.layout-fixed #jazzy-sidebar::-webkit-scrollbar {
-    width: 0;
-}
-
-
-
-/* ============================================================================
-   FORM SPACING - Django form-row / form-group
+   FORM SPACING - Django form-row
    ========================================================================== */
 .form-row {
     margin-bottom: 1rem;
 }
 
-.form-group {
-    margin-bottom: 1rem;
-}
-
-.inline-related .form-row,
-.inline-related .form-group {
+.inline-related .form-row {
     padding: 0.5rem;
 }
 
@@ -394,8 +372,8 @@ ol.breadcrumbs li + li::before {
 .readonly {
     padding: .375rem .75rem;
     background-color: var(--bs-secondary-bg);
-    border: 1px solid var(--bs-border-color);
-    border-radius: .375rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
     color: var(--bs-secondary-color);
 }
 
@@ -413,21 +391,6 @@ ol.breadcrumbs li + li::before {
     width: 1.5em;
     text-align: center;
     padding-inline-end: 0 !important;
-}
-
-
-/* ============================================================================
-   USER PANEL - Sidebar user info (not a native AdminLTE v4 component)
-   ========================================================================== */
-.user-panel {
-    padding: 0.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.user-panel .info {
-    display: flex;
-    align-items: center;
-    padding-inline-start: 0.5rem;
 }
 
 

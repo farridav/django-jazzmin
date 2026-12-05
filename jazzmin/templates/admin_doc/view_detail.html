@@ -6,7 +6,7 @@
     <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
     <li class="breadcrumb-item"><a href="{% url 'django-admindocs-docroot' %}">{% trans 'Documentation' %}</a></li>
     <li class="breadcrumb-item"><a href="{% url 'django-admindocs-views-index' %}">{% trans 'Views' %}</a></li>
-    <li class="breadcrumb-item active">{{ name }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ name }}</li>
 </ol>
 {% endblock %}
 

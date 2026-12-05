@@ -62,11 +62,11 @@
                         {% for entry in admin_log %}
                             <div>
                                 {% if entry.is_change %}
-                                    <i class="fas fa-edit bg-gray text-xs"></i>
+                                    <i class="fas fa-edit bg-gray"></i>
                                 {% elif entry.is_deletion %}
-                                    <i class="fas fa-trash bg-danger text-xs"></i>
+                                    <i class="fas fa-trash bg-danger"></i>
                                 {% elif entry.is_addition %}
-                                    <i class="fas fa-plus-circle bg-success text-xs"></i>
+                                    <i class="fas fa-plus-circle bg-success"></i>
                                 {% endif %}
 
                                 <div class="timeline-item">

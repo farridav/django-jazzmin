@@ -43,7 +43,7 @@ def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: DjangoSett
     brand = as_tag(page.select_one(".sidebar-brand"))
     assert "bg-navy" in brand["class"]
     assert brand["data-bs-theme"] == "dark"
-    assert {"nav-indent", "nav-compact"} <= set(as_tag(page.select_one("#jazzy-navigation"))["class"])
+    assert {"nav-indent", "nav-compact"} <= set(as_tag(page.select_one("#navigation"))["class"])
 
 
 @pytest.mark.django_db
