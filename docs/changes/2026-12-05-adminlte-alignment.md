@@ -37,13 +37,13 @@ Each Bootswatch theme is a whole Bootstrap build loaded over AdminLTE's own, so 
 
 - The dark themes (Cyborg, Darkly, Slate, Solar, Superhero, Vapor) only set dark colours for the page itself, and leave Bootstrap's light `--bs-tertiary-bg` and navbar colours in light mode. That's why the page went white under white text. They now always render dark: `data-bs-theme="dark"` and AdminLTE's `data-lte-color-mode="off"` on `<html>`, set by the server for the configured theme and by `jazzminSetTheme` when a visitor picks one. The Light / Dark / Auto buttons hide while one is active.
 - Bootswatch themes fix `.navbar` link colours for a light background, and Bootstrap only resets them on a navbar marked dark itself. A navbar that follows the page's mode now gets Bootstrap's dark navbar values in dark mode (copied from the vendored Bootstrap).
+- The active sidebar item was white text on the theme's primary colour, down to 1.5:1 on Brite. For the eight theme colours, which change with every Bootswatch theme, it now uses Bootstrap's `--bs-*-bg-subtle` background with `--bs-*-text-emphasis` text. That's at least 4.5:1 on every theme, light and dark. AdminLTE's fixed palette colours (navy, teal and so on) stay solid.
 - The forced 14px base font is gone, so AdminLTE's 16px applies. The denser look is the new `compact_mode` UI tweak: AdminLTE's `compact-mode` class plus the 14px base.
 
 A contrast sweep over all 26 themes, in light and dark, covered the page title, navbar links, sidebar items and card headers. Everything is at 3:1 or better except where the theme itself chooses otherwise: Cerulean's light-blue headings and Morph's soft card headers.
 
 ## Noticed, not acted on
 
-- The active sidebar item is white text on the primary colour, which is hard to read on Brite (1.5:1), Minty (2.1:1) and Cerulean (2.8:1). Bootstrap has no "text on primary" variable outside its button classes. The fix is a design choice: switch to `--bs-primary-bg-subtle` with `--bs-primary-text-emphasis`, or pick the text colour per theme.
 - The 25 `.sidebar-active-*` rules stay. They're one-liners that set AdminLTE's variable, and an inline `style` would break the strict CSP.
 - Bare `select`s keep our own chevron SVGs. Bootstrap only defines `--bs-form-select-bg-img` on `.form-select`, so this would only go away by adding that class to Django's widgets.
 - `change_form.js` uses the jQuery `.tab()`, `.collapse()` and `.carousel()` bridges. They work, because jQuery loads before Bootstrap. `bootstrap.Tab.getOrCreateInstance()` would be sturdier.

@@ -447,22 +447,24 @@ ol.breadcrumbs li + li::before {
     --lte-sidebar-menu-active-color: #fff;
 }
 
-#jazzy-sidebar.sidebar-active-light,
 #jazzy-sidebar.sidebar-active-white,
-#jazzy-sidebar.sidebar-active-warning,
 #jazzy-sidebar.sidebar-active-yellow,
 #jazzy-sidebar.sidebar-active-lime {
     --lte-sidebar-menu-active-color: #1f2d3d;
 }
 
-#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary); }
-#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary); }
-#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info); }
-#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success); }
-#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning); }
-#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger); }
-#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark); }
-#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light); }
+/* Theme colours change with every Bootswatch theme, so white text on them can be unreadable (Brite's lime primary);
+   Bootstrap's subtle background and emphasis text are made to be read together, in light and dark */
+#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-primary-text-emphasis); }
+#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-secondary-text-emphasis); }
+#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-info-text-emphasis); }
+#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-success-text-emphasis); }
+#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-warning-text-emphasis); }
+#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-danger-text-emphasis); }
+#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-dark-text-emphasis); }
+#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-light-text-emphasis); }
+
+/* AdminLTE's own palette colours are fixed, so solid with the text colours above reads fine */
 #jazzy-sidebar.sidebar-active-navy { --lte-sidebar-menu-active-bg: var(--bs-navy); }
 #jazzy-sidebar.sidebar-active-lightblue { --lte-sidebar-menu-active-bg: var(--bs-lightblue); }
 #jazzy-sidebar.sidebar-active-indigo { --lte-sidebar-menu-active-bg: var(--bs-indigo); }
