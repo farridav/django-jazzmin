@@ -1,15 +1,15 @@
 {% load i18n %}
 {% for model in items %}
     {% if model.children %}
-        <tr><th colspan="2">{{ model.name }}</th></tr>
+        <tr><th colspan="2" class="ps-3">{{ model.name }}</th></tr>
         {% include "jazzmin/includes/dashboard_rows.html" with items=model.children %}
     {% else %}
         <tr>
-            <td>
+            <td class="ps-3">
                 {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
             </td>
-            <td>
-                <div class="btn-group float-end">
+            <td class="pe-3 text-end">
+                <div class="btn-group">
                     {% if model.add_url %}
                         <a href="{{ model.add_url }}" class="btn btn-sm {{ jazzmin_ui.button_classes.success }} addlink">{% trans 'Add' %}</a>
                     {% endif %}

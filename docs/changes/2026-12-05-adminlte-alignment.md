@@ -27,6 +27,8 @@ flowchart LR
 | `registration/base.html`, `admin/login.html` | `main.login-box`, `h1.login-logo`, hidden labels, no `div` inside `p` | As AdminLTE's login example; valid HTML |
 | 21 templates | `aria-current="page"` on the last breadcrumb | Bootstrap's breadcrumb accessibility |
 | `index.html`, `collapsible.html`, `password_change_form.html` | `text-xs`, `in`, `form-group` gone | Classes nothing defines any more |
+| `index.html`, `includes/dashboard_rows.html` | App cards are a `card-body p-0` with a full-size `table align-middle`, padded at the edges; buttons no longer floated | AdminLTE's card table layout; text sat top-left and buttons were squeezed |
+| `static/jazzmin/css/main.css` | `.card .table` gets a transparent `--bs-table-bg` | Tables paint cells with the page background, which showed as stripes on themes that shade cards differently (Cyborg, Solar) |
 | `related-modal.js` | `aria-label` on the close button | Icon-only button |
 | `docs/upgrading.md` | Sidebar and user menu note | Template overrides and the once-only sidebar reset |
 | tests | New selectors, user menu order, RTL rail test | Follow the markup |

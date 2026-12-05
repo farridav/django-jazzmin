@@ -18,6 +18,12 @@
     --bs-navbar-brand-hover-color: #fff;
 }
 
+/* Bootstrap tables paint every cell with the page background; inside a card, which Bootswatch's dark themes shade
+   differently, let the card's own background show through */
+.card .table {
+    --bs-table-bg: transparent;
+}
+
 /* A dark Bootswatch theme is always dark, so the light/dark choice doesn't apply */
 [data-lte-color-mode="off"] #jazzy-colour-mode {
     display: none;
