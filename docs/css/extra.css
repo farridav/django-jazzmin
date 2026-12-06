@@ -1,0 +1,2 @@
+/* The readthedocs theme keeps table cells on one line, which pushes captioned screenshot grids off the page */
+.wy-table-responsive table td { white-space: normal; }

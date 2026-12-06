@@ -14,6 +14,11 @@ These are tested with each change, and look like the rest of the admin with no s
 - [django-simple-history](https://github.com/django-commons/django-simple-history)
 - [django-reversion](https://github.com/etianen/django-reversion)
 
+<table>
+<tr><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/import_export.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/import_export.jpg" alt="django-import-export" width="340"></a><br><sub>django-import-export</sub></td><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/filer.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/filer.jpg" alt="django-filer" width="340"></a><br><sub>django-filer</sub></td></tr>
+<tr><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/simple_history.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/simple_history.jpg" alt="django-simple-history" width="340"></a><br><sub>django-simple-history</sub></td><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/reversion_history.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/reversion_history.jpg" alt="django-reversion" width="340"></a><br><sub>django-reversion</sub></td></tr>
+</table>
+
 Most of this comes from jazzmin pointing Django's own admin CSS variables at Bootstrap's, so apps that style themselves with them follow your theme and light/dark mode. Jazzmin only ships templates where it has to: small overrides for django-solo, django-import-export and django-filer.
 
 If one of these looks wrong, that's a jazzmin bug, so please [raise an issue](https://github.com/farridav/django-jazzmin/issues).

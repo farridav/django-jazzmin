@@ -4,6 +4,10 @@ Jazzmin has three menus: the side menu (which the dashboard follows), the top me
 configuration, the side menu lists every app and model you have an admin for, filtered to what each user is allowed to
 see. The top and user menus start empty.
 
+<table>
+<tr><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/dashboard.jpg" alt="Side and top menus" width="340"></a><br><sub>Side and top menus</sub></td><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/user_menu.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/user_menu.jpg" alt="User menu" width="340"></a><br><sub>User menu</sub></td></tr>
+</table>
+
 When you want something different, pick the lightest option that does the job:
 
 | You want to… | Use |

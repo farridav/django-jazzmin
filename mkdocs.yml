@@ -19,3 +19,6 @@ markdown_extensions:
 exclude_docs: |
   _config.yml
   changes/
+
+extra_css:
+  - css/extra.css

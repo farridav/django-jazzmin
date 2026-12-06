@@ -206,26 +206,26 @@ See below for the different styles:
 
 Render the form out in one page, including inlines, plain and simple, closest to the original Django admin change form
 
-![Single](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_single.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_single.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_single.jpg" alt="Single" width="480"></a>
 
 ### Horizontal tabs (`horizontal_tabs`)
 
 Puts each fieldset and inline in a tab, with the tabs along the top of one card (AdminLTE's tabbed card). This is
 the default for change forms that have fieldsets or inlines.
 
-![Horizontal tabs](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_horizontal_tabs.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_horizontal_tabs.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_horizontal_tabs.jpg" alt="Horizontal tabs" width="480"></a>
 
 ### Vertical tabs (`vertical_tabs`)
 
 Puts each fieldset or inline in its own card, picked from a list down the left, like AdminLTE's settings page.
 
-![Vertical tabs](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_vertical_tabs.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_vertical_tabs.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_vertical_tabs.jpg" alt="Vertical tabs" width="480"></a>
 
 ### Collapsible (`collapsible`)
 
 Puts each fieldset and inline in a Bootstrap accordion. The first is open, and any number can be open at once.
 
-![Collapsible](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_collapsible.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_collapsible.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_collapsible.jpg" alt="Collapsible" width="480"></a>
 
 ## Ordering of page content
 
@@ -279,7 +279,7 @@ Namely:
 See our [test app settings](https://github.com/farridav/django-jazzmin/tree/main/tests/test_app/library/settings.py)
 for a practical example.
 
-![Language chooser](https://assets.shipit.ltd/django-jazzmin/light/desktop/language_chooser.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/language_chooser.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/language_chooser.jpg" alt="Language chooser" width="480"></a>
 
 ## Related Modal
 
@@ -293,7 +293,7 @@ default of `"DENY"` makes the browser refuse to show it. Jazzmin leaves that set
 Modals open on top of each other, so you can add a related object from inside another modal.
 
 
-![Related Modal](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/related_modal_bootstrap.jpg" alt="Related Modal" width="480"></a>
 
 ### Adding extra actions to model's form view
 

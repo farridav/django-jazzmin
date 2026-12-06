@@ -96,6 +96,9 @@ flowchart LR
 | `docs/menus.md`, `third_party_apps.md`, `upgrading.md` | Menu function gets only the request; import-export and filer templates mentioned; `sidebar_fixed` triggers W002 | Didn't match the code |
 | `README.md`, `docs/index.md`, `development.md`, `bugs_and_features.md` | Stale status note removed, demo needs `manage.py reset`, translation steps fixed, AdminLTE 4 links, typos | Wrong or out of date |
 | `tests/screenshots.py` | JPEG thumbnails under `thumbs/` | A gallery of full PNGs weighed 4–7 MB per page |
+| `README.md`, `docs/index.md` | Light and dark product shots up top, ten feature highlights (thumbnail, one line, link to the docs) and a strip of six themes | People choose on visuals; each highlight leads to the page that explains it |
+| `docs/configuration.md`, `menus.md`, `third_party_apps.md` | Full-size images swapped for thumbnails linking to full size; menus and third-party pages get small grids | Lighter pages, and those pages had no pictures |
+| `docs/css/extra.css`, `mkdocs.yml`, `docs/_config.yml` | Let table cells wrap on Read the Docs; Jekyll skips the CSS folder | The readthedocs theme keeps cells on one line, which pushed the second column off the page |
 | `pyproject.toml` | Description says AdminLTE 4 | Said AdminLTE 3 (shows on PyPI) |
 
 Duplication or extraction candidates noticed but not acted on:
