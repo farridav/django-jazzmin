@@ -635,13 +635,18 @@ div.actions span.clear {
     min-width: 10rem;
 }
 
+/* Django's 10-row textareas make every tabular inline row a screen tall; this is a starting height, still resizable */
+.tabular td textarea {
+    height: 5rem;
+}
+
 .tabular .related-widget-wrapper {
     flex-wrap: nowrap;
 }
 
 /* On phones the browser squeezes text columns to a word per line before letting the table scroll */
 @media (max-width: 767.98px) {
-    #result_list td:not(.action-checkbox) {
+    #result_list tbody :is(td, th):not(.action-checkbox) {
         min-width: 10rem;
     }
 }
