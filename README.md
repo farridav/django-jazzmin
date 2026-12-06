@@ -66,64 +66,59 @@ Live demo https://django-jazzmin-test.onrender.com
 
 ## Screenshots
 
-## Dashboard
+![Jazzmin on desktop, tablet and mobile](https://assets.shipit.ltd/django-jazzmin/product_light.png)
 
-![dashboard](https://django-jazzmin.readthedocs.io/img/dashboard.png)
+### Dashboard
 
-## List view
+![Dashboard](https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png)
 
-![table list](https://django-jazzmin.readthedocs.io/img/list_view.png)
+### List view
 
-## Change form templates
+![List view](https://assets.shipit.ltd/django-jazzmin/light/desktop/list_view.png)
 
-### Collapsed side menu
+### Change form
 
-![form page](https://django-jazzmin.readthedocs.io/img/detail_view.png)
+![Change form](https://assets.shipit.ltd/django-jazzmin/light/desktop/detail_view.png)
 
-### Expanded side menu
+### Change form layout: single
 
-![Single](https://django-jazzmin.readthedocs.io/img/changeform_single.png)
+![Change form layout: single](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_single.png)
 
-### Horizontal tabs
+### Change form layout: horizontal tabs
 
-![Horizontal tabs](https://django-jazzmin.readthedocs.io/img/changeform_horizontal_tabs.png)
+![Change form layout: horizontal tabs](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_horizontal_tabs.png)
 
-### Vertical tabs
+### Change form layout: vertical tabs
 
-![Vertical tabs](https://django-jazzmin.readthedocs.io/img/changeform_vertical_tabs.png)
+![Change form layout: vertical tabs](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_vertical_tabs.png)
 
-### Collapsible
+### Change form layout: collapsible
 
-![Collapsible](https://django-jazzmin.readthedocs.io/img/changeform_collapsible.png)
+![Change form layout: collapsible](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_collapsible.png)
 
 ### Related modal
 
-![Related modal](https://django-jazzmin.readthedocs.io/img/related_modal_bootstrap.png)
+![Related modal](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)
 
-## History page
+### History page
 
-![form page](https://django-jazzmin.readthedocs.io/img/history_page.png)
+![History page](https://assets.shipit.ltd/django-jazzmin/light/desktop/history_page.png)
 
-## Login view
+### Login
 
-![login](https://django-jazzmin.readthedocs.io/img/login.png)
+![Login](https://assets.shipit.ltd/django-jazzmin/light/desktop/login.png)
 
-## UI Customiser
+### UI customiser
 
-![ui_customiser](https://django-jazzmin.readthedocs.io/img/ui_customiser.png)
+![UI customiser](https://assets.shipit.ltd/django-jazzmin/light/desktop/ui_customiser.png)
 
-## Mobile layout
+### Dark mode
 
-![mobile](https://django-jazzmin.readthedocs.io/img/dashboard_mobile.png)
+![Dark mode](https://assets.shipit.ltd/django-jazzmin/product_dark.png)
 
-## Tablet layout
+### Admin docs (if installed)
 
-![tablet](https://django-jazzmin.readthedocs.io/img/dashboard_tablet.png)
-
-## Admin Docs (if installed)
-
-![admin_docs](https://django-jazzmin.readthedocs.io/img/admin_docs.png)
-
+![Admin docs (if installed)](https://assets.shipit.ltd/django-jazzmin/light/desktop/admin_docs.png)
 ## Thanks
 
 This was initially a Fork of <https://github.com/wuyue92tree/django-adminlte-ui> that we refactored so much we thought it

@@ -199,26 +199,26 @@ See below for the different styles:
 
 Render the form out in one page, including inlines, plain and simple, closest to the original Django admin change form
 
-![Single](./img/changeform_single.png)
+![Single](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_single.png)
 
 ### Horizontal tabs (`horizontal_tabs`)
 
 Puts each fieldset and inline in a tab, with the tabs along the top of one card (AdminLTE's tabbed card). This is
 the default for change forms that have fieldsets or inlines.
 
-![Horizontal tabs](./img/changeform_horizontal_tabs.png)
+![Horizontal tabs](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_horizontal_tabs.png)
 
 ### Vertical tabs (`vertical_tabs`)
 
 Puts each fieldset or inline in its own card, picked from a list down the left, like AdminLTE's settings page.
 
-![Vertical tabs](./img/changeform_vertical_tabs.png)
+![Vertical tabs](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_vertical_tabs.png)
 
 ### Collapsible (`collapsible`)
 
 Puts each fieldset and inline in a Bootstrap accordion. The first is open, and any number can be open at once.
 
-![Collapsible](./img/changeform_collapsible.png)
+![Collapsible](https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_collapsible.png)
 
 ## Ordering of page content
 
@@ -272,7 +272,7 @@ Namely:
 See our [test app settings](https://github.com/farridav/django-jazzmin/tree/main/tests/test_app/library/settings.py)
 for a practical example.
 
-![Language chooser](./img/language_chooser.png)
+![Language chooser](https://assets.shipit.ltd/django-jazzmin/light/desktop/language_chooser.png)
 
 ## Related Modal
 
@@ -286,7 +286,7 @@ default of `"DENY"` makes the browser refuse to show it. Jazzmin leaves that set
 Modals open on top of each other, so you can add a related object from inside another modal.
 
 
-![Related Modal](./img/related_modal_bootstrap.png)
+![Related Modal](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)
 
 ### Adding extra actions to model's form view
 

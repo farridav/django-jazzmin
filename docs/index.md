@@ -38,46 +38,43 @@ make test_app
 
 ## Screenshots
 
+![Jazzmin on desktop, tablet and mobile](https://assets.shipit.ltd/django-jazzmin/product_light.png)
+
 ### Dashboard
 
-[![dashboard](./img/dashboard.png)](./img/dashboard.png)
+[![Dashboard](https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png)
 
 ### List view
 
-[![table list](./img/list_view.png)](./img/list_view.png)
+[![List view](https://assets.shipit.ltd/django-jazzmin/light/desktop/list_view.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/list_view.png)
 
-### Detail view
+### Change form
 
-[![form page](./img/detail_view.png)](./img/detail_view.png)
+[![Change form](https://assets.shipit.ltd/django-jazzmin/light/desktop/detail_view.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/detail_view.png)
+
+### Related modal
+
+[![Related modal](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)
 
 ### History page
 
-[![history page](./img/history_page.png)](./img/history_page.png)
+[![History page](https://assets.shipit.ltd/django-jazzmin/light/desktop/history_page.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/history_page.png)
 
-### Modal windows
+### Login
 
-[![Modal windows](./img/related_modal_bootstrap.png)](./img/related_modal_bootstrap.png)
+[![Login](https://assets.shipit.ltd/django-jazzmin/light/desktop/login.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/login.png)
 
-### Login view
+### UI customiser
 
-[![login](./img/login.png)](./img/login.png)
+[![UI customiser](https://assets.shipit.ltd/django-jazzmin/light/desktop/ui_customiser.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/ui_customiser.png)
 
-### UI Customiser
+### Dark mode
 
-[![UI Customiser](./img/ui_customiser.png)](./img/ui_customiser.png)
-
-### Mobile layout
-
-[![Mobile layout](./img/dashboard_mobile.png)](./img/dashboard_mobile.png)
-
-### Tablet layout
-
-[![Table Layout](./img/dashboard_tablet.png)](./img/dashboard_tablet.png)
+[![Dark mode](https://assets.shipit.ltd/django-jazzmin/product_dark.png)](https://assets.shipit.ltd/django-jazzmin/product_dark.png)
 
 ### Admin docs (if installed)
 
-[![Admin docs](./img/admin_docs.png)](./img/admin_docs.png)
-
+[![Admin docs (if installed)](https://assets.shipit.ltd/django-jazzmin/light/desktop/admin_docs.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/admin_docs.png)
 ## Thanks
 
 This was initially a Fork of <https://github.com/wuyue92tree/django-adminlte-ui> that we refactored so much we thought it

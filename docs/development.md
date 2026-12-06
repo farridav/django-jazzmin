@@ -43,6 +43,17 @@ Browser smoke tests live in `tests/browser`. They drive Chromium with [Playwrigh
 against a live server, and catch the CSS and JavaScript breakage the rest of the suite can't see. They're left out of
 `make test`; run them with `make test_browser`, or add `--headed` to watch.
 
+## Screenshots
+
+The docs screenshots live at `https://assets.shipit.ltd/django-jazzmin/<theme>/<size>/<page>.png` (light or dark;
+desktop, tablet or mobile), not in the repo. To retake them, run the test app with `related_modal_active` and
+`show_ui_builder` on, reseed it with `manage.py reset`, then:
+
+    uv run python tests/screenshots.py http://127.0.0.1:8000 build/screenshots
+
+That writes every page in both themes at all three sizes, plus `product_light.png` and `product_dark.png` showing one
+page per device. A maintainer uploads them.
+
 ## Contribution guidelines
 
 - Fork the project

@@ -122,9 +122,8 @@ below.
 - yeti [preview](https://bootswatch.com/yeti/)
 - zephyr [preview](https://bootswatch.com/zephyr/)
 
-Here are some screenshots of the themes in action, Use the UI Customizer (See above) to test them all
-
-### Darkly
+Here is the dashboard in every theme. Use the UI Customiser (see above) to try them on your own admin, then set
+the one you like:
 
 ```python
 JAZZMIN_UI_TWEAKS = {
@@ -133,40 +132,34 @@ JAZZMIN_UI_TWEAKS = {
 }
 ```
 
-![icon](./img/theme_darkly.png)
-
-### Simplex
-
-```python
-JAZZMIN_UI_TWEAKS = {
-    ...
-    "theme": "simplex",
-}
-```
-
-![icon](./img/theme_simplex.png)
-
-### Sketchy
-
-```python
-JAZZMIN_UI_TWEAKS = {
-    ...
-    "theme": "sketchy",
-}
-```
-
-![icon](./img/theme_sketchy.png)
-
-### Slate
-
-```python
-JAZZMIN_UI_TWEAKS = {
-    ...
-    "theme": "slate",
-}
-```
-
-![icon](./img/theme_slate.png)
+| Theme | Light | Dark |
+| --- | --- | --- |
+| default | [![default light](https://assets.shipit.ltd/django-jazzmin/themes/default_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/default_light.png) | [![default dark](https://assets.shipit.ltd/django-jazzmin/themes/default_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/default_dark.png) |
+| brite | [![brite light](https://assets.shipit.ltd/django-jazzmin/themes/brite_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/brite_light.png) | [![brite dark](https://assets.shipit.ltd/django-jazzmin/themes/brite_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/brite_dark.png) |
+| cerulean | [![cerulean light](https://assets.shipit.ltd/django-jazzmin/themes/cerulean_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/cerulean_light.png) | [![cerulean dark](https://assets.shipit.ltd/django-jazzmin/themes/cerulean_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/cerulean_dark.png) |
+| cosmo | [![cosmo light](https://assets.shipit.ltd/django-jazzmin/themes/cosmo_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/cosmo_light.png) | [![cosmo dark](https://assets.shipit.ltd/django-jazzmin/themes/cosmo_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/cosmo_dark.png) |
+| flatly | [![flatly light](https://assets.shipit.ltd/django-jazzmin/themes/flatly_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/flatly_light.png) | [![flatly dark](https://assets.shipit.ltd/django-jazzmin/themes/flatly_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/flatly_dark.png) |
+| journal | [![journal light](https://assets.shipit.ltd/django-jazzmin/themes/journal_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/journal_light.png) | [![journal dark](https://assets.shipit.ltd/django-jazzmin/themes/journal_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/journal_dark.png) |
+| litera | [![litera light](https://assets.shipit.ltd/django-jazzmin/themes/litera_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/litera_light.png) | [![litera dark](https://assets.shipit.ltd/django-jazzmin/themes/litera_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/litera_dark.png) |
+| lumen | [![lumen light](https://assets.shipit.ltd/django-jazzmin/themes/lumen_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/lumen_light.png) | [![lumen dark](https://assets.shipit.ltd/django-jazzmin/themes/lumen_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/lumen_dark.png) |
+| lux | [![lux light](https://assets.shipit.ltd/django-jazzmin/themes/lux_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/lux_light.png) | [![lux dark](https://assets.shipit.ltd/django-jazzmin/themes/lux_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/lux_dark.png) |
+| materia | [![materia light](https://assets.shipit.ltd/django-jazzmin/themes/materia_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/materia_light.png) | [![materia dark](https://assets.shipit.ltd/django-jazzmin/themes/materia_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/materia_dark.png) |
+| minty | [![minty light](https://assets.shipit.ltd/django-jazzmin/themes/minty_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/minty_light.png) | [![minty dark](https://assets.shipit.ltd/django-jazzmin/themes/minty_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/minty_dark.png) |
+| morph | [![morph light](https://assets.shipit.ltd/django-jazzmin/themes/morph_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/morph_light.png) | [![morph dark](https://assets.shipit.ltd/django-jazzmin/themes/morph_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/morph_dark.png) |
+| pulse | [![pulse light](https://assets.shipit.ltd/django-jazzmin/themes/pulse_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/pulse_light.png) | [![pulse dark](https://assets.shipit.ltd/django-jazzmin/themes/pulse_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/pulse_dark.png) |
+| sandstone | [![sandstone light](https://assets.shipit.ltd/django-jazzmin/themes/sandstone_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/sandstone_light.png) | [![sandstone dark](https://assets.shipit.ltd/django-jazzmin/themes/sandstone_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/sandstone_dark.png) |
+| simplex | [![simplex light](https://assets.shipit.ltd/django-jazzmin/themes/simplex_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/simplex_light.png) | [![simplex dark](https://assets.shipit.ltd/django-jazzmin/themes/simplex_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/simplex_dark.png) |
+| sketchy | [![sketchy light](https://assets.shipit.ltd/django-jazzmin/themes/sketchy_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/sketchy_light.png) | [![sketchy dark](https://assets.shipit.ltd/django-jazzmin/themes/sketchy_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/sketchy_dark.png) |
+| spacelab | [![spacelab light](https://assets.shipit.ltd/django-jazzmin/themes/spacelab_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/spacelab_light.png) | [![spacelab dark](https://assets.shipit.ltd/django-jazzmin/themes/spacelab_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/spacelab_dark.png) |
+| united | [![united light](https://assets.shipit.ltd/django-jazzmin/themes/united_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/united_light.png) | [![united dark](https://assets.shipit.ltd/django-jazzmin/themes/united_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/united_dark.png) |
+| yeti | [![yeti light](https://assets.shipit.ltd/django-jazzmin/themes/yeti_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/yeti_light.png) | [![yeti dark](https://assets.shipit.ltd/django-jazzmin/themes/yeti_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/yeti_dark.png) |
+| zephyr | [![zephyr light](https://assets.shipit.ltd/django-jazzmin/themes/zephyr_light.png)](https://assets.shipit.ltd/django-jazzmin/themes/zephyr_light.png) | [![zephyr dark](https://assets.shipit.ltd/django-jazzmin/themes/zephyr_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/zephyr_dark.png) |
+| darkly | Always dark | [![darkly dark](https://assets.shipit.ltd/django-jazzmin/themes/darkly_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/darkly_dark.png) |
+| cyborg | Always dark | [![cyborg dark](https://assets.shipit.ltd/django-jazzmin/themes/cyborg_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/cyborg_dark.png) |
+| slate | Always dark | [![slate dark](https://assets.shipit.ltd/django-jazzmin/themes/slate_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/slate_dark.png) |
+| solar | Always dark | [![solar dark](https://assets.shipit.ltd/django-jazzmin/themes/solar_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/solar_dark.png) |
+| superhero | Always dark | [![superhero dark](https://assets.shipit.ltd/django-jazzmin/themes/superhero_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/superhero_dark.png) |
+| vapor | Always dark | [![vapor dark](https://assets.shipit.ltd/django-jazzmin/themes/vapor_dark.png)](https://assets.shipit.ltd/django-jazzmin/themes/vapor_dark.png) |
 
 ## DIY with custom CSS/JS
 
