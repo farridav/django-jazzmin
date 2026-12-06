@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% trans 'Page not found' %}{% endblock %}
+{% block content_title %}{% trans 'Page not found' %}{% endblock %}
+
+{% block breadcrumbs %}
+<ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans 'Page not found' %}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="callout callout-warning">{% trans 'We’re sorry, but the requested page could not be found.' %}</div>
+</div>
+{% endblock %}

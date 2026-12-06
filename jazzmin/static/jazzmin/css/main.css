@@ -347,6 +347,24 @@ ol.breadcrumbs li + li::before {
     background-color: var(--bs-list-group-action-hover-bg);
 }
 
+/* Third-party apps (reversion) add change list tools as <li><a> too, so match the outline buttons beside them */
+#change-list-filters .object-tools li {
+    list-style: none;
+}
+
+#change-list-filters .object-tools li a {
+    display: inline-block;
+    padding: var(--bs-btn-padding-y, .375rem) var(--bs-btn-padding-x, .75rem);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+#change-list-filters .object-tools li a:hover {
+    background-color: var(--bs-tertiary-bg);
+}
+
 /* filer floats its search button beside a fixed-width box sized for its own icon font; Font Awesome's icon is wider */
 .filter-filers-container-inner {
     display: flex;

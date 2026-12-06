@@ -1,7 +1,7 @@
 {% load admin_list jazzmin i18n %}
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
-<div class="card-footer d-flex flex-wrap align-items-center gap-2">
+<div class="{% if cl.result_count %}card-footer{% else %}card-body text-body-secondary{% endif %} d-flex flex-wrap align-items-center gap-2">
     <span role="status" aria-live="polite">
         {{ cl.result_count }}
         {% if cl.result_count == 1 %}

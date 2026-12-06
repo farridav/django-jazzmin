@@ -41,11 +41,13 @@
             <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
                 {% search_form cl %}
 
+                <div class="object-tools d-flex flex-wrap gap-2 align-items-center ms-auto">
                 {% block object-tools %}
                     {% block object-tools-items %}
                         {% change_list_object_tools %}
                     {% endblock %}
                 {% endblock %}
+                </div>
             </div>
         </div>
     {% endblock %}
@@ -70,11 +72,11 @@
                         {% endif %}
 
                         {% block result_list %}
-                            {% if action_form and actions_on_top and cl.show_admin_actions %}
+                            {% if action_form and actions_on_top and cl.show_admin_actions and cl.result_count %}
                                 <div class="card-header">{% admin_actions %}</div>
                             {% endif %}
                             {% result_list cl %}
-                            {% if action_form and actions_on_bottom and cl.show_admin_actions %}
+                            {% if action_form and actions_on_bottom and cl.show_admin_actions and cl.result_count %}
                                 <div class="card-footer">{% admin_actions %}</div>
                             {% endif %}
                         {% endblock %}

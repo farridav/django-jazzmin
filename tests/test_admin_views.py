@@ -5,9 +5,11 @@ import django
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib import messages
+from django.contrib.admin import site
 from django.contrib.auth.models import User
 from django.core import mail
-from django.test import Client
+from django.template.loader import render_to_string
+from django.test import Client, RequestFactory
 from django.urls import reverse
 from django.utils import translation
 from pytest_django.fixtures import Settings as DjangoSettings
@@ -146,6 +148,24 @@ def test_admin_can_disable_password_login(admin_client: Client) -> None:
     admin_client.post(url, data={"usable_password": "false", "unset-password": "1"})
     user.refresh_from_db()
     assert not user.has_usable_password()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("template", "heading"), [("admin/404.html", "Page not found"), ("admin/500.html", "Server error")]
+)
+def test_admin_error_pages(rf: RequestFactory, admin_user: User, template: str, heading: str) -> None:
+    """
+    Django's spare admin error templates render inside jazzmin's layout, for projects that use them
+    """
+    request = rf.get("/")
+    request.current_app = site.name
+    request.user = admin_user
+    page = BeautifulSoup(render_to_string(template, site.each_context(request), request), "html.parser")
+
+    h1 = page.select_one("h1")
+    assert h1 is not None and h1.get_text(strip=True) == heading
+    assert page.select_one(".breadcrumb .active") is not None
 
 
 @pytest.mark.django_db
