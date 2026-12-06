@@ -28,15 +28,10 @@
                     {% else %}
                         {{ field.field }}
                     {% endif %}
-                    <div class="help-block red">
-                        {% if not line.fields|length == 1 and not field.is_readonly %}{{ field.errors }}{% endif %}
-                    </div>
+                    {% if not field.is_readonly %}{{ field.errors }}{% endif %}
                     {% if field.field.help_text %}
                         <div class="help-block">{{ field.field.help_text|safe }}</div>
                     {% endif %}
-                    <div class="help-block text-red">
-                        {% if line.fields|length == 1 %}{{ line.errors }}{% endif %}
-                    </div>
                 </div>
             {% endfor %}
         </div>

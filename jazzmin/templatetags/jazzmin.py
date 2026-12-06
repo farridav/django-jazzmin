@@ -562,7 +562,7 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
     def added(x: str) -> ActionMessage:
         return {
             "msg": x,
-            "icon": "plus-circle",
+            "icon": "plus",
             "colour": "success",
         }
 
@@ -570,7 +570,7 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
         return {
             "msg": x,
             "icon": "edit",
-            "colour": "blue",
+            "colour": "primary",
         }
 
     def deleted(x: str) -> ActionMessage:

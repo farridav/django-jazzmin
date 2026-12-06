@@ -37,8 +37,8 @@ def test_action_message_to_list(admin_user: User) -> None:
     ]
     log_entry = LogEntry.objects.create(user=admin_user, action_flag=CHANGE, change_message=json.dumps(message))
     assert jazzmin.action_message_to_list(log_entry) == [
-        {"msg": "Changed Owner, Text, Pub date and Active.", "icon": "edit", "colour": "blue"},
-        {"msg": "Added choice “More random choices”.", "icon": "plus-circle", "colour": "success"},
+        {"msg": "Changed Owner, Text, Pub date and Active.", "icon": "edit", "colour": "primary"},
+        {"msg": "Added choice “More random choices”.", "icon": "plus", "colour": "success"},
         {"msg": "Deleted “Person serious choose tea”.", "icon": "trash", "colour": "danger"},
     ]
 
@@ -138,7 +138,7 @@ def test_action_message_to_list_always_gives_messages(admin_user: User, change_m
     """
     log_entry = LogEntry.objects.create(user=admin_user, action_flag=CHANGE, change_message=change_message)
 
-    assert jazzmin.action_message_to_list(log_entry) == [{"msg": expected, "icon": "edit", "colour": "blue"}]
+    assert jazzmin.action_message_to_list(log_entry) == [{"msg": expected, "icon": "edit", "colour": "primary"}]
 
 
 def test_jazzmin_settings_follow_the_serving_admin_site(rf: RequestFactory, custom_jazzmin_settings: Settings) -> None:

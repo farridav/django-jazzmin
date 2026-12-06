@@ -6,8 +6,8 @@
     {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify errors=fieldset|has_errors %}
         <div class="accordion-item {{ fieldset.classes|cut:"collapse" }}">
             <h2 class="accordion-header">
-                <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}{% if errors %} text-danger{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#{{ slug }}-tab" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="{{ slug }}-tab">
-                    {{ fieldset.name|default:general_tab }}{% if errors %}&nbsp;<i class="fas fa-circle-exclamation" title="{% trans 'Please correct the errors below.' %}"></i>{% endif %}
+                <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#{{ slug }}-tab" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="{{ slug }}-tab">
+                    {{ fieldset.name|default:general_tab }}{% if errors %} <span class="badge text-bg-danger ms-1" title="{% trans 'Please correct the errors below.' %}"><i class="fas fa-exclamation" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Please correct the errors below.' %}</span></span>{% endif %}
                 </button>
             </h2>
             <div id="{{ slug }}-tab" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}">

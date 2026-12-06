@@ -293,6 +293,7 @@ ol.breadcrumbs li + li::before {
     gap: 0.25rem;
 }
 
+.related-widget-wrapper > select,
 .related-widget-wrapper .select2-container,
 .related-widget-wrapper .ts-wrapper {
     flex: 1;
@@ -363,10 +364,19 @@ ol.breadcrumbs li + li::before {
     display: block;
 }
 
-.help-block.red,
+/* Django's field errors, styled as Bootstrap's invalid-feedback and is-invalid */
 .errorlist {
-    color: var(--bs-danger);
-    font-size: 0.8125rem;
+    list-style: none;
+    padding-left: 0;
+    margin: 0.25rem 0 0;
+    color: var(--bs-form-invalid-color);
+    font-size: 0.875em;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select:not(.form-select):not([multiple])[aria-invalid="true"] {
+    border-color: var(--bs-form-invalid-border-color);
 }
 
 /* Required field indicator */

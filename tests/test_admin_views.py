@@ -332,9 +332,9 @@ def test_sections_with_errors_are_flagged(
     page = BeautifulSoup(admin_client.post(url, data=data).content, "html.parser")
 
     flagged = [
-        el.get_text(strip=True) for el in page.select("#jazzy-tabs .text-danger, #jazzy-collapsible .text-danger")
+        el.get_text(strip=True) for el in page.select(":is(#jazzy-tabs, #jazzy-collapsible) :has(> .text-bg-danger)")
     ]
-    assert flagged == ["other"], flagged
+    assert flagged == ["otherPlease correct the errors below."], flagged
 
 
 @pytest.mark.django_db
