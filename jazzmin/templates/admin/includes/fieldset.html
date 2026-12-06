@@ -22,7 +22,7 @@
                              {% if field.field.name %} field-{{ field.field.name }}{% endif %}
                              {% if not field.is_readonly and field.errors %} errors{% endif %}
                              {% if field.field.is_hidden %} d-none {% endif %}
-                             {% if field.is_checkcard %} checkcard-row{% endif %}">
+                             {% if field.is_checkbox %} col-form-label{% endif %}">
                     {% if field.is_readonly %}
                         <div class="readonly">{{ field.contents }}</div>
                     {% else %}

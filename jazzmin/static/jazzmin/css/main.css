@@ -347,6 +347,12 @@ ol.breadcrumbs li + li::before {
     background-color: var(--bs-list-group-action-hover-bg);
 }
 
+/* filer floats its search button beside a fixed-width box sized for its own icon font; Font Awesome's icon is wider */
+.filter-filers-container-inner {
+    display: flex;
+    flex-direction: row-reverse;
+}
+
 
 /* ============================================================================
    TAB CONTENT - Prevent inline overflow in tabbed change forms
