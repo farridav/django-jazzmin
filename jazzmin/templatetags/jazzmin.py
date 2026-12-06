@@ -353,14 +353,6 @@ def has_jazzmin_setting(settings: Settings, key: str) -> bool:
     return getattr(settings, key, None) is not None
 
 
-@register.filter
-def has_fieldsets(adminform: AdminForm) -> bool:
-    """
-    Do we have fieldsets
-    """
-    return has_fieldsets_check(adminform)
-
-
 @register.simple_tag
 def get_sections(
     admin_form: AdminForm, inline_admin_formsets: list[InlineAdminFormSet]

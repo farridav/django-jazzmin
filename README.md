@@ -96,10 +96,6 @@ Live demo https://django-jazzmin-test.onrender.com
 
 ![Collapsible](https://django-jazzmin.readthedocs.io/img/changeform_collapsible.png)
 
-### Carousel
-
-![Carousel](https://django-jazzmin.readthedocs.io/img/changeform_carousel.png)
-
 ### Related modal
 
 ![Related modal](https://django-jazzmin.readthedocs.io/img/related_modal_bootstrap.png)

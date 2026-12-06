@@ -330,8 +330,8 @@ ol.breadcrumbs li + li::before {
     top: 4rem;
 }
 
-/* Third-party apps (import-export, solo) add their object tools as <li><a>, so match the list-group rows */
-#jazzy-actions .object-tools li {
+/* Third-party apps (import-export, solo, reversion) add their object tools as <li><a>; in the actions card they match the list-group rows */
+.object-tools li {
     list-style: none;
 }
 
@@ -347,11 +347,7 @@ ol.breadcrumbs li + li::before {
     background-color: var(--bs-list-group-action-hover-bg);
 }
 
-/* Third-party apps (reversion) add change list tools as <li><a> too, so match the outline buttons beside them */
-#change-list-filters .object-tools li {
-    list-style: none;
-}
-
+/* In the change list toolbar they match the outline buttons beside them */
 #change-list-filters .object-tools li a {
     display: inline-block;
     padding: var(--bs-btn-padding-y, .375rem) var(--bs-btn-padding-x, .75rem);
@@ -627,9 +623,6 @@ div.actions span.clear {
 
 .ts-dropdown {
     color: var(--bs-body-color);
-}
-
-.ts-dropdown {
     border-color: var(--bs-border-color);
 }
 
@@ -650,9 +643,10 @@ div.actions span.clear {
     border-color: var(--bs-border-color);
 }
 
+/* Subtle background and emphasis text, as for the sidebar's active item, so a light Bootswatch primary stays readable */
 .ts-wrapper.multi .ts-control > div.active {
-    background: var(--bs-primary);
-    color: #fff;
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
 }
 
 .flatpickr-calendar {
@@ -699,7 +693,7 @@ span.flatpickr-weekday,
 
 .flatpickr-day.selected,
 .flatpickr-day.selected:hover {
-    background: var(--bs-primary);
+    background: var(--bs-primary-bg-subtle);
     border-color: var(--bs-primary);
-    color: #fff;
+    color: var(--bs-primary-text-emphasis);
 }
