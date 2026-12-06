@@ -34,7 +34,7 @@ Live demo https://django-jazzmin-test.onrender.com
 
 **Password**: test
 
-*Note: Data resets nightly*
+*Note: Data resets whenever the demo restarts*
 
 *Note: ☕ If the app seems sleepy, give it a minute - it's just having its power nap on the free tier.*
 
