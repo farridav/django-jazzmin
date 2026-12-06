@@ -6,7 +6,7 @@
 
 <!DOCTYPE html>
 {# default_theme_mode is the declared default; a visitor's own choice, stored by AdminLTE's ColorMode, wins #}
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.theme.dark %} data-bs-theme="dark" data-lte-color-mode="off"{% elif jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.theme.dark %} data-bs-theme="dark" data-lte-color-mode="off"{% elif jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.primary %} data-lte-primary="{{ jazzmin_ui.primary }}"{% endif %}{% if jazzmin_ui.brand %} data-jazzmin-brand="{{ jazzmin_ui.brand }}"{% endif %}{% if jazzmin_ui.border_radius %} data-jazzmin-radius="{{ jazzmin_ui.border_radius }}"{% endif %}{% if jazzmin_ui.font %} data-jazzmin-font="{{ jazzmin_ui.font }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,8 +25,8 @@
 
     <!-- Bootswatch theme -->
     <link rel="stylesheet" {% if jazzmin_ui.theme.name != 'default' %}href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}"{% endif %} id="jazzmin-theme" />
-    {# AdminLTE 3's colour names (navy, lightblue, olive...), used by the UI tweaks #}
-    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors-v3"|add:min_css %}">
+    {# AdminLTE 4's designed palette (navy, sky, amber...), used by the UI tweaks #}
+    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors"|add:min_css %}">
     {% if jazzmin_settings.show_theme_chooser %}
     {% get_theme_chooser min_css jazzmin_ui.default_theme_mode as theme_chooser %}
     {{ theme_chooser|json_script:"jazzmin-theme-urls" }}
@@ -260,8 +260,8 @@
         {% if jazzmin_settings.show_sidebar %}
             {% get_side_menu as side_menu_list %}
 
-            <aside data-enable-persistence="true" class="app-sidebar bg-body-secondary shadow{% if jazzmin_ui.sidebar_active_class %} {{ jazzmin_ui.sidebar_active_class }}{% endif %}" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}>
-                <div class="sidebar-brand {{ jazzmin_ui.brand_classes }}"{% if jazzmin_ui.brand_theme %} data-bs-theme="{{ jazzmin_ui.brand_theme }}"{% endif %}>
+            <aside data-enable-persistence="true" class="app-sidebar {{ jazzmin_ui.sidebar_classes }} shadow" id="jazzy-sidebar"{% if jazzmin_ui.sidebar_theme %} data-bs-theme="{{ jazzmin_ui.sidebar_theme }}"{% endif %}>
+                <div class="sidebar-brand {{ jazzmin_ui.brand_classes }}">
                     <a href="{% url 'admin:index' %}" class="brand-link" id="jazzy-logo">
                         <img src="{% static jazzmin_settings.site_logo %}" alt="{{ jazzmin_settings.site_header }} Logo" class="{{ jazzmin_settings.site_logo_classes }} brand-image opacity-75 shadow">
                         <span class="brand-text fw-light">{{ jazzmin_settings.site_brand }}</span>
@@ -360,7 +360,7 @@
 
 {% block footer %}
     {% if not is_popup %}
-        <footer class="app-footer {{ jazzmin_ui.footer_classes }}">
+        <footer class="app-footer {{ jazzmin_ui.footer_classes }}"{% if jazzmin_ui.footer_theme %} data-bs-theme="{{ jazzmin_ui.footer_theme }}"{% endif %}>
             <div class="float-end d-none d-sm-inline">
                 <b>{% trans 'Jazzmin version' %}</b> {% get_jazzmin_version %}
             </div>

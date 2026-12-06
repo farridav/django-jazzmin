@@ -5,10 +5,21 @@ themes to structural changes.
 
 ## UI customiser
 
-Jazzmin has a built-in UI builder for trying out themes, colours and layout options on your own admin.
+Jazzmin has a built-in UI builder for trying out colours, layouts and themes on your own admin. It follows AdminLTE
+4's [theme generator](https://adminlte.io/themes/v4/generate/theme.html).
 
 Set `show_ui_builder=True` in `JAZZMIN_SETTINGS` and a sliders icon appears in the top navbar. It opens a panel beside
-the page; each change reloads the page with it applied, so you see exactly what your settings would give you.
+the page with:
+
+- **Presets**: the generator's ready-made looks, from all-white to full dark. Start from one and adjust.
+- **Primary colour**: a swatch, or any colour of your own from the picker.
+- **Navbar, sidebar and footer**: a background each, and a colour scheme (Automatic, Light or Dark).
+- **Default colour scheme**, **corners** and **font**.
+- **Layout** and **small text** switches, and solid or outline **buttons**.
+- **Bootswatch theme**, which swaps Bootstrap's whole look.
+
+Changes show straight away, without leaving the page, and the page is drawn by the same code your settings will use.
+A Bootswatch theme, the default colour scheme and button styles reload the page instead.
 
 Your choices are kept in a cookie and only apply to you, and only while `show_ui_builder` is on. When you're happy,
 press "Show code" and copy the `JAZZMIN_UI_TWEAKS` it shows into your settings. The snippet lists every tweak as it
@@ -19,23 +30,31 @@ currently stands, defaults included, as a dict, which works as is. "Reset" clear
 `JAZZMIN_UI_TWEAKS` is a `jazzmin.settings.UITweaks` instance, as below, or a dict with the same names as keys.
 
 Everything is optional; leave `JAZZMIN_UI_TWEAKS` out and you get a dark sidebar, a header that follows light/dark mode,
-and Bootstrap's blue. The colour names are AdminLTE's palette: the Bootstrap ones (`primary`, `success`, `info`,
-`warning`, `danger`, `secondary`, `dark`, `light`) plus `navy`, `lightblue`, `olive`, `lime`, `fuchsia`, `maroon`,
-`teal`, `orange`, `purple`, `pink`, `indigo`, `cyan`, `red`, `green`, `yellow` and `gray`.
+and Bootstrap's blue. The tweaks are AdminLTE 4's own [theming](https://adminlte.io/themes/v4/docs/colors.html): each
+of the navbar, sidebar and footer takes a background and a colour scheme, and `primary` recolours links, buttons and
+badges.
+
+Colours are Bootstrap's (`primary`, `secondary`, `success`, `info`, `warning`, `danger`, `dark`, `light`) plus
+AdminLTE's designed palette: `navy`, `midnight`, `slate`, `steel`, `graphite`, `sky`, `indigo`, `violet`, `fuchsia`,
+`pink`, `orange`, `amber`, `olive` and `teal`.
 
 ```python
 from jazzmin.settings import UITweaks
 
 JAZZMIN_UI_TWEAKS = UITweaks(
-    accent="accent-teal",  # primary colour for links, buttons and badges
-    navbar="navbar-dark navbar-primary",  # header: colour, and dark or light text
-    sidebar="sidebar-dark-teal",  # sidebar: dark or light, and the active item's colour
-    brand_colour="navbar-navy",  # background behind the logo
+    primary="teal",  # primary colour for links, buttons and badges, or your own: "#7a1fa2"
+    navbar="text-bg-navy",  # header background: text-bg-<colour>, or bg-body / bg-body-secondary / bg-body-tertiary
+    navbar_theme="auto",  # "light", "dark", or "auto" to have it worked out for you
+    sidebar="bg-body-secondary",  # sidebar background, as for the header
+    sidebar_theme="dark",
+    footer="bg-body-tertiary",  # footer background, as for the header
     navbar_fixed=True,  # keep the header in view while scrolling
     footer_fixed=True,  # keep the footer in view
     sidebar_nav_child_indent=True,  # indent child menu items
     sidebar_nav_compact_style=True,  # tighter sidebar menu
     compact_mode=True,  # denser layout: AdminLTE's compact mode
+    border_radius="small",  # corners: "none", "small" or "large"; leave out for the theme's own
+    font="system",  # "system", "serif" or "mono"; leave out for the theme's own
     body_small_text=True,  # small text everywhere
     navbar_small_text=True,  # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
     no_navbar_border=True,
@@ -51,21 +70,37 @@ JAZZMIN_UI_TWEAKS = UITweaks(
 )
 ```
 
+With a `_theme` of `"auto"`, the default for the header and footer, jazzmin picks for you: on a colour it matches the
+text `text-bg-<colour>` gives, so links stay readable, and on a `bg-body` background it follows the visitor's
+light/dark mode. Set `"light"` or `"dark"` to keep a part that way whatever the mode, like the default dark sidebar.
+
+Backgrounds can also be AdminLTE's gradients, `bg-gradient-<colour>`, as two of the presets use.
+
+A `primary` of your own goes through AdminLTE's `data-lte-primary="brand"`, as its
+[customisation docs](https://adminlte.io/themes/v4/docs/customization.html) describe. Links get a lighter shade in
+dark mode, but buttons keep the colour itself, so a very dark brand colour is hard to see on a dark page. AdminLTE's
+own dark palette colours, such as `navy`, behave the same way.
+
 Give `button_classes` all six keys if you set it: a partial dict replaces the defaults, so a missing key renders no
 class.
 
 `layout_boxed`, `sidebar_disable_expand`, `sidebar_nav_legacy_style` and `sidebar_nav_flat_style` have no AdminLTE 4
 equivalent. They're ignored, with a logged warning.
 
-A light navbar or sidebar follows the visitor's light/dark mode, so it stays readable either way.
+Tweaks written for AdminLTE 3 (`accent`, `navbar-dark navbar-primary`, `sidebar-dark-teal`, `brand_colour`) still
+work for now; see [Upgrading](upgrading.md).
 
 ## Themes
 
-With the ui customiser enabled (see above), you can try out different bootswatch themes, and combine the theme with our
-other UI tweaks.
+With the UI customiser enabled (see above), you can try out the Bootswatch themes, and combine them with the other UI
+tweaks.
 
 Each Bootswatch theme is a complete Bootstrap design, so it brings its own fonts, sizes and spacing as well as its
 colours. That's on purpose: Lux and Sketchy, say, are meant to look quite different from the default.
+
+The other tweaks still apply on top: `primary` recolours the theme, and `border_radius` and `font` win over its own
+corners and body font. Some themes style parts directly, though: Cyborg, Solar, Superhero and Morph keep their own
+primary button colours, and Lux and Sketchy their own heading styles.
 
 ### Colour scheme (light / dark)
 

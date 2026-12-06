@@ -204,12 +204,12 @@ class UITweaks:
     body_small_text: bool = False
     # Small text on the brand/logo
     brand_small_text: bool = False
-    # brand/logo background colour
-    brand_colour: str | bool = False
-    # Primary colour for links and buttons, from the AdminLTE 3 palette (accent-teal, accent-navy, accent-olive...)
-    accent: str = "accent-primary"
-    # topmenu colour
-    navbar: str = "navbar-white navbar-light"
+    # Primary colour for links, buttons and badges: a colour name (teal, sky, violet...) or your own as "#rrggbb"
+    primary: str = "primary"
+    # Header background: bg-body, bg-body-secondary, bg-body-tertiary or text-bg-<colour>; empty for AdminLTE's own
+    navbar: str = ""
+    # Header data-bs-theme, "light" or "dark". "auto" works it out: readable on a colour, else follows the colour mode
+    navbar_theme: str = "auto"
     # topmenu border
     no_navbar_border: bool = False
     # Make the top navbar sticky, keeping it in view as you scroll
@@ -218,8 +218,12 @@ class UITweaks:
     footer_fixed: bool = False
     # Keep the change form's save buttons in view as you scroll
     actions_sticky_top: bool = False
-    # sidemenu colour
-    sidebar: str = "sidebar-dark-primary"
+    # Sidebar background and data-bs-theme, as for the navbar
+    sidebar: str = "bg-body-secondary"
+    sidebar_theme: str = "dark"
+    # Footer background and data-bs-theme, as for the navbar
+    footer: str = ""
+    footer_theme: str = "auto"
     # sidemenu small text
     sidebar_nav_small_text: bool = False
     # Indent child menu items on sidebar
@@ -228,6 +232,10 @@ class UITweaks:
     sidebar_nav_compact_style: bool = False
     # Denser layout: AdminLTE's compact mode
     compact_mode: bool = False
+    # Corner rounding, "none", "small" or "large"; empty for the theme's own
+    border_radius: str = ""
+    # Font, "system", "serif" or "mono"; empty for the theme's own
+    font: str = ""
     # Bootstrap theme to use (default, or from bootswatch, see THEMES below)
     theme: str = "default"
     # Default color scheme: "light", "dark", or "auto" (follow prefers-color-scheme).
@@ -241,6 +249,9 @@ class UITweaks:
     sidebar_disable_expand: bool | None = None
     sidebar_nav_legacy_style: bool | None = None
     sidebar_nav_flat_style: bool | None = None
+    # AdminLTE 3 tweaks, translated to the ones above (see LEGACY_TWEAKS)
+    accent: str | None = None
+    brand_colour: str | bool | None = None
 
 
 # The UI builder's choices from its cookie, keyed on UITweaks field names
@@ -255,27 +266,39 @@ class ThemeName(TypedDict):
     dark: bool
 
 
+class Preset(TypedDict):
+    group: str
+    name: str
+    tweaks: dict[str, str]
+
+
 class TemplateUITweaks(TypedDict):
-    """The UI tweaks as the templates use them, with the AdminLTE 3 classes translated"""
+    """The UI tweaks as the templates use them"""
 
     # The tweaks as set, for the UI builder to show and start from
     raw: dict[str, JsonValue]
     theme: ThemeName
     default_theme_mode: str
-    accent: str
-    sidebar_theme: str
-    sidebar_active_class: str
-    navbar_theme: str
+    primary: str
+    # A primary colour of your own, as #rrggbb
+    brand: str
+    border_radius: str
+    font: str
     navbar_classes: str
+    navbar_theme: str
+    sidebar_classes: str
+    sidebar_theme: str
     body_classes: str
     actions_classes: str
     sidebar_list_classes: str
     brand_classes: str
-    brand_theme: str
     footer_classes: str
+    footer_theme: str
     button_classes: ButtonClasses
     theme_list: list[str]
     colours: list[str]
+    surfaces: list[str]
+    presets: list[Preset]
 
 
 # default brite cerulean cosmo cyborg darkly flatly journal litera lumen lux materia minty morph pulse quartz sandstone
@@ -376,7 +399,7 @@ def get_settings() -> Settings:
 
 def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
     configured = _from_setting(UITweaks, "JAZZMIN_UI_TWEAKS")
-    raw = dataclasses.replace(configured)
+    raw = upgrade_ui_tweaks(configured)
     # clean_ui_builder_tweaks only lets through UITweaks field names with values the builder offers
     for key, value in (overrides or {}).items():
         setattr(raw, key, value)
@@ -424,11 +447,6 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
 
     tweaks = {x: y for x, y in enabled.items() if isinstance(y, str)}
 
-    navbar_classes, navbar_theme = _translate_navbar(tweaks.get("navbar", ""))
-    sidebar_theme, sidebar_active_class = _translate_sidebar(tweaks.get("sidebar", ""))
-    tweaks["navbar"] = navbar_classes
-    tweaks["brand_colour"], brand_theme = _translate_navbar(tweaks.get("brand_colour", ""))
-
     def classes(*args: str) -> str:
         return " ".join([tweaks.get(arg, "") for arg in args]).strip()
 
@@ -444,15 +462,19 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
 
     theme_body_classes = f" theme-{theme}"
 
+    brand = raw.primary if HEX_COLOUR.fullmatch(raw.primary) else ""
     ret: TemplateUITweaks = {
         "raw": raw_tweaks,
         "theme": {"name": theme, "dark": theme in DARK_THEMES},
         "default_theme_mode": default_theme_mode,
-        "accent": _translate_accent(tweaks.get("accent", "")),
-        "sidebar_theme": sidebar_theme,
-        "sidebar_active_class": sidebar_active_class,
-        "navbar_theme": navbar_theme,
+        "primary": "brand" if brand else "" if raw.primary == "primary" else raw.primary,
+        "brand": brand,
+        "border_radius": raw.border_radius if raw.border_radius in BORDER_RADII else "",
+        "font": raw.font if raw.font in FONTS else "",
         "navbar_classes": classes("navbar", "no_navbar_border", "navbar_small_text"),
+        "navbar_theme": _region_theme(raw.navbar, raw.navbar_theme),
+        "sidebar_classes": classes("sidebar"),
+        "sidebar_theme": _region_theme(raw.sidebar, raw.sidebar_theme),
         "body_classes": classes("body_small_text", "compact_mode", "navbar_fixed", "footer_fixed") + theme_body_classes,
         "actions_classes": classes("actions_sticky_top"),
         "sidebar_list_classes": classes(
@@ -460,43 +482,93 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
             "sidebar_nav_child_indent",
             "sidebar_nav_compact_style",
         ),
-        "brand_classes": classes("brand_small_text", "brand_colour"),
-        "brand_theme": brand_theme,
-        "footer_classes": classes("footer_small_text"),
+        "brand_classes": classes("brand_small_text"),
+        "footer_classes": classes("footer", "footer_small_text"),
+        "footer_theme": _region_theme(raw.footer, raw.footer_theme),
         "button_classes": raw.button_classes,
         "theme_list": THEMES,
         "colours": COLOURS,
+        "surfaces": SURFACES,
+        "presets": PRESETS,
     }
 
     return ret
 
 
-# AdminLTE 3's palette, as offered by the UI builder
+# Bootstrap's theme colours and AdminLTE 4's designed palette (adminlte-colors.css), as offered by the UI builder
 COLOURS = [
     "primary",
     "secondary",
-    "info",
     "success",
+    "info",
     "warning",
     "danger",
     "dark",
-    "light",
     "navy",
-    "lightblue",
+    "midnight",
+    "slate",
+    "steel",
+    "graphite",
+    "sky",
     "indigo",
-    "purple",
+    "violet",
     "fuchsia",
     "pink",
-    "maroon",
-    "red",
     "orange",
-    "yellow",
-    "lime",
+    "amber",
     "olive",
-    "green",
     "teal",
-    "cyan",
-    "gray",
+]
+
+# The parts of the page that take a background and colour scheme
+REGIONS = ("navbar", "sidebar", "footer")
+
+# The neutral backgrounds, which follow the colour mode
+SURFACES = ["bg-body", "bg-body-secondary", "bg-body-tertiary"]
+
+# Bootstrap's text-bg-<colour> puts dark text on these; every other colour, and every bg-gradient-<colour>, gets white
+LIGHT_COLOURS = {"info", "warning", "light"}
+
+HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+BORDER_RADII = ("none", "small", "large")
+FONTS = ("system", "serif", "mono")
+
+
+def _preset(group: str, name: str, primary: str, navbar: str, sidebar: str, sidebar_theme: str = "auto") -> Preset:
+    return {
+        "group": group,
+        "name": name,
+        "tweaks": {
+            "primary": primary,
+            "navbar": navbar,
+            "navbar_theme": "auto",
+            "sidebar": sidebar,
+            "sidebar_theme": sidebar_theme,
+        },
+    }
+
+
+# AdminLTE 4's theme generator presets. It marks white surfaces "light"; "auto" lets them follow the colour mode, so
+# a white sidebar doesn't stay white in dark mode. The colours work out their own scheme either way.
+PRESETS = [
+    _preset("Light", "Light", "primary", "bg-body", "bg-body"),
+    _preset("Light", "Light & indigo", "indigo", "text-bg-indigo", "bg-body-tertiary"),
+    _preset("Light", "Light & sky", "sky", "text-bg-sky", "bg-body"),
+    # AdminLTE's default header is jazzmin's default, so no background class
+    _preset("Semi-dark", "Default", "primary", "", "bg-body-secondary", "dark"),
+    _preset("Semi-dark", "Graphite", "indigo", "bg-body", "text-bg-graphite"),
+    _preset("Semi-dark", "Navy", "teal", "bg-body", "text-bg-navy"),
+    _preset("Semi-dark", "Steel", "sky", "bg-body", "text-bg-steel"),
+    _preset("Semi-dark", "Midnight", "violet", "bg-body", "text-bg-midnight"),
+    _preset("Semi-dark", "Indigo", "indigo", "bg-body", "text-bg-indigo"),
+    _preset("Full dark", "Navy & sky", "sky", "text-bg-sky", "text-bg-navy"),
+    _preset("Full dark", "Midnight mono", "indigo", "text-bg-midnight", "text-bg-midnight"),
+    _preset("Full dark", "Steel mono", "sky", "text-bg-steel", "text-bg-steel"),
+    _preset("Full dark", "Slate & teal", "teal", "text-bg-teal", "text-bg-slate"),
+    _preset("Full dark", "Graphite & orange", "orange", "text-bg-orange", "text-bg-graphite"),
+    _preset("Coloured", "Violet mono", "violet", "text-bg-violet", "text-bg-violet"),
+    _preset("Coloured", "Gradient indigo", "indigo", "bg-body", "bg-gradient-indigo"),
+    _preset("Coloured", "Gradient teal", "teal", "bg-body", "bg-gradient-teal"),
 ]
 
 
@@ -508,10 +580,14 @@ BOOLEAN_TWEAKS = {key for key, value in dataclasses.asdict(UITweaks()).items() i
 UI_BUILDER_CHOICES: dict[str, set[str | bool]] = {
     "theme": set(THEMES),
     "default_theme_mode": set(THEME_MODES),
-    "accent": {f"accent-{c}" for c in COLOURS},
-    "navbar": {"navbar-white navbar-light", *(f"navbar-{c}" for c in COLOURS)},
-    "sidebar": {f"sidebar-{mode}-{c}" for mode in ("dark", "light") for c in COLOURS},
-    "brand_colour": {False, *(f"navbar-{c}" for c in COLOURS)},
+    "primary": set(COLOURS),
+    **{
+        region: {"", *SURFACES, *(f"{kind}-{c}" for kind in ("text-bg", "bg-gradient") for c in COLOURS)}
+        for region in REGIONS
+    },
+    "border_radius": {"", *BORDER_RADII},
+    "font": {"", *FONTS},
+    **{f"{region}_theme": {"light", "dark", "auto"} for region in REGIONS},
 }
 
 
@@ -527,6 +603,8 @@ def clean_ui_builder_tweaks(overrides: JsonValue) -> UIBuilderTweaks:
         if not isinstance(value, str | bool):
             continue
         if key in UI_BUILDER_CHOICES and value in UI_BUILDER_CHOICES[key]:
+            cleaned[key] = value
+        elif key == "primary" and isinstance(value, str) and HEX_COLOUR.fullmatch(value):
             cleaned[key] = value
         elif key in BOOLEAN_TWEAKS and isinstance(value, bool):
             cleaned[key] = value
@@ -544,47 +622,76 @@ def clean_ui_builder_tweaks(overrides: JsonValue) -> UIBuilderTweaks:
     return cleaned
 
 
-# AdminLTE 3 colour names whose text needs to be dark rather than white
-LIGHT_COLOURS = {"light", "white", "warning", "yellow", "lime"}
+def _region_theme(background: str, theme: str) -> str:
+    """
+    The data-bs-theme for the navbar, sidebar or footer. On "auto", it matches text-bg-<colour>'s text, so links stay
+    readable, and on a neutral background it's left to the colour mode.
+    """
+    if theme in ("light", "dark"):
+        return theme
+    if background.startswith("text-bg-"):
+        return "light" if background.removeprefix("text-bg-") in LIGHT_COLOURS else "dark"
+    if background.startswith("bg-gradient-"):
+        return "dark"
+    return ""
 
 
-def _translate_navbar(value: str) -> tuple[str, str]:
-    """
-    Turn AdminLTE 3 navbar classes (navbar-dark navbar-primary) into Bootstrap 5 classes and a data-bs-theme
-    value, so text contrasts with the colour. White/light without a colour follows the colour mode.
-    """
-    classes, theme, colour = [], "", ""
-    for token in value.split():
-        if token == "navbar-dark":
-            theme = "dark"
-        elif token in ("navbar-light", "navbar-white"):
-            theme = theme or "light"
-        elif token.startswith("navbar-"):
-            colour = token.removeprefix("navbar-")
-            classes.append("bg-" + colour)
-        else:
-            classes.append(token)
-    if not colour:
-        theme = "dark" if theme == "dark" else ""
-    elif not theme:
-        theme = "light" if colour in LIGHT_COLOURS else "dark"
-    return " ".join(classes), theme
+# AdminLTE 3 colour names, and their nearest in Bootstrap or AdminLTE 4's designed palette
+LEGACY_COLOURS = {
+    "lightblue": "sky",
+    "maroon": "pink",
+    "purple": "violet",
+    "lime": "olive",
+    "red": "danger",
+    "green": "success",
+    "yellow": "warning",
+    "cyan": "info",
+    "blue": "primary",
+    "gray": "secondary",
+    "gray-dark": "dark",
+    "white": "light",
+}
+
+# The AdminLTE 3 tweaks and the values the UI builder used to print by default, which need no warning
+LEGACY_TWEAKS = {
+    "accent": "accent-primary",
+    "navbar": "navbar-white navbar-light",
+    "sidebar": "sidebar-dark-primary",
+    "brand_colour": False,
+}
 
 
-def _translate_sidebar(value: str) -> tuple[str, str]:
-    """
-    Turn an AdminLTE 3 sidebar class (sidebar-dark-primary) into a data-bs-theme value and the class that colours
-    the active menu item (see main.css). A light sidebar follows the colour mode.
-    """
-    match = re.fullmatch(r"sidebar-(dark|light)-(\w+)", value)
-    theme, colour = match.groups() if match else ("dark", "")
-    return ("dark" if theme == "dark" else ""), (f"sidebar-active-{colour}" if colour else "")
+def legacy_ui_tweaks() -> list[str]:
+    """The AdminLTE 3 tweaks in JAZZMIN_UI_TWEAKS that get translated, other than at their old defaults"""
+    tweaks = _from_setting(UITweaks, "JAZZMIN_UI_TWEAKS")
+    upgraded = upgrade_ui_tweaks(tweaks)
+    return [
+        key
+        for key, default in LEGACY_TWEAKS.items()
+        if getattr(tweaks, key) not in (None, default) and getattr(tweaks, key) != getattr(upgraded, key)
+    ]
 
 
-def _translate_accent(value: str) -> str:
+def upgrade_ui_tweaks(tweaks: UITweaks) -> UITweaks:
     """
-    Turn an AdminLTE 3 accent class (accent-teal) into AdminLTE 4's data-lte-primary value, which makes that colour
-    Bootstrap's primary. accent-primary is the default, so needs nothing.
+    Translate AdminLTE 3 tweaks (accent-teal, navbar-dark navbar-primary, sidebar-dark-teal) into AdminLTE 4's. The
+    sidebar's active item colour and brand_colour have no AdminLTE 4 equivalent, so they're dropped.
     """
-    colour = value.removeprefix("accent-")
-    return "" if colour in ("", "primary") else colour
+    upgraded = dataclasses.replace(tweaks, accent=None, brand_colour=None)
+    if tweaks.accent:
+        colour = tweaks.accent.removeprefix("accent-")
+        upgraded.primary = LEGACY_COLOURS.get(colour, colour)
+    tokens = tweaks.navbar.split()
+    if any(t.startswith("navbar-") for t in tokens):
+        # Classes of your own, such as bg-danger, carry over
+        upgraded.navbar = " ".join(
+            "text-bg-" + LEGACY_COLOURS.get(colour, colour) if (colour := t.removeprefix("navbar-")) != t else t
+            for t in tokens
+            if t not in ("navbar-dark", "navbar-light", "navbar-white")
+        )
+        if "navbar-dark" in tokens:
+            upgraded.navbar_theme = "dark"
+    if match := re.fullmatch(r"sidebar-(dark|light)-[\w-]+", tweaks.sidebar):
+        upgraded.sidebar = "bg-body-secondary"
+        upgraded.sidebar_theme = "dark" if match.group(1) == "dark" else "auto"
+    return upgraded

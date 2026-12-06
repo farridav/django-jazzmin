@@ -52,10 +52,6 @@ window.jazzminTomSelectRender = {
             const newTheme = $(this).val();
             window.jazzminSetTheme(newTheme);
 
-            $('body').removeClass(function (index, className) {
-                return (className.match(/(^|\s)theme-\S+/g) || []).join(' ');
-            }).addClass('theme-' + newTheme);
-
             localStorage.setItem('jazzmin-theme', newTheme);
         });
     }
