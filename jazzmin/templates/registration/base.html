@@ -53,10 +53,10 @@
 <main class="login-box">
     <h1 class="login-logo">
         {% if jazzmin_settings.login_logo_dark %}
-            <img class="logo-light" src="{% static jazzmin_settings.login_logo %}" alt="{{ jazzmin_settings.site_header }}">
-            <img class="logo-dark" src="{% static jazzmin_settings.login_logo_dark %}" alt="{{ jazzmin_settings.site_header }}">
+            <img class="logo-light img-fluid" src="{% static jazzmin_settings.login_logo %}" alt="{{ jazzmin_settings.site_header }}">
+            <img class="logo-dark img-fluid" src="{% static jazzmin_settings.login_logo_dark %}" alt="{{ jazzmin_settings.site_header }}">
         {% elif jazzmin_settings.login_logo %}
-            <img src="{% static jazzmin_settings.login_logo %}" alt="{{ jazzmin_settings.site_header }}">
+            <img class="img-fluid" src="{% static jazzmin_settings.login_logo %}" alt="{{ jazzmin_settings.site_header }}">
         {% else %}
             <a href="{% url 'admin:index' %}"><b>{{ jazzmin_settings.site_header }}</b></a>
         {% endif %}

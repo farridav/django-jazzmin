@@ -61,5 +61,5 @@ class BookLoan(models.Model):
         using: str | None = None,
         update_fields: Iterable[str] | None = None,
     ) -> None:
-        self.duration = self.loan_start - timezone.now()
+        self.duration = timezone.now() - self.loan_start
         super().save(force_insert=force_insert, force_update=force_update, using=using, update_fields=update_fields)

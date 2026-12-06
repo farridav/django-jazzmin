@@ -52,6 +52,12 @@ html[data-bs-theme="dark"] .login-logo .logo-dark { display: inline; }
     display: none !important;
 }
 
+/* A bare form shrinks to fit, which crushes the input group inside it to a few pixels */
+.app-header .navbar-search {
+    flex: 0 1 14rem;
+    min-width: 7rem;
+}
+
 /* Default navbar background, left without !important so a bg-* class from the navbar UI tweak wins */
 .app-header {
     background-color: var(--bs-body-bg);
@@ -163,7 +169,8 @@ textarea {
 select:not(.form-select):not([multiple]) {
     display: block;
     width: 100%;
-    padding: .375rem 2.25rem .375rem .75rem;
+    padding-block: .375rem;
+    padding-inline: .75rem 2.25rem;
     font-size: var(--bs-body-font-size);
     font-weight: 400;
     line-height: 1.5;
@@ -183,6 +190,10 @@ select:not(.form-select):not([multiple]):focus {
     border-color: var(--bs-primary);
     outline: 0;
     box-shadow: 0 0 0 var(--bs-focus-ring-width) rgba(var(--bs-primary-rgb), var(--bs-focus-ring-opacity));
+}
+
+[dir="rtl"] select:not(.form-select):not([multiple]) {
+    background-position: left .75rem center;
 }
 
 html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
@@ -250,10 +261,40 @@ html[data-bs-theme="dark"] select:not(.form-select):not([multiple]) {
     color: var(--bs-emphasis-color);
 }
 
+/* Long unbroken titles (usernames, emails, slugs) would otherwise push the page wider than a phone */
+.app-content-header h1,
+.app-content-header .breadcrumb-item {
+    overflow-wrap: anywhere;
+}
+
 /* AdminLTE zeroes the header breadcrumb's padding, but Bootswatch themes that give breadcrumbs a background
    (Superhero, Darkly, Solar…) need their horizontal padding back */
 .app-main .app-content-header .breadcrumb {
     padding-inline: var(--bs-breadcrumb-padding-x);
+}
+
+/* Below lg the breadcrumb stacks under the title rather than sitting beside it */
+@media (max-width: 991.98px) {
+    /* AdminLTE's tall line-height lines the breadcrumb up with the title beside it; stacked, it adds gaps */
+    .app-main .app-content-header .breadcrumb {
+        line-height: inherit;
+    }
+
+    /* Stacked under the title, the last crumb just repeats it */
+    .app-content-header .breadcrumb-item:last-child {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-content-header h1 {
+        font-size: 1.25rem !important;
+    }
+
+    /* The select gets the full row and its edit/add/delete/view icons wrap below, rather than squeezing it */
+    .related-widget-wrapper:not(.tabular *) > :is(select, .ts-wrapper, .select2-container) {
+        flex-basis: 100%;
+    }
 }
 
 /* Django's own breadcrumbs (a div before 6.1, a list from 6.1), as rendered by third-party pages */
@@ -286,6 +327,13 @@ ol.breadcrumbs li + li::before {
     background: var(--button-hover-bg);
 }
 
+
+/* Django wraps date and time inputs in a <p>, whose margin doubles the gap between fields */
+p.date,
+p.time,
+p.datetime {
+    margin-bottom: 0;
+}
 
 /* ============================================================================
    DJANGO RELATED WIDGET - FK selects with edit/add/view icons
@@ -576,6 +624,55 @@ div.actions span.clear {
     display: none;
 }
 
+/* Tables scroll sideways on small screens, so keep inputs a usable width rather than squeezing them to fit */
+:is(#result_list, .tabular) td :is(input:not([type="checkbox"], [type="hidden"]), select, textarea) {
+    min-width: 10rem;
+}
+
+.tabular .related-widget-wrapper {
+    flex-wrap: nowrap;
+}
+
+/* On phones the browser squeezes text columns to a word per line before letting the table scroll */
+@media (max-width: 767.98px) {
+    #result_list td:not(.action-checkbox) {
+        min-width: 10rem;
+    }
+}
+
+/* Django's own responsive.css stacks the filter_horizontal boxes on phones; we don't load it, so do the same here.
+   widgets.css loads after this file, hence the extra form in each selector */
+@media (max-width: 767.98px) {
+    form .selector {
+        flex-direction: column;
+        gap: 10px 0;
+    }
+
+    form .selector ul.selector-chooser {
+        display: flex;
+        width: auto;
+        transform: none;
+    }
+
+    form .selector .selector-add {
+        background-position: 0 -48px;
+    }
+
+    form .selector :enabled.selector-add:focus,
+    form .selector :enabled.selector-add:hover {
+        background-position: 0 -72px;
+    }
+
+    form .selector .selector-remove {
+        background-position: 0 0;
+    }
+
+    form .selector :enabled.selector-remove:focus,
+    form .selector :enabled.selector-remove:hover {
+        background-position: 0 -24px;
+    }
+}
+
 /* Django's narrow first column is for the action checkbox, which is absent here */
 .change-list.no-actions #changelist table thead th:first-child {
     width: inherit;
@@ -624,6 +721,11 @@ div.actions span.clear {
 .ts-dropdown {
     color: var(--bs-body-color);
     border-color: var(--bs-border-color);
+}
+
+/* Tom Select only flips its caret padding when the control itself is marked rtl, but marks the wrapper */
+.ts-wrapper.rtl .ts-control {
+    padding-inline: .75rem 2.25rem !important;
 }
 
 /* List filters are sized to their label, so let their options run wider */

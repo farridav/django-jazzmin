@@ -81,7 +81,7 @@
 
                 {% get_top_menu user request.current_app|default:"admin" as top_menu %}
                 {% for link in top_menu %}
-                    <li class="nav-item d-none d-sm-inline-block{% if link.children %} dropdown{% endif %}">
+                    <li class="nav-item d-none d-xxl-inline-block{% if link.children %} dropdown{% endif %}">
                         {% if link.children %}
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ link.name }}
@@ -94,11 +94,21 @@
                         {% endif %}
                     </li>
                 {% endfor %}
+                {% if top_menu %}
+                    <li class="nav-item dropdown d-none d-sm-block d-xxl-none">
+                        <a class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans 'Menu' %}" aria-label="{% trans 'Menu' %}">
+                            <i class="fas fa-ellipsis-vertical" aria-hidden="true"></i>
+                        </a>
+                        <div class="dropdown-menu">
+                            {% include "jazzmin/includes/dropdown_items.html" with items=top_menu %}
+                        </div>
+                    </li>
+                {% endif %}
             </ul>
 
             {% if jazzmin_settings.search_model %}
                 {% for search_model in jazzmin_settings.search_models_parsed %}
-                    <form action="{{ search_model.search_url }}" method="GET" class="d-flex ms-2">
+                    <form action="{{ search_model.search_url }}" method="GET" class="d-none d-md-flex ms-2 navbar-search">
                         <div class="input-group input-group-sm">
                             <input class="form-control form-control-navbar" name="q" type="search" placeholder="{% trans 'Search' %} {{ search_model.search_name }}..." aria-label="{% trans 'Search' %} {{ search_model.search_name }}...">
                             <button class="btn btn-navbar" type="submit">
@@ -198,7 +208,7 @@
                         {% else %}
                             <i class="far fa-user-circle fa-lg" aria-hidden="true"></i>
                         {% endif %}
-                        <span class="d-none d-md-inline">{{ request.user }}</span>
+                        <span class="d-none d-xl-inline">{{ request.user }}</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end" id="jazzy-usermenu">
                         <li class="user-header text-bg-primary">
@@ -297,11 +307,11 @@
             <div class="app-content-header">
                 <div class="container-fluid">
                     <div class="row g-2 align-items-center">
-                        <div class="col-sm-6">
+                        <div class="col-lg-6">
                             <h1 class="mb-0 fs-3">{% block content_title %}{% endblock %}</h1>
                         </div>
-                        <div class="col-sm-6">
-                            <nav class="float-sm-end" aria-label="{% trans 'Breadcrumbs' %}">{% block breadcrumbs %}{% endblock %}</nav>
+                        <div class="col-lg-6">
+                            <nav class="float-lg-end" aria-label="{% trans 'Breadcrumbs' %}">{% block breadcrumbs %}{% endblock %}</nav>
                             {% block page_actions %}{% endblock %}
                         </div>
                     </div>

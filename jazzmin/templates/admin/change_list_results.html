@@ -9,7 +9,7 @@
 {% if results %}
         <div class="card-body p-0 table-responsive">
             <table id="result_list" class="table table-striped align-middle mb-0">
-                <thead>
+                <thead class="text-nowrap">
                     <tr>
                         {% for header in result_headers %}
                         <th class="{% header_class header forloop %}" tabindex="0" rowspan="1" colspan="1">

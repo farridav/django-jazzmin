@@ -5,10 +5,10 @@
 <div class="card mb-3">
     <div class="card-header p-0 border-bottom-0">
         {% block tabs %}
-        <ul class="nav nav-tabs" role="tablist" id="jazzy-tabs">
+        <ul class="nav nav-tabs flex-nowrap flex-sm-wrap overflow-x-auto overflow-y-hidden" role="tablist" id="jazzy-tabs">
             {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify errors=fieldset|has_errors %}
                 <li class="nav-item" role="presentation">
-                    <a class="nav-link{% if forloop.first %} active{% endif %}" id="{{ slug }}-link" data-bs-toggle="tab" role="tab" aria-controls="{{ slug }}-tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" href="#{{ slug }}-tab">
+                    <a class="nav-link text-nowrap{% if forloop.first %} active{% endif %}" id="{{ slug }}-link" data-bs-toggle="tab" role="tab" aria-controls="{{ slug }}-tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" href="#{{ slug }}-tab">
                         {{ fieldset.name|default:general_tab }}{% if errors %} <span class="badge text-bg-danger ms-1" title="{% trans 'Please correct the errors below.' %}"><i class="fas fa-exclamation" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Please correct the errors below.' %}</span></span>{% endif %}
                     </a>
                 </li>

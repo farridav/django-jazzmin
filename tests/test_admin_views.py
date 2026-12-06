@@ -563,7 +563,7 @@ def test_bulk_delete_action(admin_client: Client) -> None:
         ("django-admindocs-tags", {}),
         ("django-admindocs-filters", {}),
         ("django-admindocs-views-index", {}),
-        ("django-admindocs-views-detail", {"view": "django.contrib.admin.sites.index"}),
+        ("django-admindocs-views-detail", {"view": "django.contrib.admin.sites.AdminSite.index"}),
         ("django-admindocs-models-index", {}),
         ("django-admindocs-models-detail", {"app_label": "books", "model_name": "book"}),
         ("django-admindocs-templates", {"template": "admin/base.html"}),

@@ -90,7 +90,7 @@
                                     <i class="timeline-icon fas fa-plus text-bg-success" aria-hidden="true"></i>
                                 {% endif %}
                                 <div class="timeline-item">
-                                    <span class="time"><i class="fas fa-clock" aria-hidden="true"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
+                                    <span class="time float-none float-sm-end d-block d-sm-inline"><i class="fas fa-clock" aria-hidden="true"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
                                     <h3 class="timeline-header">
                                         {% if entry.is_deletion or not entry.get_admin_url %}
                                             {{ entry.object_repr }}
