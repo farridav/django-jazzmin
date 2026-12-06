@@ -92,7 +92,8 @@ iframe.related-iframe {
 .vForeignKeyRawIdAdminField,
 .vDateField,
 .vTimeField,
-.change-form input[type="text"]:not([class]) {
+.change-form input[type="text"]:not([class]),
+input[type="password"]:where(:not([class])) {
     height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
     padding: .375rem .75rem;
     font-size: var(--bs-body-font-size);
@@ -113,7 +114,8 @@ iframe.related-iframe {
 .vBigIntegerField:focus,
 .vForeignKeyRawIdAdminField:focus,
 .vDateField:focus,
-.vTimeField:focus {
+.vTimeField:focus,
+input[type="password"]:where(:not([class])):focus {
     border-color: var(--bs-primary);
     outline: 0;
     box-shadow: 0 0 0 var(--bs-focus-ring-width) rgba(var(--bs-primary-rgb), var(--bs-focus-ring-opacity));
@@ -131,7 +133,8 @@ iframe.related-iframe {
 .vIntegerField,
 .vBigIntegerField,
 .vUUIDField,
-.change-form input[type="text"]:not([class]) {
+.change-form input[type="text"]:not([class]),
+input[type="password"]:where(:not([class])) {
     display: block;
     width: 100%;
 }
@@ -556,10 +559,6 @@ div.actions span.clear {
 /* Django's narrow first column is for the action checkbox, which is absent here */
 .change-list.no-actions #changelist table thead th:first-child {
     width: inherit;
-}
-
-.required-marker {
-    margin-inline-start: -10px;
 }
 
 /* ============================================================================

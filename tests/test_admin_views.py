@@ -132,6 +132,23 @@ def test_password_change(admin_client: Client) -> None:
 
 
 @pytest.mark.django_db
+def test_admin_can_disable_password_login(admin_client: Client) -> None:
+    """
+    The user password page keeps Django's choice to disable password-based login
+    """
+    user = UserFactory.create()
+    url = reverse("admin:auth_user_password_change", args=(user.pk,))
+
+    page = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    assert page.select_one("#id_usable_password input[value=false]")
+    assert page.select_one("input[name=unset-password]")
+
+    admin_client.post(url, data={"usable_password": "false", "unset-password": "1"})
+    user.refresh_from_db()
+    assert not user.has_usable_password()
+
+
+@pytest.mark.django_db
 def test_dashboard(admin_client: Client) -> None:
     """
     We can render the dashboard
