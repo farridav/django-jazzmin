@@ -11,62 +11,40 @@
 </ol>
 {% endblock %}
 
+{% block content_title %} {{ title }} {% endblock %}
+
 {% block content %}
-
-<div class="row col-md-12">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="card-title">
-                    {% trans 'History' %}
-                </h4>
-            </div>
-
-            <div class="card-body">
-                <div id="content-main">
-                    <div class="module">
-
-                        <div class="timeline">
-
-                            {% for action in action_list reversed %}
-                              <div class="time-label">
-                                <span class="bg-info">{{ action.action_time|date:"DATETIME_FORMAT" }}</span>
-                              </div>
-
-                                {% action_message_to_list action as action_message_list %}
-                                {% for action_message in action_message_list %}
-                                  <div>
-                                    <i class="fas fa-{{ action_message.icon }} bg-{{ action_message.colour }}"></i>
+<div class="col-12">
+    <div class="card">
+        <div class="card-body">
+            <div id="content-main">
+                {% if action_list %}
+                    <div class="timeline mb-0">
+                        {% for action in action_list reversed %}
+                            <div class="time-label">
+                                <span class="text-bg-secondary">{{ action.action_time|date:"DATETIME_FORMAT" }}</span>
+                            </div>
+                            {% action_message_to_list action as action_message_list %}
+                            {% for action_message in action_message_list %}
+                                <div>
+                                    <i class="timeline-icon fas fa-{{ action_message.icon }} text-bg-{{ action_message.colour }}" aria-hidden="true"></i>
                                     <div class="timeline-item">
-                                      <h3 class="timeline-header no-border">
-                                          <a href="{% jazzy_admin_url action.user request.current_app|default:"admin" %}" target="_blank" rel="noopener noreferrer">
-                                              {{ action.user.get_username }}{% if action.user.get_full_name %} ({{ action.user.get_full_name }}){% endif %}
-                                          </a>
-                                          {{ action_message.msg|style_bold_first_word }}
-                                      </h3>
+                                        <h3 class="timeline-header border-0">
+                                            <a href="{% jazzy_admin_url action.user request.current_app|default:"admin" %}">
+                                                {{ action.user.get_username }}{% if action.user.get_full_name %} ({{ action.user.get_full_name }}){% endif %}
+                                            </a>
+                                            {{ action_message.msg|style_bold_first_word }}
+                                        </h3>
                                     </div>
-                                  </div>
-                                {% endfor %}
-
-                            {% endfor %}
-
-                          <div>
-                            <i class="fas fa-clock bg-gray"></i>
-                              {% if not action_list %}
-                                <div class="timeline-item">
-                                    <h3 class="timeline-header no-border">
-                                        {% trans "This object doesn't have a change history. It probably wasn't added via this admin site." %}
-                                    </h3>
                                 </div>
-                              {% endif %}
-                          </div>
-                        </div>
-
+                            {% endfor %}
+                        {% endfor %}
                     </div>
-                </div>
+                {% else %}
+                    <p class="mb-0">{% trans "This object doesn't have a change history. It probably wasn't added via this admin site." %}</p>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-
 {% endblock %}

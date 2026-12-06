@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import calendar
+import datetime
 import itertools
 import json
 import logging
@@ -23,6 +25,7 @@ from django.template import Context, Library
 from django.template.defaultfilters import capfirst
 from django.template.loader import get_template
 from django.templatetags.static import static
+from django.utils import formats
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 from django.utils.text import get_text_list, slugify
@@ -46,6 +49,8 @@ from ..utils import (
     MenuItem,
     get_admin_url,
     get_filter_id,
+    get_model_meta,
+    get_view_permissions,
     has_fieldsets_check,
     order_with_respect_to,
 )
@@ -116,6 +121,39 @@ def get_side_menu(context: Context, using: str = "available_apps") -> list[MenuI
     else:
         menu = resolve_menu(options.side_menu, request)
     return render_menu(menu, user, request, options, known_models=listed)
+
+
+class DashboardCount(TypedDict):
+    name: str
+    count: int
+    url: str
+    icon: str
+
+
+@register.simple_tag(takes_context=True)
+def get_dashboard_counts(context: Context) -> list[DashboardCount]:
+    """
+    Record counts for the models in the dashboard_counts setting, leaving out any the user can't view
+    """
+    user = context.get("user")
+    options = get_settings()
+    if not user or not options.dashboard_counts:
+        return []
+    viewable = get_view_permissions(user)
+    counts: list[DashboardCount] = []
+    for model_str in options.dashboard_counts:
+        opts = get_model_meta(model_str)
+        if opts is None or f"{opts.app_label}.{opts.model_name}" not in viewable:
+            continue
+        counts.append(
+            {
+                "name": capfirst(str(opts.verbose_name_plural)),
+                "count": opts.model._default_manager.count(),
+                "url": get_admin_url(model_str),
+                "icon": options.icons.get(model_str, options.default_icon_children),
+            }
+        )
+    return counts
 
 
 @register.simple_tag(takes_context=True)
@@ -315,14 +353,6 @@ def has_jazzmin_setting(settings: Settings, key: str) -> bool:
     return getattr(settings, key, None) is not None
 
 
-@register.filter
-def has_fieldsets(adminform: AdminForm) -> bool:
-    """
-    Do we have fieldsets
-    """
-    return has_fieldsets_check(adminform)
-
-
 @register.simple_tag
 def get_sections(
     admin_form: AdminForm, inline_admin_formsets: list[InlineAdminFormSet]
@@ -367,11 +397,11 @@ def remove_lang(url: str, language_code: str) -> str:
 register.filter("pformat", pprint.pformat)
 
 
-@register.simple_tag
-def get_changeform_template(adminform: AdminForm) -> str:
+@register.simple_tag(takes_context=True)
+def get_changeform_template(context: Context, adminform: AdminForm) -> str:
     """
     Go get the correct change form template based on the modeladmin being used,
-    the default template, or the overridden one for this modeladmin
+    the default template, the overridden one for this modeladmin, or the layout picked in the theme chooser
     """
     options = get_settings()
     has_fieldsets = has_fieldsets_check(adminform)
@@ -386,6 +416,9 @@ def get_changeform_template(adminform: AdminForm) -> str:
     changeform_format = options.changeform_format
     if model_name in options.changeform_format_overrides:
         changeform_format = options.changeform_format_overrides[model_name]
+    request = context.get("request")
+    if request and options.show_theme_chooser:
+        changeform_format = request.COOKIES.get("jazzmin_changeform_format") or changeform_format
 
     if not has_fieldsets and not has_inlines:
         return CHANGEFORM_TEMPLATES["single"]
@@ -394,6 +427,72 @@ def get_changeform_template(adminform: AdminForm) -> str:
         return CHANGEFORM_TEMPLATES["horizontal_tabs"]
 
     return CHANGEFORM_TEMPLATES[changeform_format]
+
+
+class DateChoice(TypedDict, total=False):
+    title: str
+    label: str
+    link: str
+
+
+class DateTimeline(TypedDict):
+    period: str
+    slots: list[DateChoice]
+
+
+# ponytail: one slot per year, so very long spans fall back to listing only the years with records
+MAX_TIMELINE_YEARS = 60
+
+
+def _date_parts(link: str) -> dict[str, int]:
+    params = urllib.parse.parse_qs(urllib.parse.urlsplit(link).query)
+    parts = {key.rsplit("__", 1)[-1]: value[0] for key, value in params.items()}
+    return {unit: int(parts[unit]) for unit in ("year", "month", "day") if unit in parts}
+
+
+def _date_slot(unit: str, year: int, month: int, value: int) -> DateChoice:
+    if unit == "year":
+        return {"title": str(value), "label": str(value)}
+    if unit == "month":
+        date = datetime.date(year, value, 1)
+        return {
+            "title": capfirst(formats.date_format(date, "YEAR_MONTH_FORMAT")),
+            "label": formats.date_format(date, "M"),
+        }
+    date = datetime.date(year, month, value)
+    return {"title": capfirst(formats.date_format(date, "MONTH_DAY_FORMAT")), "label": str(value)}
+
+
+@register.simple_tag
+def date_timeline(choices: list[DateChoice]) -> DateTimeline:
+    """
+    Lay the date hierarchy's choices out as one slot per year, month or day across their range, so gaps in time show
+    as gaps, along with the year or month being drilled into. Slots without records have no link.
+    """
+    if not choices or any("link" not in choice for choice in choices):
+        return {"period": "", "slots": choices}
+    parts = [_date_parts(choice["link"]) for choice in choices]
+    unit = next(unit for unit in ("day", "month", "year") if unit in parts[0])
+    links = {part[unit]: choice["link"] for part, choice in zip(parts, choices, strict=True)}
+    year, month = parts[0].get("year", 0), parts[0].get("month", 0)
+
+    if unit == "year":
+        if max(links) - min(links) >= MAX_TIMELINE_YEARS:
+            return {"period": "", "slots": choices}
+        period, values = "", range(min(links), max(links) + 1)
+    elif unit == "month":
+        period, values = str(year), range(1, 13)
+    else:
+        period = capfirst(formats.date_format(datetime.date(year, month, 1), "YEAR_MONTH_FORMAT"))
+        values = range(1, calendar.monthrange(year, month)[1] + 1)
+
+    slots = []
+    for value in values:
+        slot = _date_slot(unit, year, month, value)
+        if value in links:
+            slot["link"] = links[value]
+        slots.append(slot)
+    return {"period": period, "slots": slots}
 
 
 @register.filter
@@ -455,7 +554,7 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
     def added(x: str) -> ActionMessage:
         return {
             "msg": x,
-            "icon": "plus-circle",
+            "icon": "plus",
             "colour": "success",
         }
 
@@ -463,7 +562,7 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
         return {
             "msg": x,
             "icon": "edit",
-            "colour": "blue",
+            "colour": "primary",
         }
 
     def deleted(x: str) -> ActionMessage:
@@ -476,6 +575,9 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
     if action.change_message and action.change_message[0] == "[":
         try:
             change_message: list[LogChange] = json.loads(action.change_message)
+            if not change_message:
+                # Saving without changing anything logs an empty list, which Django shows as no message
+                return []
             for sub_message in change_message:
                 if "added" in sub_message:
                     if sub_message["added"]:

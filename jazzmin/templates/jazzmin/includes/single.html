@@ -3,20 +3,13 @@
 
 {% for fieldset in forms %}
     {% if fieldset.is_inline %}
-        {% if adminform|has_fieldsets %}
-            <div class="card {{ fieldset.classes }}">
-                <div class="card-header">
-                    {{ fieldset.name }}
-                </div>
-                <div class="card-body">
-                    {% include fieldset.opts.template with inline_admin_formset=fieldset %}
-                </div>
+        <div class="card mb-3 {{ fieldset.classes|cut:"collapse" }}">
+            <div class="card-header"><h3 class="card-title">{{ fieldset.name }}</h3></div>
+            <div class="card-body">
+                {% include fieldset.opts.template with inline_admin_formset=fieldset %}
             </div>
-        {% else %}
-            <h6><strong>{{ fieldset.name }}</strong></h6>
-            {% include fieldset.opts.template with inline_admin_formset=fieldset %}
-        {% endif %}
+        </div>
     {% else %}
-        {% include "admin/includes/fieldset.html" with card=adminform|has_fieldsets card_header=adminform|has_fieldsets %}
+        {% include "admin/includes/fieldset.html" with card=True %}
     {% endif %}
 {% endfor %}

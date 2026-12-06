@@ -4,7 +4,6 @@
 {% block extrastyle %}
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'admin/css/widgets.css' %}">
-    <link rel="stylesheet" href="{% static 'vendor/select2/css/select2.min.css' %}">
 {% endblock %}
 
 {% block extrahead %}
@@ -38,7 +37,7 @@
     </ol>
 {% endblock %}
 
-{% block content_title %} {{ opts.verbose_name_plural|capfirst }} {% endblock %}
+{% block content_title %}{% if add %}{% blocktrans with name=opts.verbose_name %}Add {{ name }}{% endblocktrans %}{% else %}{{ original|truncatewords:"18" }}{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -75,12 +74,8 @@
 
                 {% block field_sets %}
                     <div class="col-12 col-lg-9">
-                        <div class="card">
-                            <div class="card-body">
-                                {% get_changeform_template adminform as changeform_template %}
-                                {% include changeform_template %}
-                            </div>
-                        </div>
+                        {% get_changeform_template adminform as changeform_template %}
+                        {% include changeform_template %}
                     </div>
                 {% endblock %}
 
@@ -91,13 +86,13 @@
                 {% block after_related_objects %}{% endblock %}
 
                 <div class="col-12 col-lg-3">
-                    <div id="jazzy-actions" class="{{ jazzmin_ui.actions_classes }}">
+                    <div id="jazzy-actions" class="card {{ jazzmin_ui.actions_classes }}">
                         {% block submit_buttons_bottom %}
-                            {% submit_row %}
+                            <div class="card-body">{% submit_row %}</div>
                             {% block object-tools %}
                                 {% if change %}
                                     {% if not is_popup %}
-                                        <div class="object-tools d-flex flex-wrap gap-2">
+                                        <div class="object-tools list-group list-group-flush border-top">
                                             {% block object-tools-items %}
                                                 {% change_form_object_tools %}
                                                 {% block extra_actions %}{% endblock %}
@@ -123,7 +118,8 @@
 
 {% block extrajs %}
     {{  block.super }}
-    <script type="text/javascript" src="{% static 'vendor/select2/js/select2.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'vendor/tom-select/tom-select.complete.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'vendor/flatpickr/flatpickr.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'jazzmin/js/change_form.js' %}"></script>
     {% if jazzmin_settings.related_modal_active %}
     <script type="text/javascript" src="{% static 'jazzmin/js/related-modal.js' %}"></script>

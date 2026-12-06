@@ -1,28 +1,18 @@
 {% load jazzmin %}
 {% if card %}
-<div class="card {{ fieldset.classes|cut:"collapse" }}">
-    {% if card_header and fieldset.name %}
-        <div class="card-header">
-            <div class="card-title">
-                <strong>{{ fieldset.name }}</strong>{% if fieldset.description %} - <i>{{ fieldset.description }}</i>{% endif %}
-            </div>
-        </div>
-    {%elif fieldset.description %}
-    <div class="card-header">
-        <div class="card-title">
-            {{ fieldset.description }}
-        </div>
-    </div>
-    {%endif%}
-
-    <div class="p-3{% if fieldset.name %} card-body{% endif %}">
+<div class="card mb-3 {{ fieldset.classes|cut:"collapse" }}">
+    {% if fieldset.name %}
+        <div class="card-header"><h3 class="card-title">{{ fieldset.name }}</h3></div>
+    {% endif %}
+    <div class="card-body">
 {% endif %}
+    {% if fieldset.description %}<p class="text-body-secondary">{{ fieldset.description }}</p>{% endif %}
 
     {% for line in fieldset %}
     <div class="mb-3{% if line.fields|length == 1 and line.errors %} errors{% endif %}{% if not line.has_visible_field %} d-none{% endif %}{% for field in line %}{% if field.field.name %} field-{{ field.field.name }}{% endif %}{% endfor %}">
-        <div class="row align-items-center">
+        <div class="row">
             {% for field in line %}
-                <label class="{% if not line.fields|length == 1 and forloop.counter != 1 %}col-auto {% else %}col-sm-3 {% endif %}text-start col-form-label" for="id_{{ field.field.name }}">
+                <label class="{% if not line.fields|length == 1 and forloop.counter != 1 %}col-auto {% else %}col-sm-3 {% endif %}col-form-label" for="id_{{ field.field.name }}">
                     {{ field.field.label|capfirst }}
                     {% if field.field.field.required %}
                     <span class="text-red">* </span>
@@ -32,21 +22,16 @@
                              {% if field.field.name %} field-{{ field.field.name }}{% endif %}
                              {% if not field.is_readonly and field.errors %} errors{% endif %}
                              {% if field.field.is_hidden %} d-none {% endif %}
-                             {% if field.is_checkcard %} checkcard-row{% endif %}">
+                             {% if field.is_checkbox %} col-form-label{% endif %}">
                     {% if field.is_readonly %}
                         <div class="readonly">{{ field.contents }}</div>
                     {% else %}
                         {{ field.field }}
                     {% endif %}
-                    <div class="help-block red">
-                        {% if not line.fields|length == 1 and not field.is_readonly %}{{ field.errors }}{% endif %}
-                    </div>
+                    {% if not field.is_readonly %}{{ field.errors }}{% endif %}
                     {% if field.field.help_text %}
                         <div class="help-block">{{ field.field.help_text|safe }}</div>
                     {% endif %}
-                    <div class="help-block text-red">
-                        {% if line.fields|length == 1 %}{{ line.errors }}{% endif %}
-                    </div>
                 </div>
             {% endfor %}
         </div>

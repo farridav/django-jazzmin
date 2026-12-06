@@ -9,13 +9,18 @@
         {% endblock %}
 
 
+        {% trans 'Search' as search_label %}
         {% if cl.search_fields %}
-            <input class="form-control jazzy-search-input" type="text" name="{{ search_var }}" value="{{ cl.query }}" id="searchbar"
-                {% if cl.search_help_text %} placeholder="{{ cl.search_help_text }}" {% endif %}>
+            <div class="input-group w-auto">
+                <input class="form-control" type="search" name="{{ search_var }}" value="{{ cl.query }}" id="searchbar"
+                    placeholder="{{ cl.search_help_text|default:search_label }}" aria-label="{{ search_label }}">
+                <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }}" aria-label="{{ search_label }}"><i class="fas fa-search" aria-hidden="true"></i></button>
+            </div>
+        {% elif cl.has_filters %}
+            <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }}">{{ search_label }}</button>
         {% endif %}
 
         {% if cl.has_filters or cl.search_fields %}
-            <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }}">{% trans 'Search' %}</button>
             {% if cl.is_facets_optional %}
                 <a href="{% if cl.add_facets %}{{ cl.remove_facet_link }}{% else %}{{ cl.add_facet_link }}{% endif %}" class="btn btn-sm btn-link">
                     {% if cl.add_facets %}{% trans "Hide counts" %}{% else %}{% trans "Show counts" %}{% endif %}

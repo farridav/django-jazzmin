@@ -19,6 +19,25 @@
         {% widthratio dashboard_list|length 2 1 as middle %}
     {% endif %}
 
+    {% get_dashboard_counts as dashboard_counts %}
+    {% if dashboard_counts %}
+    <div class="col-12">
+        <div class="row">
+            {% for model in dashboard_counts %}
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="info-box">
+                    <span class="info-box-icon text-bg-primary shadow-sm"><i class="{{ model.icon }}" aria-hidden="true"></i></span>
+                    <div class="info-box-content">
+                        <a href="{{ model.url }}" class="info-box-text stretched-link link-body-emphasis">{{ model.name }}</a>
+                        <span class="info-box-number">{{ model.count|floatformat:"g" }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <div class="col-lg-9 col-12">
         <div class="row">
             <div class="col-md-6 col-sm-12">
@@ -26,7 +45,7 @@
                     {% if app.children %}
                     <div class="card mb-3">
                         <div class="card-header">
-                            <h5 class="m-0">{{ app.name }}</h5>
+                            <h3 class="card-title">{{ app.name }}</h3>
                         </div>
                         <div class="card-body p-0">
                             <table class="table align-middle">
@@ -50,61 +69,53 @@
 
     </div>
     <div class="col-lg-3 col-12">
-        <div id="content-related">
-            <div class="module" id="recent-actions-module">
-                <h4 class="mb-3">{% trans 'Recent actions' %}</h4>
+        <div class="card mb-3" id="recent-actions-module">
+            <div class="card-header">
+                <h3 class="card-title">{% trans 'Recent actions' %}</h3>
+            </div>
+            <div class="card-body">
                 {% load log %}
                 {% get_admin_log 6 as admin_log for_user user %}
                 {% if not admin_log %}
-                    <p>{% trans 'None available' %}</p>
+                    <p class="mb-0">{% trans 'None available' %}</p>
                 {% else %}
-                    <div class="timeline">
+                    <div class="timeline timeline-inverse mb-0">
                         {% for entry in admin_log %}
                             <div>
                                 {% if entry.is_change %}
-                                    <i class="fas fa-edit bg-gray"></i>
+                                    <i class="timeline-icon fas fa-edit text-bg-primary" aria-hidden="true"></i>
                                 {% elif entry.is_deletion %}
-                                    <i class="fas fa-trash bg-danger"></i>
+                                    <i class="timeline-icon fas fa-trash text-bg-danger" aria-hidden="true"></i>
                                 {% elif entry.is_addition %}
-                                    <i class="fas fa-plus-circle bg-success"></i>
+                                    <i class="timeline-icon fas fa-plus text-bg-success" aria-hidden="true"></i>
                                 {% endif %}
-
                                 <div class="timeline-item">
-                                    <span class="time"><i class="fas fa-clock"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
-                                    <h3 class="timeline-header no-border">
+                                    <span class="time"><i class="fas fa-clock" aria-hidden="true"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
+                                    <h3 class="timeline-header">
                                         {% if entry.is_deletion or not entry.get_admin_url %}
                                             {{ entry.object_repr }}
                                         {% else %}
                                             <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
                                         {% endif %}
-
                                         {% if entry.content_type %}
-                                            <span class="mini quiet text-muted">
-                                                {{ entry.content_type.name|capfirst }}
-                                            </span>
+                                            <small class="d-block">{{ entry.content_type.name|capfirst }}</small>
                                         {% endif %}
                                     </h3>
-
-                                    {% if not entry.is_deletion %}
-                                        <div class="timeline-body">
-                                            {% if entry.is_addition %}
-                                                {{ entry }}
-                                            {% else %}
+                                    {% if entry.is_change %}
+                                        {% action_message_to_list entry as action_message_list %}
+                                        {% if action_message_list %}
+                                            <div class="timeline-body">
                                                 <ul class="list-unstyled">
-                                                    {% action_message_to_list entry as action_message_list %}
                                                     {% for action_message in action_message_list %}
                                                         <li>{{ action_message.msg|style_bold_first_word }}</li>
                                                     {% endfor %}
                                                 </ul>
-                                            {% endif %}
-                                        </div>
+                                            </div>
+                                        {% endif %}
                                     {% endif %}
                                 </div>
                             </div>
                         {% endfor %}
-                        <div>
-                            <i class="fa fa-clock bg-gray"></i>
-                        </div>
                     </div>
                 {% endif %}
             </div>

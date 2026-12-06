@@ -223,7 +223,9 @@ JAZZMIN_SETTINGS = Settings(
     },
     # Icons that are used when one is not manually specified
     default_icon_parents="fas fa-chevron-circle-right",
-    default_icon_children="fas fa-circle",
+    default_icon_children="far fa-circle",
+    # Record counts along the top of the dashboard
+    dashboard_counts=["books.book", "books.author", "loans.bookloan", "auth.user"],
     #################
     # Related Modal #
     #################
@@ -244,7 +246,6 @@ JAZZMIN_SETTINGS = Settings(
     # - horizontal_tabs (default)
     # - vertical_tabs
     # - collapsible
-    # - carousel
     changeform_format="horizontal_tabs",
     # override change forms on a per modeladmin basis
     changeform_format_overrides={"auth.user": "collapsible", "auth.group": "vertical_tabs"},

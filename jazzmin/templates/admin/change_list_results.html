@@ -7,9 +7,8 @@
 {% endif %}
 
 {% if results %}
-    <div class="card">
-        <div class="card-body table-responsive">
-            <table id="result_list" class="table table-striped">
+        <div class="card-body p-0 table-responsive">
+            <table id="result_list" class="table table-striped align-middle mb-0">
                 <thead>
                     <tr>
                         {% for header in result_headers %}
@@ -21,14 +20,8 @@
                                     <span>{{ header.text|capfirst }}</span>
                                 {% endif %}
                                 {% if header.sorted %}
-                                    <a href="{{ header.url_remove }}">
-                                        <div class="fa fa-times float-end mt-1"> </div>
-                                    </a>
-                                    {% if header.ascending %}
-                                        <i class="fa fa-sort-alpha-down mt-1"> </i>
-                                    {% else %}
-                                        <i class="fa fa-sort-alpha-up mt-1"> </i>
-                                    {% endif %}
+                                    <a href="{{ header.url_toggle }}" class="ms-1" aria-label="{% trans 'Toggle sorting' %}" title="{% trans 'Toggle sorting' %}"><i class="fas fa-sort-{% if header.ascending %}up{% else %}down{% endif %}" aria-hidden="true"></i></a>
+                                    <a href="{{ header.url_remove }}" class="ms-1" aria-label="{% trans 'Remove from sorting' %}" title="{% trans 'Remove from sorting' %}"><i class="fas fa-times" aria-hidden="true"></i></a>
                                 {% endif %}
                             </div>
                         </th>
@@ -44,5 +37,4 @@
                 </tbody>
             </table>
         </div>
-    </div>
 {% endif %}

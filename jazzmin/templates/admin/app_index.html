@@ -1,5 +1,5 @@
 {% extends "admin/index.html" %}
-{% load i18n %}
+{% load i18n jazzmin %}
 
 {% block content_title %} {{ app_label|capfirst }} {% endblock %}
 
@@ -10,4 +10,23 @@
         <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
         <li class="breadcrumb-item">{% for app in app_list %}{{ app.name }}{% endfor %}</li>
     </ol>
+{% endblock %}
+
+{% block content %}
+    {% get_side_menu using="app_list" as dashboard_list %}
+    <div class="col-12">
+        {% for app in dashboard_list %}
+            {% if app.children %}
+            <div class="card mb-3">
+                <div class="card-body p-0">
+                    <table class="table align-middle mb-0">
+                        <tbody>
+                        {% include "jazzmin/includes/dashboard_rows.html" with items=app.children %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
 {% endblock %}

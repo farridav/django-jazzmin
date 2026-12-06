@@ -125,7 +125,13 @@ JAZZMIN_SETTINGS = {
     },
     # Icons that are used when one is not manually specified
     "default_icon_parents": "fas fa-chevron-circle-right",
-    "default_icon_children": "fas fa-circle",
+    "default_icon_children": "far fa-circle",
+
+    #############
+    # Dashboard #
+    #############
+    # Models to show record counts for along the top of the dashboard, skipping any the user can't view
+    "dashboard_counts": ["books.book", "auth.user"],
 
     #################
     # Related Modal #
@@ -143,7 +149,7 @@ JAZZMIN_SETTINGS = {
     "use_google_fonts_cdn": False,
     # Whether to show the UI customizer on the sidebar
     "show_ui_builder": False,
-    # Whether to show the theme chooser dropdown in the top navbar
+    # Whether to show the theme chooser dropdown in the top navbar, which also lets visitors pick a change form layout
     "show_theme_chooser": False,
 
     ###############
@@ -154,7 +160,6 @@ JAZZMIN_SETTINGS = {
     # - horizontal_tabs (default)
     # - vertical_tabs
     # - collapsible
-    # - carousel
     "changeform_format": "horizontal_tabs",
     # override change forms on a per modeladmin basis
     "changeform_format_overrides": {"auth.user": "collapsible", "auth.group": "vertical_tabs"},
@@ -182,9 +187,11 @@ a dictionary mapping of model names to changeform templates e.g:
 Will use `horizontal_tabs` throughout the admin, but use the `collapsible` template on the user model admin, and
 `vertical_tabs` on the group model admin.
 
-The default style is vertical tabs, *unless* you have no fieldsets and no inlines, in which case you will get the basic single form
+The default style is horizontal tabs, *unless* you have no fieldsets and no inlines, in which case you will get the basic single form
 rendered out, See [Django docs on fieldset](https://docs.djangoproject.com/en/dev/ref/contrib/admin/#django.contrib.admin.ModelAdmin.fieldsets)
 on how to add fieldsets to your admin classes.
+
+With `show_theme_chooser` on, visitors can pick a layout for themselves from the theme chooser in the navbar. Their pick is kept in a cookie and applies to every change form.
 
 See below for the different styles:
 
@@ -196,31 +203,22 @@ Render the form out in one page, including inlines, plain and simple, closest to
 
 ### Horizontal tabs (`horizontal_tabs`)
 
-Puts all fieldsets and inlines into tab panes with horizontal nav tab controls, this is the default view for change
-forms that have fieldsets. or an inline
+Puts each fieldset and inline in a tab, with the tabs along the top of one card (AdminLTE's tabbed card). This is
+the default for change forms that have fieldsets or inlines.
 
 ![Horizontal tabs](./img/changeform_horizontal_tabs.png)
 
 ### Vertical tabs (`vertical_tabs`)
 
-Puts each fieldset or inline in a separate pane, controlled by vertical tabs on the left hand side.
-
-Future enhancement: Allow tabs to be on the left or right
+Puts each fieldset or inline in its own card, picked from a list down the left, like AdminLTE's settings page.
 
 ![Vertical tabs](./img/changeform_vertical_tabs.png)
 
 ### Collapsible (`collapsible`)
 
-Puts all fieldsets and inlines in bootstrap collapsibles in an collapsible, allows many collapsibles to be open at the
-same time, the first collapsible is opened
+Puts each fieldset and inline in a Bootstrap accordion. The first is open, and any number can be open at once.
 
 ![Collapsible](./img/changeform_collapsible.png)
-
-### Carousel (`carousel`)
-
-Puts fieldsets and inlines into a bootstrap carousel, and allows paginaton with previous/next buttons, as well as an indicators.
-
-![Carousel](./img/changeform_carousel.png)
 
 ## Ordering of page content
 
@@ -240,25 +238,22 @@ class BookAdmin(admin.ModelAdmin):
     jazzmin_section_order = ("book loans", "general", "other")
 ```
 
-## Filter perfomance
+## Filter performance
 
-If your filter will contain a lot of options, like when you use M2M filter or it's a big filter itself, then rendering every option can hurt user perfomance. This is solved by providing `filter_input_length` dictionary with filter name as the key and the value will determine how much characters should be entered before rendering options.
+List filters are searchable drop-downs that list every option. If a filter has a lot of options, say a many-to-many or a big related table, rendering them all can slow the page. Name it in `filter_input_length` and it renders only the first 50 matches; typing narrows them down.
 
 ```python
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
-    resource_class = BookResource
-    fieldsets = (
-        ("general", {"fields": ("title", "author", "library")}),
-        ("other", {"fields": ("genre", "summary", "isbn", "published_on")}),
-    )
     list_filter = ("title",)
 
-    # Render filtered options only after 5 characters were entered
+    # Render at most 50 matching titles at a time
     filter_input_length = {
         "title": 5,
     }
 ```
+
+The number is a leftover from Select2, where it was how many characters to type before any options showed. It's ignored now; only the filter's name counts.
 
 ## Language Chooser
 

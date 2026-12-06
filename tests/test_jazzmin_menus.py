@@ -281,7 +281,7 @@ def test_side_menu_setting_replaces_the_menu_and_dashboard(
         "Library": ["/en/admin/books/book/", "#", "/en/admin/loans/bookloan/", "/rota/"],
     }
     soup = BeautifulSoup(response.content, "html.parser")
-    assert [h.text.strip() for h in soup.select(".card-header")] == ["Library"]
+    assert [h.text.strip() for h in soup.select(".card:not(#recent-actions-module) .card-header")] == ["Library"]
     assert [th.text for th in soup.select(".card th")] == ["Lending"]
 
 

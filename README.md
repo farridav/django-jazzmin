@@ -55,12 +55,12 @@ Live demo https://django-jazzmin-test.onrender.com
 - Customisable side menu
 - Customisable top menu
 - Customisable user menu
-- 4 different Change form templates (horizontal tabs, vertical tabs, carousel, collapsible)
+- 4 different Change form templates (horizontal tabs, vertical tabs, collapsible, single)
 - Bootstrap 5 modal (instead of the old popup window, optional)
 - Search bar for any given model admin
 - Customisable UI (via Live UI changes, or custom CSS/JS)
 - Responsive
-- Select2 drop-downs
+- Searchable selects and date pickers ([Tom Select](https://tom-select.js.org/) and [flatpickr](https://flatpickr.js.org/), as AdminLTE 4 uses)
 - Bootstrap 5 & AdminLTE UI components
 - Using the latest [adminlte](https://adminlte.io/) + [bootstrap](https://getbootstrap.com/)
 
@@ -95,10 +95,6 @@ Live demo https://django-jazzmin-test.onrender.com
 ### Collapsible
 
 ![Collapsible](https://django-jazzmin.readthedocs.io/img/changeform_collapsible.png)
-
-### Carousel
-
-![Carousel](https://django-jazzmin.readthedocs.io/img/changeform_carousel.png)
 
 ### Related modal
 

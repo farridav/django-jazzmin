@@ -7,7 +7,7 @@ from django.core import checks
 from django.urls import NoReverseMatch, reverse
 
 from jazzmin.menu import App, Group, Link, MenuEntry, Model, resolve_menu
-from jazzmin.settings import MenuSetting, Settings, UITweaks, get_settings
+from jazzmin.settings import CHANGEFORM_TEMPLATES, MenuSetting, Settings, UITweaks, get_settings
 from jazzmin.utils import get_model_meta
 
 __all__ = ["JazzminConfig"]
@@ -95,6 +95,22 @@ def check_menus(app_configs: Sequence[AppConfig] | None, **kwargs: object) -> li
     return warnings
 
 
+def check_changeform_formats(app_configs: Sequence[AppConfig] | None, **kwargs: object) -> list[checks.Warning]:
+    """
+    An unknown change form layout falls back to horizontal tabs
+    """
+    options = get_settings()
+    formats = {"changeform_format": options.changeform_format} | {
+        f"changeform_format_overrides[{model!r}]": layout
+        for model, layout in options.changeform_format_overrides.items()
+    }
+    return [
+        checks.Warning(f"{name}: there's no layout {layout!r}, so horizontal_tabs is used.", id="jazzmin.W004")
+        for name, layout in formats.items()
+        if layout and layout not in CHANGEFORM_TEMPLATES
+    ]
+
+
 class JazzminConfig(AppConfig):
     name = "jazzmin"
     label = "jazzmin"
@@ -104,3 +120,4 @@ class JazzminConfig(AppConfig):
         checks.register(check_related_modal_frame_options)
         checks.register(check_unknown_settings)
         checks.register(check_menus)
+        checks.register(check_changeform_formats)

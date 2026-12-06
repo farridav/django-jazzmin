@@ -1,10 +1,9 @@
-{% load i18n admin_urls jazzmin %}
-{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+{% load i18n admin_urls %}
 
 {% block object-tools-items %}
     {% url opts|admin_urlname:'history' original.pk|admin_urlquote as history_url %}
-    <a class="btn w-100 {{ jazzmin_ui.button_classes.secondary }} btn-sm" href="{% add_preserved_filters history_url %}">{% trans 'History' %}</a>
+    <a class="list-group-item list-group-item-action" href="{% add_preserved_filters history_url %}"><i class="fas fa-clock-rotate-left fa-fw me-2" aria-hidden="true"></i>{% trans 'History' %}</a>
     {% if has_absolute_url %}
-        <a href="{{ absolute_url }}" class="btn w-100 {{ jazzmin_ui.button_classes.secondary }} btn-sm">{% trans "View on site" %}</a>
+        <a href="{{ absolute_url }}" class="list-group-item list-group-item-action"><i class="fas fa-arrow-up-right-from-square fa-fw me-2" aria-hidden="true"></i>{% trans "View on site" %}</a>
     {% endif %}
 {% endblock %}

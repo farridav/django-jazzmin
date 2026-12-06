@@ -2,25 +2,30 @@
 {% trans "General" as general_tab %}
 {% get_sections adminform inline_admin_formsets as forms %}
 
-<div class="row" id="jazzy-tabs">
-    <div class="col-5 col-sm-3">
-        <div class="nav flex-column nav-tabs h-100" role="tablist" aria-orientation="vertical">
+<div class="row g-3" id="jazzy-tabs">
+    <div class="col-md-3">
+        <div class="list-group list-group-flush nav nav-pills flex-column" role="tablist" aria-orientation="vertical">
             {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify errors=fieldset|has_errors %}
-                <a class="nav-link {% if forloop.first %}active{% endif %}{% if errors %} text-danger{% endif %}" id="{{ slug }}-link" data-bs-toggle="tab" href="#{{ slug }}-tab" role="tab" aria-controls="{{ slug }}-tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
-                    {{ fieldset.name|default:general_tab }}{% if errors %} <i class="fas fa-circle-exclamation" title="{% trans 'Please correct the errors below.' %}"></i>{% endif %}
+                <a class="list-group-item list-group-item-action{% if forloop.first %} active{% endif %}" id="{{ slug }}-link" data-bs-toggle="pill" href="#{{ slug }}-tab" role="tab" aria-controls="{{ slug }}-tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                    {{ fieldset.name|default:general_tab }}{% if errors %} <span class="badge text-bg-danger ms-1" title="{% trans 'Please correct the errors below.' %}"><i class="fas fa-exclamation" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Please correct the errors below.' %}</span></span>{% endif %}
                 </a>
             {% endwith %}{% endfor %}
         </div>
     </div>
-    <div class="col-7 col-sm-9">
+    <div class="col-md-9">
         <div class="tab-content">
-            {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify errors=fieldset|has_errors %}
-                <div class="tab-pane fade {% if forloop.first %}show active{% endif %} {{ fieldset.classes }}" id="{{ slug }}-tab" role="tabpanel" aria-labelledby="{{ slug }}-link">
-                    {% if fieldset.is_inline %}
-                        {% include fieldset.opts.template with inline_admin_formset=fieldset %}
-                    {% else %}
-                        {% include "admin/includes/fieldset.html" with card=True %}
-                    {% endif %}
+            {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify %}
+                <div class="tab-pane fade{% if forloop.first %} show active{% endif %} {{ fieldset.classes|cut:"collapse" }}" id="{{ slug }}-tab" role="tabpanel" aria-labelledby="{{ slug }}-link">
+                    <div class="card mb-3">
+                        <div class="card-header"><h3 class="card-title">{{ fieldset.name|default:general_tab }}</h3></div>
+                        <div class="card-body">
+                            {% if fieldset.is_inline %}
+                                {% include fieldset.opts.template with inline_admin_formset=fieldset %}
+                            {% else %}
+                                {% include "admin/includes/fieldset.html" with card=False %}
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
             {% endwith %}{% endfor %}
         </div>

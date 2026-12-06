@@ -23,6 +23,7 @@ class Shelf(models.Model):
     """Exercises django-simple-history"""
 
     name = models.CharField(max_length=100)
+    books = models.ManyToManyField("books.Book", blank=True)
     history = HistoricalRecords()
 
     class Meta:

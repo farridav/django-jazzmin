@@ -1,3 +1,5 @@
-django.jQuery(($) => {
-    $("select[data-jazzmin-select2]").select2({ width: "element" })
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("select[data-jazzmin-select]").forEach((select) => {
+        if (!select.tomselect) new TomSelect(select, { plugins: select.multiple ? ["remove_button"] : [] })
+    })
 })

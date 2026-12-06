@@ -6,7 +6,7 @@ customise, including a built-in UI customizer
 ## Features
 
 - Drop-in admin skin, all configuration optional
-- Select2 drop-downs
+- Searchable selects and date pickers ([Tom Select](https://tom-select.js.org/) and [flatpickr](https://flatpickr.js.org/), as AdminLTE 4 uses)
 - Bootstrap 5 & AdminLTE UI components
 - Search bar for any given model admin
 - Modal windows instead of popups

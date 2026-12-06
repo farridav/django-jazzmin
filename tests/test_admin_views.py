@@ -5,9 +5,11 @@ import django
 import pytest
 from bs4 import BeautifulSoup
 from django.contrib import messages
+from django.contrib.admin import site
 from django.contrib.auth.models import User
 from django.core import mail
-from django.test import Client
+from django.template.loader import render_to_string
+from django.test import Client, RequestFactory
 from django.urls import reverse
 from django.utils import translation
 from pytest_django.fixtures import Settings as DjangoSettings
@@ -132,6 +134,41 @@ def test_password_change(admin_client: Client) -> None:
 
 
 @pytest.mark.django_db
+def test_admin_can_disable_password_login(admin_client: Client) -> None:
+    """
+    The user password page keeps Django's choice to disable password-based login
+    """
+    user = UserFactory.create()
+    url = reverse("admin:auth_user_password_change", args=(user.pk,))
+
+    page = BeautifulSoup(admin_client.get(url).content, "html.parser")
+    assert page.select_one("#id_usable_password input[value=false]")
+    assert page.select_one("input[name=unset-password]")
+
+    admin_client.post(url, data={"usable_password": "false", "unset-password": "1"})
+    user.refresh_from_db()
+    assert not user.has_usable_password()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("template", "heading"), [("admin/404.html", "Page not found"), ("admin/500.html", "Server error")]
+)
+def test_admin_error_pages(rf: RequestFactory, admin_user: User, template: str, heading: str) -> None:
+    """
+    Django's spare admin error templates render inside jazzmin's layout, for projects that use them
+    """
+    request = rf.get("/")
+    request.current_app = site.name
+    request.user = admin_user
+    page = BeautifulSoup(render_to_string(template, site.each_context(request), request), "html.parser")
+
+    h1 = page.select_one("h1")
+    assert h1 is not None and h1.get_text(strip=True) == heading
+    assert page.select_one(".breadcrumb .active") is not None
+
+
+@pytest.mark.django_db
 def test_dashboard(admin_client: Client) -> None:
     """
     We can render the dashboard
@@ -140,6 +177,38 @@ def test_dashboard(admin_client: Client) -> None:
 
     assert response.status_code == 200
     assert templates_used(response) == {"admin/index.html", "admin/base_site.html", "admin/base.html"}
+
+
+@pytest.mark.django_db
+def test_dashboard_counts(client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    The dashboard shows record counts for the dashboard_counts models the user can view, and skips unknown models
+    """
+    custom_jazzmin_settings.dashboard_counts = ["books.Book", "auth.user", "books.nonsense"]
+    BookFactory.create_batch(3)
+    user = UserFactory.create(is_staff=True, permissions=["books.view_book"])
+    client.force_login(user)
+
+    soup = BeautifulSoup(client.get(reverse("admin:index")).content, "html.parser")
+
+    counts = [
+        (as_tag(box.select_one(".info-box-text")).text, as_tag(box.select_one(".info-box-number")).text)
+        for box in soup.select(".info-box")
+    ]
+    assert counts == [("Books", "3")]
+
+
+@pytest.mark.django_db
+def test_app_index(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    The app index lists only that app's models, without the dashboard's counts or recent actions
+    """
+    custom_jazzmin_settings.dashboard_counts = ["books.book", "auth.user"]
+
+    soup = BeautifulSoup(admin_client.get(reverse("admin:app_list", args=("books",))).content, "html.parser")
+
+    assert [a.text for a in soup.select(".card td:first-child a")] == ["Authors", "Books", "Genres"]
+    assert not soup.select(".info-box, #recent-actions-module")
 
 
 @pytest.mark.django_db
@@ -300,9 +369,9 @@ def test_sections_with_errors_are_flagged(
     page = BeautifulSoup(admin_client.post(url, data=data).content, "html.parser")
 
     flagged = [
-        el.get_text(strip=True) for el in page.select("#jazzy-tabs .text-danger, #jazzy-collapsible .text-danger")
+        el.get_text(strip=True) for el in page.select(":is(#jazzy-tabs, #jazzy-collapsible) :has(> .text-bg-danger)")
     ]
-    assert flagged == ["other"], flagged
+    assert flagged == ["otherPlease correct the errors below."], flagged
 
 
 @pytest.mark.django_db
@@ -323,12 +392,13 @@ def test_change_form_actions(admin_client: Client) -> None:
 @pytest.mark.django_db
 def test_list_search_box_is_well_formed(admin_client: Client) -> None:
     """
-    The search box only carries its own attributes, with no stray quote when there is no search_help_text
+    The search box only carries its own attributes, falling back to a "Search" placeholder without search_help_text
     """
     response = admin_client.get(reverse("admin:books_book_changelist"))
     searchbar = as_tag(BeautifulSoup(response.content, "html.parser").find(id="searchbar"))
 
-    assert set(searchbar.attrs) == {"class", "type", "name", "value", "id"}
+    assert set(searchbar.attrs) == {"class", "type", "name", "value", "id", "placeholder", "aria-label"}
+    assert searchbar["placeholder"] == "Search"
 
 
 @pytest.mark.django_db
@@ -679,3 +749,27 @@ def test_welcome_sign_shows_on_login(client: Client, custom_jazzmin_settings: Se
     soup = BeautifulSoup(client.get(reverse("admin:login")).content, "html.parser")
 
     assert as_tag(soup.select_one(".login-box-msg")).text.strip() == "Shh, books sleeping"
+
+
+@pytest.mark.django_db
+def test_date_hierarchy_timeline(admin_client: Client) -> None:
+    """
+    The date hierarchy lays out every year, then every month, across the range, linking only those with records
+    """
+    for published_on in (date(1950, 3, 1), date(1953, 11, 5)):
+        BookFactory.create(published_on=published_on)
+    url = reverse("admin:books_book_changelist")
+
+    def timeline(query: str) -> tuple[str, list[tuple[str, bool]]]:
+        page = BeautifulSoup(admin_client.get(url + query).content, "html.parser")
+        nav = as_tag(page.find(id="change-list-date-hierarchy"))
+        period = nav.select_one(".fw-semibold")
+        slots = [(li.text.strip(), li.a is not None) for li in nav.select(".date-timeline li")]
+        return (period.text if period else ""), slots
+
+    assert timeline("") == ("", [("1950", True), ("1951", False), ("1952", False), ("1953", True)])
+
+    period, months = timeline("?published_on__year=1953")
+    assert period == "1953"
+    assert len(months) == 12
+    assert [label for label, linked in months if linked] == ["Nov"]

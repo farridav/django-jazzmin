@@ -36,7 +36,7 @@ class BookLoanAdmin(admin.ModelAdmin[BookLoan]):
 
     def get_urls(self) -> list[URLPattern]:
         """
-        Add in a custom view to demonstrate =
+        Add a custom admin view
         """
         urls: list[URLPattern] = super().get_urls()
         return urls + [path("custom_view", custom_view, name="custom_view")]

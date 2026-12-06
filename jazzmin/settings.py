@@ -114,7 +114,12 @@ class Settings:
     )
     # Icons that are used when one is not manually specified
     default_icon_parents: str = "fas fa-chevron-circle-right"
-    default_icon_children: str = "fas fa-circle"
+    default_icon_children: str = "far fa-circle"
+    #############
+    # Dashboard #
+    #############
+    # Models to show record counts for along the top of the dashboard (e.g ["books.book", "auth.user"])
+    dashboard_counts: list[str] = field(default_factory=list)
     #################
     # Related Modal #
     #################
@@ -130,7 +135,7 @@ class Settings:
     use_google_fonts_cdn: bool = False
     # Whether to show the UI customizer on the sidebar
     show_ui_builder: bool = False
-    # Whether to show the theme chooser dropdown in the top navbar
+    # Whether to show the theme chooser dropdown in the top navbar, which also lets visitors pick a change form layout
     show_theme_chooser: bool = False
     ###############
     # Change view #
@@ -140,7 +145,6 @@ class Settings:
     # - horizontal_tabs (default)
     # - vertical_tabs
     # - collapsible
-    # - carousel
     changeform_format: str = "horizontal_tabs"
     # override change forms on a per modeladmin basis
     changeform_format_overrides: dict[str, str] = field(default_factory=dict)
@@ -314,7 +318,6 @@ DARK_THEMES = {"darkly", "cyborg", "slate", "solar", "superhero", "vapor"}
 
 CHANGEFORM_TEMPLATES = {
     "single": "jazzmin/includes/single.html",
-    "carousel": "jazzmin/includes/carousel.html",
     "collapsible": "jazzmin/includes/collapsible.html",
     "horizontal_tabs": "jazzmin/includes/horizontal_tabs.html",
     "vertical_tabs": "jazzmin/includes/vertical_tabs.html",
@@ -358,6 +361,7 @@ def get_settings() -> Settings:
         resolved.search_model = [resolved.search_model]
     resolved.hide_apps = _lower_list(resolved.hide_apps)
     resolved.hide_models = _lower_list(resolved.hide_models)
+    resolved.dashboard_counts = _lower_list(resolved.dashboard_counts)
     resolved.icons = {x.lower(): y.lower() for x, y in resolved.icons.items()}
     # img-circle is Bootstrap 4; rounded-circle is its Bootstrap 5 name
     resolved.site_logo_classes = resolved.site_logo_classes.replace("img-circle", "rounded-circle")

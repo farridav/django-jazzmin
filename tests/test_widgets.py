@@ -13,9 +13,9 @@ class ColourForm(forms.Form):
     colours = forms.MultipleChoiceField(choices=CHOICES, widget=JazzminSelectMultiple)
 
 
-def test_select_widgets_render_select2() -> None:
+def test_select_widgets_render_tom_select() -> None:
     """
-    Our select widgets render plain selects with the right options chosen, flagged for Select2
+    Our select widgets render plain selects with the right options chosen, flagged for Tom Select
     """
     form = ColourForm(initial={"colour": "g", "colours": ["r", "b"]})
     html = str(form)
@@ -28,5 +28,5 @@ def test_select_widgets_render_select2() -> None:
     assert [o["value"] for o in single.find_all("option", selected=True)] == ["g"]
     assert multiple.has_attr("multiple")
     assert [o["value"] for o in multiple.find_all("option", selected=True)] == ["r", "b"]
-    assert html.count("data-jazzmin-select2") == 2
-    assert "vendor/select2/js/select2.min.js" in str(form.media)
+    assert html.count("data-jazzmin-select") == 2
+    assert "vendor/tom-select/tom-select.complete.min.js" in str(form.media)

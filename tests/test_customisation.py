@@ -64,7 +64,7 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
     We can set a global template, and override it per model
     """
     custom_jazzmin_settings.changeform_format = "vertical_tabs"
-    custom_jazzmin_settings.changeform_format_overrides = {"books.book": "carousel"}
+    custom_jazzmin_settings.changeform_format_overrides = {"books.book": "collapsible"}
 
     user = UserFactory.create()
     book = BookFactory.create()
@@ -74,7 +74,7 @@ def test_changeform_template_override(admin_client: Client, custom_jazzmin_setti
 
     response = admin_client.get(books_url)
 
-    assert CHANGEFORM_TEMPLATES["carousel"] in templates_used(response)
+    assert CHANGEFORM_TEMPLATES["collapsible"] in templates_used(response)
 
     response = admin_client.get(users_url)
 
@@ -146,3 +146,19 @@ def test_google_fonts_only_load_when_enabled(
 
     custom_jazzmin_settings.use_google_fonts_cdn = True
     assert b"family=Source+Sans+3" in client.get(url).content
+
+
+@pytest.mark.django_db
+def test_theme_chooser_picks_the_changeform_layout(admin_client: Client, custom_jazzmin_settings: Settings) -> None:
+    """
+    With the theme chooser on, the layout picked there (kept in a cookie) wins over the settings
+    """
+    custom_jazzmin_settings.changeform_format_overrides = {"books.book": "vertical_tabs"}
+    custom_jazzmin_settings.show_theme_chooser = False
+    url = reverse("admin:books_book_change", args=(BookFactory.create().pk,))
+    admin_client.cookies["jazzmin_changeform_format"] = "collapsible"
+
+    assert CHANGEFORM_TEMPLATES["vertical_tabs"] in templates_used(admin_client.get(url))
+
+    custom_jazzmin_settings.show_theme_chooser = True
+    assert CHANGEFORM_TEMPLATES["collapsible"] in templates_used(admin_client.get(url))

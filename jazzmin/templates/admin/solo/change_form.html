@@ -10,8 +10,8 @@
 {% endblock %}
 
 {% block object-tools-items %}
-    <a class="btn w-100 {{ jazzmin_ui.button_classes.secondary }} btn-sm" href="{% url opts|admin_urlname:'history' %}">{% trans 'History' %}</a>
+    <a class="list-group-item list-group-item-action" href="{% url opts|admin_urlname:'history' %}"><i class="fas fa-clock-rotate-left fa-fw me-2" aria-hidden="true"></i>{% trans 'History' %}</a>
     {% if has_absolute_url %}
-        <a href="{% url 'admin:view_on_site' content_type_id original.pk %}" class="btn w-100 {{ jazzmin_ui.button_classes.secondary }} btn-sm">{% trans "View on site" %}</a>
+        <a href="{% url 'admin:view_on_site' content_type_id original.pk %}" class="list-group-item list-group-item-action"><i class="fas fa-arrow-up-right-from-square fa-fw me-2" aria-hidden="true"></i>{% trans "View on site" %}</a>
     {% endif %}
 {% endblock %}
