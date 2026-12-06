@@ -226,7 +226,7 @@ class UITweaks:
     sidebar_nav_child_indent: bool = False
     # Use a compact sidebar
     sidebar_nav_compact_style: bool = False
-    # Denser layout: AdminLTE's compact mode, with a 14px base font rather than 16px
+    # Denser layout: AdminLTE's compact mode
     compact_mode: bool = False
     # Bootstrap theme to use (default, or from bootswatch, see THEMES below)
     theme: str = "default"

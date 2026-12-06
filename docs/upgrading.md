@@ -3,6 +3,10 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
+## 4.1
+
+- **A 14px base font again.** 4.0's 16px read too large for an admin, so jazzmin sets `html { font-size: 87.5% }`. Unlike the old override, this scales buttons, inputs and headings with the text, and leaves themes alone. `rem` sizes in your `custom_css`, or in other apps' admin CSS, shrink with it; use `px` where something must stay put. `compact_mode` now only tightens AdminLTE's spacing.
+
 ## 4.0
 
 - **Python 3.11+ and Django 5.2+.** Python 3.10 and Django 4.2 are past end of life. If you're stuck on them, pin `django-jazzmin<4`.

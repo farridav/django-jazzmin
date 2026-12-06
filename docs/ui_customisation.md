@@ -33,7 +33,7 @@ JAZZMIN_UI_TWEAKS = {
     "footer_fixed": True,                     # keep the footer in view
     "sidebar_nav_child_indent": True,         # indent child menu items
     "sidebar_nav_compact_style": True,        # tighter sidebar menu
-    "compact_mode": True,                     # denser layout: AdminLTE's compact mode and a 14px base font
+    "compact_mode": True,                     # denser layout: AdminLTE's compact mode
     "body_small_text": True,                  # small text everywhere
     "navbar_small_text": True,                # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
     "no_navbar_border": True,

@@ -42,6 +42,14 @@ SIZES = {
 }
 THEMES = ("light", "dark")
 
+# Headless Linux has no system UI font, so system-ui falls back to DejaVu Sans, which is far wider than what visitors
+# see. Arial (Liberation Sans on Linux) is close enough to Segoe UI and Helvetica to show sizes as visitors see them.
+SYSTEM_FONT = """document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style")
+    style.textContent = ":root { --bs-font-sans-serif: Arial, sans-serif }"
+    document.head.append(style)
+})"""
+
 
 def first(view: str = "change", then: Callable[[Page], None] | None = None) -> Callable[[Page], None]:
     """Open the first object in the change list at one of its views (change, history, delete)"""
@@ -119,6 +127,7 @@ def shoot(browser: Browser, theme: str, size: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     context = browser.new_context(**SIZES[size], reduced_motion="reduce")  # type: ignore[arg-type]
     context.add_init_script(f"localStorage.setItem('lte-theme', '{theme}')")
+    context.add_init_script(SYSTEM_FONT)
     page = context.new_page()
 
     page.goto(f"{BASE_URL}/en/admin/login/")
