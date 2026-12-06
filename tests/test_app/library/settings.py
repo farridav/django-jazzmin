@@ -16,7 +16,8 @@ django_stubs_ext.monkeypatch()
 ###################
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECRET_KEY = "not-secret-at-all"
-DEBUG = True
+# Render sets RENDER on its servers, where the demo runs as a production site
+DEBUG = not os.getenv("RENDER")
 TEST = bool(os.getenv("FAIL_INVALID_TEMPLATE_VARS", 0))
 
 ALLOWED_HOSTS = ["*"]
@@ -112,6 +113,14 @@ LANGUAGES = DJANGO_LANGUAGES
 
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
+
+if not DEBUG:
+    # Hashed file names, so a new release never meets a browser's cached copy of the old CSS
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
@@ -256,7 +265,7 @@ JAZZMIN_SETTINGS = Settings(
 )
 
 if not DEBUG and not TEST:
-    JAZZMIN_SETTINGS.welcome_sign = "Username: test@test.com, Password: test (Data resets nightly)"
+    JAZZMIN_SETTINGS.welcome_sign = "Username: test@test.com, Password: test (data resets whenever the demo restarts)"
 
 JAZZMIN_UI_TWEAKS = UITweaks(
     navbar_small_text=False,

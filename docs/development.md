@@ -30,6 +30,17 @@ Or use the Makefile, which runs `migrate` and `runserver_plus` for you:
 
     make test_app
 
+## The live demo
+
+The demo at <https://django-jazzmin-test.onrender.com> is a Render web service that deploys `main` on every commit.
+Render sets `RENDER`, which turns `DEBUG` off in the test app's settings and serves static files through WhiteNoise
+with hashed names, so browsers never mix a new page with old CSS. Its settings, with Root Directory left blank:
+
+- Build command: `pip install uv && uv sync --frozen && uv run python tests/test_app/manage.py collectstatic --noinput`
+- Start command: `uv run python tests/test_app/manage.py migrate && uv run python tests/test_app/manage.py reset && uv run --with gunicorn gunicorn --chdir tests/test_app library.wsgi --bind 0.0.0.0:$PORT`
+
+The start command reseeds the data, so it resets whenever the free tier wakes the demo up.
+
 ## Running the tests
 
 Tests are run via GitHub Actions on any pull request into `main`, and are written for use with the [pytest](https://docs.pytest.org/en/latest/)
