@@ -70,6 +70,34 @@ Not changed:
 
 Screenshots are hosted outside the repo at `assets.shipit.ltd/django-jazzmin/` (a private S3 bucket behind CloudFront in the shipit infrastructure repo, one prefix per project), so the package doesn't carry 25 MB of PNGs. They're cached for a day, so a re-upload at the same paths shows within 24 hours unless CloudFront is invalidated.
 
+## Docs review and gallery
+
+Every docs page was checked against the code after the typed settings and AdminLTE 4 work. The screenshots are shown
+as HTML thumbnail tables, which GitHub, GitHub Pages (Jekyll) and Read the Docs (MkDocs) all render the same way, and
+a `<picture>` element switches the product shot to dark for readers in dark mode.
+
+```mermaid
+flowchart LR
+    S[tests/screenshots.py] --> F[Full PNGs]
+    S --> T[640px JPEG thumbnails]
+    F & T --> B[(assets.shipit.ltd)]
+    B --> R[README: product shot + 9 highlights]
+    B --> I[docs/index.md: same]
+    B --> G[docs/screenshots.md: every page, links to all 6 variants]
+    B --> U[ui_customisation.md: 26 themes, light and dark]
+```
+
+| File | Change | Reason |
+| --- | --- | --- |
+| `docs/screenshots.md`, `mkdocs.yml` | New gallery page: every page as a thumbnail linking to light and dark at all three sizes, plus phone rows | 220 images is too many to show inline; one cell per page keeps it browsable |
+| `README.md`, `docs/index.md` | Product shot (light/dark via `<picture>`), a 3×3 highlights grid and a link to the gallery | Replaces a long list of full-size images |
+| `docs/ui_customisation.md` | Theme table as HTML thumbnails with Bootswatch links; the duplicate theme list is gone; `quartz` removed (not in `THEMES`); `blue` removed from colours; `button_classes` and ignored tweaks documented | Accuracy, and markdown images can't be sized for GitHub |
+| `docs/configuration.md` | `side_menu`, W003/W004, Font Awesome 7, a working `submit_line.html` example | Missing or wrong after the typed settings work |
+| `docs/menus.md`, `third_party_apps.md`, `upgrading.md` | Menu function gets only the request; import-export and filer templates mentioned; `sidebar_fixed` triggers W002 | Didn't match the code |
+| `README.md`, `docs/index.md`, `development.md`, `bugs_and_features.md` | Stale status note removed, demo needs `manage.py reset`, translation steps fixed, AdminLTE 4 links, typos | Wrong or out of date |
+| `tests/screenshots.py` | JPEG thumbnails under `thumbs/` | A gallery of full PNGs weighed 4–7 MB per page |
+| `pyproject.toml` | Description says AdminLTE 4 | Said AdminLTE 3 (shows on PyPI) |
+
 Duplication or extraction candidates noticed but not acted on:
 - `#result_list` and `.tabular` now share an input min-width rule. Django's own `forms.css` sizes these per widget, so a shared "table input" class could replace both if a third table appears.
 - The `filter_horizontal` stacking block copies Django's `responsive.css`. If jazzmin ever loads Django's responsive styles selectively, it can go.

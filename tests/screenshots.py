@@ -7,7 +7,7 @@ so the modal and customiser shots have something to show, then:
     uv run python tests/screenshots.py [base_url] [out_dir]
 
 Images land in `<out_dir>/<theme>/<size>/<name>.png`, plus `product_<theme>.png` showing one shot per device,
-and `themes/<bootswatch theme>_<mode>.png`.
+`themes/<bootswatch theme>_<mode>.png`, and JPEG thumbnails of them all under `thumbs/`.
 """
 
 import base64
@@ -15,6 +15,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import Browser, Page, sync_playwright
 
 from jazzmin.settings import DARK_THEMES
@@ -193,6 +194,16 @@ def theme_shots(browser: Browser) -> None:
     context.close()
 
 
+def thumbnails() -> None:
+    """Small JPEG copies under `thumbs/` for galleries, so a page of them stays light"""
+    for png in OUT_DIR.glob("*/**/*.png"):
+        thumb = OUT_DIR / "thumbs" / png.relative_to(OUT_DIR).with_suffix(".jpg")
+        thumb.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(png) as image:
+            image.thumbnail((640, 640))
+            image.convert("RGB").save(thumb, quality=80)
+
+
 def main() -> None:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -202,6 +213,7 @@ def main() -> None:
             product_shot(browser, theme)
         theme_shots(browser)
         browser.close()
+    thumbnails()
 
 
 if __name__ == "__main__":

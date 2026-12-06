@@ -18,8 +18,8 @@ If you can solve the problem using CSS/JS then you can temporarily use "custom C
 
 We welcome new features, here is a list of guidelines to consider:
 
-1. Avoid writing too much CSS (We have CSS frameworks that we make use of, namely adminLTE & Bootstrap)
-2. Look for components in AdminLTE first, we try to keep in-line with that, failing that, bootstrap has a lot to offer
+1. Avoid writing too much CSS (We have CSS frameworks that we make use of, namely AdminLTE & Bootstrap)
+2. Look for components in AdminLTE first, we try to keep in line with that, failing that, bootstrap has a lot to offer
 3. Ensure that new features are *off* by default
 4. Ensure that new features are well documented
     i) Add a section to [configuration.md](./configuration.md) if necessary
@@ -33,7 +33,7 @@ We prefer to use HTML first, failing that, use CSS, failing that, use JavaScript
 
 Some useful links for feature development:
 
-- [https://adminlte.io/themes/v3/index3.html](https://adminlte.io/themes/v3/index3.html)
-- [https://adminlte.io/docs/3.0/index.html](https://adminlte.io/docs/3.0/index.html)
+- [https://adminlte.io/themes/v4/](https://adminlte.io/themes/v4/)
+- [https://adminlte.io/docs/](https://adminlte.io/docs/)
 - [Font Awesome free icons](https://fontawesome.com/search?ic=free)
 - [https://getbootstrap.com/docs/5.3/getting-started/introduction/](https://getbootstrap.com/docs/5.3/getting-started/introduction/)

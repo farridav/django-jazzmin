@@ -1,7 +1,7 @@
 # Jazzmin
 
 Welcome to Jazzmin, intended as a drop-in app to jazz up your django admin site, with plenty of things you can easily
-customise, including a built-in UI customizer
+customise, including a built-in UI customiser.
 
 ## Features
 
@@ -13,9 +13,9 @@ customise, including a built-in UI customizer
 - Customisable side menu
 - Customisable top menu
 - Customisable user menu
-- Responsive
+- Responsive, with light and dark modes
 - Customisable UI (via Live UI changes, or custom CSS/JS)
-- Based on the latest [adminlte](https://adminlte.io/) + [bootstrap](https://getbootstrap.com/)
+- Based on [AdminLTE 4](https://adminlte.io/) and [Bootstrap 5](https://getbootstrap.com/)
 
 ## Demo
 
@@ -34,52 +34,30 @@ You can also view the demo app by cloning the repository, and running the follow
 ```bash
 make deps
 make test_app
+uv run python tests/test_app/manage.py reset  # in a second terminal, to add demo data and the test user
 ```
 
 ## Screenshots
 
-![Jazzmin on desktop, tablet and mobile](https://assets.shipit.ltd/django-jazzmin/product_light.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://assets.shipit.ltd/django-jazzmin/product_dark.png">
+  <img src="https://assets.shipit.ltd/django-jazzmin/product_light.png" alt="Jazzmin on a desktop, tablet and phone">
+</picture>
 
-### Dashboard
+<table>
+<tr><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/dashboard.jpg" alt="Dashboard" width="260"></a><br><sub>Dashboard</sub></td><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/list_view.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/list_view.jpg" alt="Change list" width="260"></a><br><sub>Change list</sub></td><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/detail_view.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/detail_view.jpg" alt="Change form" width="260"></a><br><sub>Change form</sub></td></tr>
+<tr><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_vertical_tabs.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_vertical_tabs.jpg" alt="Vertical tabs" width="260"></a><br><sub>Vertical tabs</sub></td><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/inline_tabular.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/inline_tabular.jpg" alt="Tabular inline" width="260"></a><br><sub>Tabular inline</sub></td><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/related_modal_bootstrap.jpg" alt="Related modal" width="260"></a><br><sub>Related modal</sub></td></tr>
+<tr><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/ui_customiser.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/ui_customiser.jpg" alt="UI customiser" width="260"></a><br><sub>UI customiser</sub></td><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/login.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/login.jpg" alt="Login" width="260"></a><br><sub>Login</sub></td><td align="center" width="33%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/rtl_dashboard.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/rtl_dashboard.jpg" alt="Right-to-left" width="260"></a><br><sub>Right-to-left</sub></td></tr>
+</table>
 
-[![Dashboard](https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png)
+Every page in light and dark, at desktop, tablet and phone sizes, plus all 26 themes, is in the
+[screenshot gallery](screenshots.md).
 
-### List view
-
-[![List view](https://assets.shipit.ltd/django-jazzmin/light/desktop/list_view.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/list_view.png)
-
-### Change form
-
-[![Change form](https://assets.shipit.ltd/django-jazzmin/light/desktop/detail_view.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/detail_view.png)
-
-### Related modal
-
-[![Related modal](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png)
-
-### History page
-
-[![History page](https://assets.shipit.ltd/django-jazzmin/light/desktop/history_page.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/history_page.png)
-
-### Login
-
-[![Login](https://assets.shipit.ltd/django-jazzmin/light/desktop/login.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/login.png)
-
-### UI customiser
-
-[![UI customiser](https://assets.shipit.ltd/django-jazzmin/light/desktop/ui_customiser.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/ui_customiser.png)
-
-### Dark mode
-
-[![Dark mode](https://assets.shipit.ltd/django-jazzmin/product_dark.png)](https://assets.shipit.ltd/django-jazzmin/product_dark.png)
-
-### Admin docs (if installed)
-
-[![Admin docs (if installed)](https://assets.shipit.ltd/django-jazzmin/light/desktop/admin_docs.png)](https://assets.shipit.ltd/django-jazzmin/light/desktop/admin_docs.png)
 ## Thanks
 
 This was initially a Fork of <https://github.com/wuyue92tree/django-adminlte-ui> that we refactored so much we thought it
 deserved its own package, big thanks to @wuyue92tree for all of his initial hard work, we are still patching into that
-project were possible, but this project is taking a slightly different direction.
+project where possible, but this project is taking a slightly different direction.
 
 - Based on AdminLTE 4: <https://adminlte.io/>
 - Using Bootstrap 5: <https://getbootstrap.com/>

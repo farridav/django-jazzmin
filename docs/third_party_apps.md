@@ -14,7 +14,7 @@ These are tested with each change, and look like the rest of the admin with no s
 - [django-simple-history](https://github.com/django-commons/django-simple-history)
 - [django-reversion](https://github.com/etianen/django-reversion)
 
-Most of this comes from jazzmin pointing Django's own admin CSS variables at Bootstrap's, so apps that style themselves with them follow your theme and light/dark mode. Jazzmin only ships templates where it has to: for django-solo, a couple of small block overrides.
+Most of this comes from jazzmin pointing Django's own admin CSS variables at Bootstrap's, so apps that style themselves with them follow your theme and light/dark mode. Jazzmin only ships templates where it has to: small overrides for django-solo, django-import-export and django-filer.
 
 If one of these looks wrong, that's a jazzmin bug, so please [raise an issue](https://github.com/farridav/django-jazzmin/issues).
 
