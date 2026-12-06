@@ -3,9 +3,9 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
-## 3.1
+## 4.0
 
-- **Python 3.11+ and Django 5.2+.** Python 3.10 and Django 4.2 are past end of life. If you're stuck on them, pin `django-jazzmin<3.1`.
+- **Python 3.11+ and Django 5.2+.** Python 3.10 and Django 4.2 are past end of life. If you're stuck on them, pin `django-jazzmin<4`.
 - **Font Awesome 7.** The bundled icons move from Font Awesome 6 to 7. Every icon jazzmin uses itself still works, but if you name icons in your own `icons`, `default_icon_parents`, `default_icon_children`, `custom_links` or menu settings, check them against the [free icon search](https://fontawesome.com/search?ic=free). Most Font Awesome 5 and 6 names still work as aliases, but a few icons were removed. Icons are also fixed-width by default now, so add your own CSS if you relied on the old variable widths.
 - **`jazzmin.compat` has gone.** If you imported `reverse` or `NoReverseMatch` from it, import them from `django.urls` instead.
 - **The related-object modal needs `X_FRAME_OPTIONS = "SAMEORIGIN"`.** It loads admin pages in an iframe, which Django's default of `"DENY"` blocks. This was always true; it's now documented, and `manage.py check` warns (`jazzmin.W001`) if it's missing.
