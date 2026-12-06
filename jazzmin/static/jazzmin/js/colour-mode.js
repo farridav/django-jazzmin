@@ -16,7 +16,7 @@
         root.removeAttribute("data-lte-color-mode")
         let stored = null
         try {
-            // ponytail: carries over the choice saved by jazzmin before 3.1; drop in 4.0
+            // ponytail: carries over the choice saved by jazzmin before 4.0; drop in 5.0
             const legacy = localStorage.getItem("jazzmin-theme-mode")
             if (legacy) {
                 localStorage.setItem("lte-theme", legacy)
