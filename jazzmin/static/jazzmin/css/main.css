@@ -1,10 +1,11 @@
 /** Django-specific fixes for AdminLTE v4 / Bootstrap 5 UI **/
 
 /* ============================================================================
-   COMPACT MODE - the compact_mode UI tweak: AdminLTE's compact-mode, plus AdminLTE 3's 14px base font
+   BASE FONT SIZE - 14px rather than Bootstrap's 16px, which is too large for a dense admin UI. Scaling the root,
+   not --bs-body-font-size, keeps buttons, inputs and headings in proportion and leaves themes' own sizes alone
    ========================================================================== */
-.compact-mode {
-    --bs-body-font-size: 0.875rem;
+html {
+    font-size: 87.5%;
 }
 
 /* Bootswatch themes give .navbar link colours for a light background, and Bootstrap only swaps them on a navbar
@@ -531,6 +532,11 @@ select:not(.form-select):not([multiple])[aria-invalid="true"] {
     padding-inline-end: 0 !important;
 }
 
+/* The first column is a <th>, so browsers bold it, which makes every row link louder than the page title */
+#result_list tbody th {
+    font-weight: normal;
+}
+
 .table td.action-checkbox {
     width: 1.5em;
     text-align: center;
@@ -542,8 +548,8 @@ select:not(.form-select):not([multiple])[aria-invalid="true"] {
    UI TWEAKS - AdminLTE 3's small text, which AdminLTE 4 dropped
    ========================================================================== */
 .text-sm {
-    --bs-body-font-size: 0.8125rem;
-    font-size: 0.8125rem;
+    --bs-body-font-size: 0.875rem;
+    font-size: 0.875rem;
 }
 
 
