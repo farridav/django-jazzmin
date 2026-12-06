@@ -12,8 +12,11 @@ from jazzmin.settings import Settings
 JAZZMIN_SETTINGS = Settings(site_title="Library Admin", site_logo="books/img/logo.png", show_ui_builder=True)
 ```
 
+`JAZZMIN_UI_TWEAKS` works the same way, as a dict or a `UITweaks` instance (see [UI customisation](ui_customisation.md)).
+
 Either way every setting is optional. `manage.py check` warns (`jazzmin.W002`) about keys in a dict that jazzmin
-doesn't have, which are most likely typos.
+doesn't have, which are most likely typos. It also warns about menu entries that won't resolve (`jazzmin.W003`) and
+unknown `changeform_format` layouts (`jazzmin.W004`).
 
 ## Full example
 
@@ -34,7 +37,7 @@ JAZZMIN_SETTINGS = {
     # Logo to use for your site, must be present in static files, used for login form logo (defaults to site_logo)
     "login_logo": None,
 
-    # Logo to use when color scheme is dark (defaults to login_logo)
+    # Logo to use when color scheme is dark, must be present in static files (defaults to login_logo)
     "login_logo_dark": None,
 
     # CSS classes that are applied to the logo above
@@ -90,10 +93,14 @@ JAZZMIN_SETTINGS = {
     # Side Menu #
     #############
 
+    # Replaces the whole side menu, and the dashboard with it (see the menus page). Leave unset to build it from your
+    # apps and models
+    "side_menu": None,
+
     # Whether to display the side menu
     "show_sidebar": True,
 
-    # Whether to aut expand the menu
+    # Whether to auto expand the menu
     "navigation_expanded": True,
 
     # Hide these apps when generating side menu e.g (auth)
@@ -116,8 +123,8 @@ JAZZMIN_SETTINGS = {
         }]
     },
 
-    # Custom icons for side menu apps/models See https://fontawesome.com/search?ic=free
-    # for the full list of 5.13.0 free icon classes
+    # Custom icons for side menu apps/models, from the free Font Awesome 7 set
+    # See https://fontawesome.com/search?ic=free for the full list of icon classes
     "icons": {
         "auth": "fas fa-users-cog",
         "auth.user": "fas fa-user",
@@ -199,26 +206,26 @@ See below for the different styles:
 
 Render the form out in one page, including inlines, plain and simple, closest to the original Django admin change form
 
-![Single](./img/changeform_single.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_single.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_single.jpg" alt="Single" width="480"></a>
 
 ### Horizontal tabs (`horizontal_tabs`)
 
 Puts each fieldset and inline in a tab, with the tabs along the top of one card (AdminLTE's tabbed card). This is
 the default for change forms that have fieldsets or inlines.
 
-![Horizontal tabs](./img/changeform_horizontal_tabs.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_horizontal_tabs.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_horizontal_tabs.jpg" alt="Horizontal tabs" width="480"></a>
 
 ### Vertical tabs (`vertical_tabs`)
 
 Puts each fieldset or inline in its own card, picked from a list down the left, like AdminLTE's settings page.
 
-![Vertical tabs](./img/changeform_vertical_tabs.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_vertical_tabs.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_vertical_tabs.jpg" alt="Vertical tabs" width="480"></a>
 
 ### Collapsible (`collapsible`)
 
 Puts each fieldset and inline in a Bootstrap accordion. The first is open, and any number can be open at once.
 
-![Collapsible](./img/changeform_collapsible.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/changeform_collapsible.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/changeform_collapsible.jpg" alt="Collapsible" width="480"></a>
 
 ## Ordering of page content
 
@@ -272,7 +279,7 @@ Namely:
 See our [test app settings](https://github.com/farridav/django-jazzmin/tree/main/tests/test_app/library/settings.py)
 for a practical example.
 
-![Language chooser](./img/language_chooser.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/language_chooser.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/language_chooser.jpg" alt="Language chooser" width="480"></a>
 
 ## Related Modal
 
@@ -286,29 +293,27 @@ default of `"DENY"` makes the browser refuse to show it. Jazzmin leaves that set
 Modals open on top of each other, so you can add a related object from inside another modal.
 
 
-![Related Modal](./img/related_modal_bootstrap.png)
+<a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/related_modal_bootstrap.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/related_modal_bootstrap.jpg" alt="Related Modal" width="480"></a>
 
 ### Adding extra actions to model's form view
 
 Add a template for your model on your main template directory,
 e.g [app/templates/admin/app_name/model_name/submit_line.html](https://github.com/farridav/django-jazzmin/tree/main/tests/test_app/library/books/templates/admin/loans/bookloan/submit_line.html)
 
+<!-- {% raw %} -->
 ```djangotemplate
-{# extends "admin/submit_line.html" #}
+{% extends "admin/submit_line.html" %}
 
-{# block extra-actions #}
+{% block extra-actions %}
 
 {# For a simple link #}
-<div class="form-group">
-    <a href="/some/url" class="btn btn-outline-info form-control">Some Action</a>
-</div>
+<a href="/some/url" class="btn btn-sm btn-outline-info">Some Action</a>
 
 {# Or, to process this with form submission #}
-<div class="form-group">
-    <input type="submit" class="btn btn-outline-info form-control" value="SomeAction" name="_your_action">
-</div>
-{# endblock #}
+<input type="submit" class="btn btn-sm btn-outline-info" value="SomeAction" name="_your_action">
+{% endblock %}
 ```
+<!-- {% endraw %} -->
 
 If you are adding a button that needs processing with the form, e.g (Save and send) you will need to add the
 following to your admin class:

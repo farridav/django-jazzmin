@@ -4,6 +4,10 @@ Jazzmin has three menus: the side menu (which the dashboard follows), the top me
 configuration, the side menu lists every app and model you have an admin for, filtered to what each user is allowed to
 see. The top and user menus start empty.
 
+<table>
+<tr><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/dashboard.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/dashboard.jpg" alt="Side and top menus" width="340"></a><br><sub>Side and top menus</sub></td><td align="center" width="50%"><a href="https://assets.shipit.ltd/django-jazzmin/light/desktop/user_menu.png"><img src="https://assets.shipit.ltd/django-jazzmin/thumbs/light/desktop/user_menu.jpg" alt="User menu" width="340"></a><br><sub>User menu</sub></td></tr>
+</table>
+
 When you want something different, pick the lightest option that does the job:
 
 | You want to… | Use |
@@ -55,7 +59,7 @@ JAZZMIN_SETTINGS = Settings(
         "books": [Link("Make Messages", "make_messages", icon="fas fa-comments", permissions=["books.view_book"])],
         "help": [Link("Docs", "https://example.com/docs", new_window=True)],
     },
-    # Icons for apps and models, from the free Font Awesome set: https://fontawesome.com/search?ic=free
+    # Icons for apps and models, from the free Font Awesome 7 set: https://fontawesome.com/search?ic=free
     icons={"books": "fas fa-book", "books.author": "fas fa-user"},
     # Links along the top, and in the user menu on the top right
     topmenu_links=[Link("Home", "admin:index"), App("books")],
@@ -104,12 +108,12 @@ JAZZMIN_SETTINGS = Settings(
 )
 ```
 
-For a menu that depends on the request, give a function instead. It can start from the menu jazzmin would have built
-and change it:
+For a menu that depends on the request, give a function instead. It gets the request and returns a list of entries:
 
 ```python
 from django.http import HttpRequest
 from jazzmin.menu import Link, MenuEntry
+from jazzmin.settings import Settings
 
 
 def top_menu(request: HttpRequest) -> list[MenuEntry]:

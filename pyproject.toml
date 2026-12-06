@@ -1,7 +1,7 @@
 [project]
 name = "django-jazzmin"
 version = "3.0.2"
-description = "Drop-in theme for django admin, that utilises AdminLTE 3 & Bootstrap 5 to make yo' admin look jazzy"
+description = "Drop-in theme for Django admin, built on AdminLTE 4 and Bootstrap 5 to make yo' admin look jazzy"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Shipit", email = "packages@shipit.ltd" }]
@@ -70,6 +70,7 @@ dev = [
     "django-stubs>=6.1.2",
     "types-factory-boy>=0.4.1",
     "types-polib>=1.2.0.20261202",
+    "docutils>=0.23.1",
 ]
 
 [tool.uv]

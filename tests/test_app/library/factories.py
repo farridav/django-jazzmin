@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from datetime import date, datetime, timedelta
+from random import randint
 
 import factory
 from django.contrib.auth.models import Group, Permission, User
@@ -135,7 +136,9 @@ class BookLoanFactory(DjangoModelFactory[BookLoan]):
     id: factory.Faker[BookLoan, str] = factory.Faker("uuid4")
     book: factory.SubFactory[BookLoan, Book] = factory.SubFactory(BookFactory)
     imprint: factory.Faker[BookLoan, str] = factory.Faker("name")
-    loan_start = NOW
+    loan_start: factory.LazyFunction[datetime] = factory.LazyFunction(
+        lambda: NOW - timedelta(days=randint(1, 30), hours=randint(0, 23))
+    )
     due_back: factory.LazyAttribute[BookLoan, datetime] = factory.LazyAttribute(
         lambda x: x.loan_start + timedelta(weeks=2)
     )

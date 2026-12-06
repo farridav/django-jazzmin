@@ -64,8 +64,8 @@ def parse_topmenu(response: TestResponse) -> list[TopMenuEntry]:
     for li in as_tag(as_tag(soup.find(id="jazzy-navbar")).find("ul")).find_all("li"):
         anchor = as_tag(li.find("a"))
 
-        # Skip brand link and menu button
-        if isinstance(anchor.contents[0], Tag):
+        # Skip brand link and icon-only buttons (sidebar toggle, the narrow-screen menu fold-out)
+        if isinstance(anchor.contents[0], Tag) or not anchor.text.strip():
             continue
 
         item: TopMenuEntry = {"name": anchor.text.strip(), "link": str(anchor["href"])}

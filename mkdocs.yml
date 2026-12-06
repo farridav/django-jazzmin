@@ -1,6 +1,7 @@
 site_name: Jazzmin
 nav:
     - Home: index.md
+    - Screenshots: screenshots.md
     - Installation: installation.md
     - Configuration: configuration.md
     - Menus: menus.md
@@ -18,3 +19,6 @@ markdown_extensions:
 exclude_docs: |
   _config.yml
   changes/
+
+extra_css:
+  - css/extra.css

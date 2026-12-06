@@ -19,23 +19,21 @@
     {% regroup views|dictsort:'namespace' by namespace as views_by_ns %}
 
     <div class="row">
-    <div class="col-4 col-sm-2">
-        <div class="nav flex-column nav-tabs h-100" id="tabs-tab" role="tablist" aria-orientation="vertical">
+    <div class="col-12">
+        <div class="nav nav-tabs flex-nowrap flex-sm-wrap overflow-x-auto overflow-y-hidden mb-3" id="tabs-tab" role="tablist">
             {% for ns_views in views_by_ns %}
-                <a class="nav-link{% if forloop.first %} active{% endif %}" id="tabs-{{ ns_views.grouper }}-control" data-bs-toggle="pill" href="#tabs-{{ ns_views.grouper }}" role="tab" aria-controls="tabs-{{ ns_views.grouper }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
-                    <h6>
+                <a class="nav-link text-nowrap{% if forloop.first %} active{% endif %}" id="tabs-{{ ns_views.grouper }}-control" data-bs-toggle="pill" href="#tabs-{{ ns_views.grouper }}" role="tab" aria-controls="tabs-{{ ns_views.grouper }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
                         {% if ns_views.grouper %}
                             {% blocktrans with ns_views.grouper as name %}Views by namespace {{ name }}{% endblocktrans %}
                         {% else %}
                             {% blocktrans %}Views by empty namespace{% endblocktrans %}
                         {% endif %}
-                    </h6>
                 </a>
             {% endfor %}
         </div>
     </div>
 
-    <div class="col-7 col-sm-9">
+    <div class="col-12">
         <div class="tab-content" id="tabs-tabContent">
             {% for ns_views in views_by_ns %}
                 <div class="tab-pane text-start fade{% if forloop.first %} show active{% endif %}" id="tabs-{{ ns_views.grouper }}" role="tabpanel" aria-labelledby="tabs-{{ ns_views.grouper }}-control">

@@ -6,6 +6,7 @@
         {{ inline_admin_formset.formset.management_form }}
         <fieldset class="module border-0 p-0 m-0 {{ inline_admin_formset.classes|cut:"collapse" }}">
             {{ inline_admin_formset.formset.non_form_errors }}
+            <div class="table-responsive position-relative">
             <table class="table table-hover text-nowrap">
                 <thead><tr>
                     <th class="original"></th>
@@ -89,6 +90,7 @@
                 {% endfor %}
                 </tbody>
             </table>
+            </div>
         </fieldset>
     </div>
 </div>

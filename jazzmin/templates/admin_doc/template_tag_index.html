@@ -19,15 +19,15 @@
 {% regroup tags|dictsort:"library" by library as tag_libraries %}
 
   <div class="row">
-    <div class="col-4 col-sm-2">
-      <div class="nav flex-column nav-tabs h-100" id="tabs-tab" role="tablist" aria-orientation="vertical">
+    <div class="col-12">
+      <div class="nav nav-tabs flex-nowrap flex-sm-wrap overflow-x-auto overflow-y-hidden mb-3" id="tabs-tab" role="tablist">
         {% for library in tag_libraries %}
-        <a class="nav-link{% if forloop.first %} active{% endif %}" id="tabs-{% firstof library.grouper built_in_tags %}-tab" data-bs-toggle="pill" href="#tabs-{% firstof library.grouper built_in_tags %}" role="tab" aria-controls="tabs-{% firstof library.grouper built_in_tags %}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"><h6>{% firstof library.grouper _("Built-in tags") %}</h6></a>
+        <a class="nav-link text-nowrap{% if forloop.first %} active{% endif %}" id="tabs-{% firstof library.grouper built_in_tags %}-tab" data-bs-toggle="pill" href="#tabs-{% firstof library.grouper built_in_tags %}" role="tab" aria-controls="tabs-{% firstof library.grouper built_in_tags %}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{% firstof library.grouper _("Built-in tags") %}</a>
         {% endfor %}
       </div>
     </div>
 
-    <div class="col-7 col-sm-9">
+    <div class="col-12">
       <div class="tab-content" id="tabs-tabContent">
         {% for library in tag_libraries %}
         <div class="tab-pane text-start fade{% if forloop.first %} show active{% endif %}" id="tabs-{% firstof library.grouper built_in_tags %}" role="tabpanel" aria-labelledby="tabs-{% firstof library.grouper built_in_tags %}-tab">
