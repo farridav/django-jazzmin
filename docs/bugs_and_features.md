@@ -23,8 +23,8 @@ Every issue ends up one of three ways:
 We reproduce issues ourselves in the test app against `main`, rather than asking you to re-test. If we can't reproduce
 something, we'll say what we tried and ask for whatever's missing.
 
-`wontfix` is for things that are genuinely out of scope. Mostly that means support for a third-party package that would
-add weight for everyone who doesn't use it (see [third-party apps](./third_party_apps.md)). "Nobody has written a fix
+`wontfix` is for things that are genuinely out of scope. Mostly that means a fix for a third-party package that would
+need heavy changes and add weight for everyone who doesn't use it (see [third-party apps](./third_party_apps.md)). "Nobody has written a fix
 yet" isn't a reason to close an issue.
 
 If you think an issue was closed without one of these, say so on it and we'll reopen it.

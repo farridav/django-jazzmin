@@ -1,6 +1,6 @@
 # Third-party apps
 
-Jazzmin skins Django's own admin, so most apps that register ordinary `ModelAdmin`s just work. Some ship their own admin pages or widgets, and how much help jazzmin gives depends on which kind they are.
+Jazzmin skins Django's own admin, so most apps that register ordinary `ModelAdmin`s just work. Some ship their own admin pages or widgets, and those take more work. We aim to support third-party apps wherever we can, but some are much harder than others, so we can't promise every one will be fully compatible.
 
 Keep `jazzmin` above `django.contrib.admin` in `INSTALLED_APPS`, and above any app whose admin templates jazzmin overrides.
 
@@ -36,9 +36,9 @@ These work, sometimes with a little setup or CSS, and we keep notes here rather 
 - CKEditor and TinyMCE widgets
 - django-object-actions
 
-## Not supported
+## Harder to support
 
-These replace large parts of the admin with their own templates and JavaScript, and no admin theme we know of supports them. They may well work. We'll fix problems that come from jazzmin's own CSS or templates; anything deeper is closed as `wontfix`, with the reason:
+These replace large parts of the admin with their own templates and JavaScript, so they're the hardest to get right, and no admin theme we know of fully supports them. They often work, and when something looks wrong we'll fix it where we can. If a fix would mean heavy changes that add weight for everyone who doesn't use the app, we'll close the issue as `wontfix` and explain why.
 
 - django-nested-admin
 - django-admin-sortable2
