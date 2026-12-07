@@ -3,6 +3,10 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
+## Unreleased
+
+- **List filters sit beside the search form, not inside it.** Some apps' filters bring their own `<form>` (django-admin-rangefilter's do), which broke search when nested in ours. Jazzmin's filter selects now join the search with `form="changelist-search"`. If you override `admin/search_form.html` or its `filters` block, or render your own filter template, give any field that should submit with the search the same attribute.
+
 ## 4.1
 
 - **A 14px base font again.** 4.0's 16px read too large for an admin, so jazzmin sets `html { font-size: 87.5% }`. Unlike the old override, this scales buttons, inputs and headings with the text, and leaves themes alone. `rem` sizes in your `custom_css`, or in other apps' admin CSS, shrink with it; use `px` where something must stay put. `compact_mode` now only tightens AdminLTE's spacing.

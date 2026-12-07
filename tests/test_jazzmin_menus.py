@@ -20,7 +20,7 @@ def test_side_menu(admin_client: Client, custom_jazzmin_settings: Settings) -> N
     """
     url = reverse("admin:index")
     # Third-party apps installed for their own tests
-    custom_jazzmin_settings.hide_apps = ["filer", "extras"]
+    custom_jazzmin_settings.hide_apps = ["filer", "extras", "advanced_filters", "taggit"]
 
     response = admin_client.get(url)
 

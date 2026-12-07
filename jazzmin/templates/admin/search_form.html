@@ -1,13 +1,15 @@
 {% load i18n static admin_list jazzmin %}
 {% get_jazzmin_ui_tweaks as jazzmin_ui %}
 
-<form id="changelist-search" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1" method="GET">
+{# Filters sit beside the form, not in it, as some third-party filters bring their own <form>; ours join via form= #}
+<div id="changelist-filters" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
         {% block filters %}
             {% if cl.has_filters %}
                 {% for spec in cl.filter_specs %}{% jazzmin_list_filter cl spec %}{% endfor %}
             {% endif %}
         {% endblock %}
 
+<form id="changelist-search" method="GET">
 
         {% trans 'Search' as search_label %}
         {% if cl.search_fields %}
@@ -48,3 +50,4 @@
         {% endif %}
 
 </form>
+</div>

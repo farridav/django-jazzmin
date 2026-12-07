@@ -120,6 +120,8 @@
             {% endif %}
 
             <ul class="navbar-nav ms-auto">
+                {# Django's hook for apps that add to the user tools (django-admin-site-search's button) #}
+                {% block usertools %}{% endblock %}
 
                 {% if jazzmin_settings.show_ui_builder %}
                 <li class="nav-item">

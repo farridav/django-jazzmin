@@ -71,6 +71,18 @@ dev = [
     "types-factory-boy>=0.4.1",
     "types-polib>=1.2.0.20261202",
     "docutils>=0.23.1",
+    "django-admin-sortable2>=2.4",
+    "django-nested-admin>=4.1.6",
+    "django-mptt>=0.22.0",
+    "django-treebeard>=7.0.3",
+    "django-polymorphic>=4.11.7",
+    "django-fsm-2>=4.3.0",
+    "django-admin-site-search>=1.2.0",
+    "django-admin-rangefilter>=0.15.0",
+    "django-parler>=2.4",
+    "django-taggit>=7.0.0",
+    "django-advanced-filters>=2.0.0",
+    "django-taggit-helpers>=0.1.4",
 ]
 
 [tool.uv]
@@ -141,7 +153,7 @@ disallow_any_explicit = true
 explicit_package_bases = true
 plugins = ["mypy_django_plugin.main"]
 # Their decorators and managers are untyped, and a stub can't be supplied
-untyped_calls_exclude = ["reversion", "simple_history"]
+untyped_calls_exclude = ["filer", "reversion", "simple_history"]
 
 # The test app's third-party admin integrations ship no type information
 [[tool.mypy.overrides]]
@@ -153,6 +165,25 @@ module = [
     "simple_history.*",
 ]
 follow_untyped_imports = true
+
+# Third-party apps the test app is re-evaluating; treated as untyped rather than followed
+[[tool.mypy.overrides]]
+module = [
+    "admin_site_search.*",
+    "adminsortable2.*",
+    "advanced_filters.*",
+    "django_fsm.*",
+    "mptt.*",
+    "nested_admin.*",
+    "parler.*",
+    "polymorphic.*",
+    "rangefilter.*",
+    "taggit.*",
+    "taggit_helpers.*",
+    "treebeard.*",
+]
+ignore_missing_imports = true
+follow_imports = "skip"
 
 [tool.django-stubs]
 django_settings_module = "tests.test_app.library.settings"

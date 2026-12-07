@@ -42,10 +42,12 @@
     }
 
     $(document).ready(function () {
-        // Ensure all raw_id_fields have the search icon in them
-        $('.related-lookup').append('<i class="fa fa-search"></i>')
+        // Give raw_id_fields a search icon; apps that bring their own (django-filer) are left alone
+        $('.related-lookup:empty').append('<i class="fa fa-search"></i>')
 
         searchFilters();
+        // Third-party filters render open <details>; start them closed, styled like our filter selects
+        $('#changelist-filters > details').removeAttr('open').children('summary').addClass('form-select');
     });
 
 })(jQuery);

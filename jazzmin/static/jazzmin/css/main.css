@@ -99,7 +99,8 @@ iframe.related-iframe {
 .vForeignKeyRawIdAdminField,
 .vDateField,
 .vTimeField,
-.change-form input[type="text"]:not([class]),
+.change-form input:is([type="text"], [type="number"]):not([class]),
+#changelist-filters input[type="number"]:not([class]),
 input[type="password"]:where(:not([class])) {
     height: calc(1.5em + .75rem + calc(var(--bs-border-width) * 2));
     padding: .375rem .75rem;
@@ -122,6 +123,8 @@ input[type="password"]:where(:not([class])) {
 .vForeignKeyRawIdAdminField:focus,
 .vDateField:focus,
 .vTimeField:focus,
+.change-form input:is([type="text"], [type="number"]):not([class]):focus,
+#changelist-filters input[type="number"]:not([class]):focus,
 input[type="password"]:where(:not([class])):focus {
     border-color: var(--bs-primary);
     outline: 0;
@@ -140,7 +143,8 @@ input[type="password"]:where(:not([class])):focus {
 .vIntegerField,
 .vBigIntegerField,
 .vUUIDField,
-.change-form input[type="text"]:not([class]),
+.change-form input:is([type="text"], [type="number"]):not([class]),
+#changelist-filters input[type="number"]:not([class]),
 input[type="password"]:where(:not([class])) {
     display: block;
     width: 100%;
@@ -315,8 +319,9 @@ ol.breadcrumbs li + li::before {
     padding-inline-end: 0.5rem;
 }
 
-/* Django's submit buttons get their look from base.css too; third-party pages (import-export) use them */
-.submit-row input[type="submit"] {
+/* Django's submit buttons get their look from base.css too; third-party pages (import-export) and extra rows
+   (django-fsm-2's transitions, django-advanced-filters' popup) use them */
+:is(.submit-row, #advanced_filters_form) :is(input[type="submit"], button.button) {
     padding: 0.375rem 0.75rem;
     border: 0;
     border-radius: var(--bs-border-radius);
@@ -324,10 +329,24 @@ ol.breadcrumbs li + li::before {
     color: var(--button-fg);
 }
 
-.submit-row input[type="submit"]:hover {
+:is(.submit-row, #advanced_filters_form) :is(input[type="submit"], button.button):hover {
     background: var(--button-hover-bg);
 }
 
+
+/* Submit rows third-party apps add to the change form's action card, below jazzmin's own */
+.card > .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    padding: var(--bs-card-spacer-y) var(--bs-card-spacer-x);
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.card > .submit-row > label {
+    flex-basis: 100%;
+}
 
 /* Django wraps date and time inputs in a <p>, whose margin doubles the gap between fields */
 p.date,
@@ -526,7 +545,7 @@ select:not(.form-select):not([multiple])[aria-invalid="true"] {
 /* ============================================================================
    CHANGELIST - Checkbox select-all column
    ========================================================================== */
-.djn-checkbox-select-all {
+#result_list thead th.action-checkbox-column {
     width: 1.5em;
     text-align: center;
     padding-inline-end: 0 !important;
@@ -644,6 +663,21 @@ div.actions span.clear {
     flex-wrap: nowrap;
 }
 
+/* Inlines that third-party apps render from Django's stock markup (django-admin-sortable2, django-nested-admin),
+   where Bootstrap's heading sizes would otherwise apply */
+.inline-group :is(h2, h3):not(.card-title) {
+    font-size: 1rem;
+}
+
+.inline-group table:not(.table) {
+    width: 100%;
+}
+
+/* django-mptt sizes its drag and expand column for Django's narrower cell padding */
+#result_list td.field-tree_actions {
+    white-space: nowrap;
+}
+
 /* On phones the browser squeezes text columns to a word per line before letting the table scroll */
 @media (max-width: 767.98px) {
     #result_list tbody :is(td, th):not(.action-checkbox) {
@@ -739,8 +773,53 @@ div.actions span.clear {
     padding-inline: .75rem 2.25rem !important;
 }
 
+/* The search form lays its controls out in the filters' row */
+#changelist-search {
+    display: contents;
+}
+
+/* Third-party filters with their own template (django-admin-rangefilter) use Django's <details> markup;
+   open them as a dropdown so they sit in the row like ours */
+#changelist-filters > details {
+    position: relative;
+}
+
+#changelist-filters > details > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+#changelist-filters > details > div {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + .25rem);
+    display: grid;
+    gap: .5rem;
+    min-width: max(100%, 14rem);
+    margin: 0;
+    padding: .75rem;
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow);
+}
+
+/* Room for the calendar button rangefilter positions beside each date */
+#changelist-filters > details > .admindatefilter {
+    padding-inline-end: 2.75rem;
+}
+
+#changelist-filters > details :is(p, form) {
+    margin: 0;
+}
+
+#changelist-filters > details form {
+    display: grid;
+    gap: .5rem;
+}
+
 /* List filters are sized to their label, so let their options run wider */
-#changelist-search .ts-dropdown {
+#changelist-filters .ts-dropdown {
     width: max-content;
     min-width: 100%;
 }
@@ -809,4 +888,52 @@ span.flatpickr-weekday,
     background: var(--bs-primary-bg-subtle);
     border-color: var(--bs-primary);
     color: var(--bs-primary-text-emphasis);
+}
+
+/* django-advanced-filters' popup: a hard-coded white box with an <h1> heading */
+#advanced_filters {
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+
+#advanced_filters h1 {
+    font-size: 1.5rem;
+}
+
+/* Its column headings carry an inline color: black */
+#advanced_filters th {
+    color: inherit !important;
+}
+
+/* django-admin-site-search: its modal sits above the fixed navbar, and its button fits on one line in it */
+.app-wrapper .search-modal-container {
+    z-index: 1055;
+}
+
+.navbar .search-button {
+    margin-block: 0;
+    white-space: nowrap;
+}
+
+/* django-mptt picks its icon colour from the OS colour scheme rather than the admin's, so flip them when they differ */
+@media (prefers-color-scheme: light) {
+    [data-bs-theme="dark"] #result_list :is(.tree-node, .drag-handle) {
+        filter: invert(1);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-bs-theme="light"] #result_list :is(.tree-node, .drag-handle) {
+        filter: invert(1);
+    }
+}
+
+/* django-treebeard's drag handle is a dark icon */
+[data-bs-theme="dark"] .drag-handler {
+    filter: invert(1);
+}
+
+/* django-filer's button text falls back to the page background, which is dark in dark mode */
+.filer-dropzone {
+    --dca-white: #fff;
 }

@@ -3,9 +3,17 @@ from bs4 import BeautifulSoup
 from django.test import Client
 from django.urls import reverse
 
-# import-export's plain export page and filer's listing and new-folder pages leave context unset that their own
-# templates read, which Django renders as empty
-UPSTREAM_GAPS = {"import-export export", "filer folders", "filer unsorted", "filer new folder"}
+# Pages whose views leave context unset that templates read, which Django renders as empty: import-export's plain
+# export page, filer's listing and new-folder pages, polymorphic's type picker (no inline_admin_formsets, which
+# Django's own change form reads too) and rangefilter's filters (request.csp_nonce without CSP middleware)
+UPSTREAM_GAPS = {
+    "import-export export",
+    "filer folders",
+    "filer unsorted",
+    "filer new folder",
+    "polymorphic type picker",
+    "rangefilter changelist",
+}
 PAGES = [
     "import-export changelist",
     "import-export import",
@@ -19,6 +27,17 @@ PAGES = [
     "filer folders",
     "filer unsorted",
     "filer new folder",
+    "sortable2 changelist",
+    "sortable2 inline",
+    "nested-admin change",
+    "mptt changelist",
+    "treebeard changelist",
+    "polymorphic type picker",
+    "polymorphic change",
+    "fsm change",
+    "rangefilter changelist",
+    "parler add",
+    "taggit changelist",
 ]
 
 

@@ -43,6 +43,19 @@ INSTALLED_APPS = [
     "solo",
     "simple_history",
     "reversion",
+    # Third-party apps being re-evaluated (docs/third_party_apps.md)
+    "adminsortable2",
+    "nested_admin",
+    "mptt",
+    "treebeard",
+    "polymorphic",
+    "django_fsm",
+    "rangefilter",
+    "parler",
+    "taggit",
+    "taggit_helpers",
+    "advanced_filters",
+    "admin_site_search",
 ]
 
 MIDDLEWARE = [
@@ -297,3 +310,6 @@ JAZZMIN_UI_TWEAKS = UITweaks(
 ################
 # App settings #
 ################
+
+# django-parler: a handful of languages, rather than tabs for every language Django ships
+PARLER_LANGUAGES = {None: ({"code": "en"}, {"code": "fr"}, {"code": "de"}), "default": {"fallbacks": ["en"]}}

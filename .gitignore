@@ -20,3 +20,4 @@ __pycache__
 # Test app
 *.sqlite3
 tests/test_app/static/
+tests/test_app/media/
