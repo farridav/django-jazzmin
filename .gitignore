@@ -1,27 +1,31 @@
-*.egg-info
-*.pyc
-.DS_Store
-.coverage
-.idea
-.tox
-.venv
-.env
-.vscode
-.vim
-/diffs
-/build
-/dist
-*.reports
+# Python and tooling
 __pycache__
-_resource
-admin_templates
-admindocs_templates
-*.sqlite3
-tests/test_app/static/
+*.pyc
+*.egg-info
+.venv
 .python-version
+.tox
+.coverage
+*.reports
+.pytest_cache
 .mypy_cache
 .ruff_cache
-/*.md
-!README.md
-!AGENTS.md
-.claude
+
+# Build output
+/build
+/dist
+/diffs
+/site
+_resource
+
+# Test app
+*.sqlite3
+tests/test_app/static/
+
+# Local environment and editors
+.env
+.DS_Store
+.idea
+.vscode
+.vim
+.claude/
