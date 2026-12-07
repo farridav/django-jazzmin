@@ -36,9 +36,9 @@ These work, sometimes with a little setup or CSS, and we keep notes here rather 
 - CKEditor and TinyMCE widgets
 - django-object-actions
 
-## Harder to support
+## Being re-evaluated
 
-These replace large parts of the admin with their own templates and JavaScript, so they're the hardest to get right, and no admin theme we know of fully supports them. They often work, and when something looks wrong we'll fix it where we can. If a fix would mean heavy changes that add weight for everyone who doesn't use the app, we'll close the issue as `wontfix` and explain why.
+These replace large parts of the admin with their own templates and JavaScript, so they're the hardest to theme. We're trying each one in the test app, along with the issues and pull requests that mention it. Each will move into one of the sections above, or onto a list of apps that proved too hard, with a note on why. Until then, treat problems with them like any other bug and [raise an issue](https://github.com/farridav/django-jazzmin/issues).
 
 - django-nested-admin
 - django-admin-sortable2
