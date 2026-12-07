@@ -38,7 +38,7 @@ These work, sometimes with a little setup or CSS, and we keep notes here rather 
 
 ## Not supported
 
-These replace large parts of the admin with their own templates and JavaScript, and no admin theme we know of supports them. They may well work, but we only accept small, contained CSS fixes for them:
+These replace large parts of the admin with their own templates and JavaScript, and no admin theme we know of supports them. They may well work. We'll fix problems that come from jazzmin's own CSS or templates; anything deeper is closed as `wontfix`, with the reason:
 
 - django-nested-admin
 - django-admin-sortable2

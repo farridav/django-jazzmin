@@ -2,17 +2,32 @@
 
 ## Reporting bugs
 
-When reporting bugs, or compatibility issues, here is a general guide on the best way to do it.
+[Raise an issue](https://github.com/farridav/django-jazzmin/issues) with what you expected, what happened, and your
+jazzmin, Django and Python versions. A screenshot helps for anything visual. If it involves another package, say which
+one and which version.
 
-First of all, ask yourself these questions:
+That's all we need. Reproducing it is our job.
 
-1. Does your app behave as expected if `jazzmin` is commented out of your `INSTALLED_APPS`?
-2. Can you reproduce the problem locally in our test app, and submit it as a Pull request for us to work against (see [development.md](./development.md)) ?
-3. Can you add a failing test for the problem (see [development.md](./development.md))?
-4. Can you screenshot the issue and attach it to an issue or pull request?
-5. Can you solve the problem (and not introduce other issues) by changing HTML, or CSS, or JS
+If you need a workaround before the fix is released, `custom_css` and `custom_js` (see [configuration](./configuration.md))
+let you patch it in your own project.
 
-If you can solve the problem using CSS/JS then you can temporarily use "custom CSS/JS" within jazzmin settings, see [configuration.md](./configuration.md) until we have the fix released
+## How we handle issues
+
+Every issue ends up one of three ways:
+
+- **Fixed.** Closed with a link to the change that fixed it.
+- **Confirmed** (`confirmed`). We've reproduced it on the latest release. It stays open and goes into the next round of
+  fixes.
+- **Won't fix** (`wontfix`). Closed as not planned, with the reason written on the issue.
+
+We reproduce issues ourselves in the test app against `main`, rather than asking you to re-test. If we can't reproduce
+something, we'll say what we tried and ask for whatever's missing.
+
+`wontfix` is for things that are genuinely out of scope. Mostly that means support for a third-party package that would
+add weight for everyone who doesn't use it (see [third-party apps](./third_party_apps.md)). "Nobody has written a fix
+yet" isn't a reason to close an issue.
+
+If you think an issue was closed without one of these, say so on it and we'll reopen it.
 
 ## Features
 
