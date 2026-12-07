@@ -69,6 +69,7 @@ page per device. A maintainer uploads them.
 
 - Fork the project
 - Make a pull request against this repository's `main` branch
+- Link the issue it fixes; see [how we handle issues](./bugs_and_features.md#how-we-handle-issues)
 - Include tests unless it's a trivial change
 - Run `make lint` and `make check` before pushing, CI runs `make check`
 - Add a screenshot if you're proposing UI changes

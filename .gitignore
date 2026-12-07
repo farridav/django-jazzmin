@@ -1,26 +1,22 @@
-*.egg-info
+# Dotfiles are local (environments, caches, editor and agent config), apart from these
+.*
+!.github/
+!.gitignore
+!.readthedocs.yaml
+
+# Scratch space for anything that shouldn't be committed
+_resource
+
+# Python and build output
+__pycache__
 *.pyc
-.DS_Store
-.coverage
-.idea
-.tox
-.venv
-.env
-.vscode
-.vim
-/diffs
+*.egg-info
+*.reports
 /build
 /dist
-*.reports
-__pycache__
-_resource
-admin_templates
-admindocs_templates
+/diffs
+/site
+
+# Test app
 *.sqlite3
 tests/test_app/static/
-.python-version
-.mypy_cache
-.ruff_cache
-/*.md
-!README.md
-.claude
