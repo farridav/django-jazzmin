@@ -1,31 +1,22 @@
-# Python and tooling
+# Dotfiles are local (environments, caches, editor and agent config), apart from these
+.*
+!.github/
+!.gitignore
+!.readthedocs.yaml
+
+# Scratch space for anything that shouldn't be committed
+_resource
+
+# Python and build output
 __pycache__
 *.pyc
 *.egg-info
-.venv
-.python-version
-.tox
-.coverage
 *.reports
-.pytest_cache
-.mypy_cache
-.ruff_cache
-
-# Build output
 /build
 /dist
 /diffs
 /site
-_resource
 
 # Test app
 *.sqlite3
 tests/test_app/static/
-
-# Local environment and editors
-.env
-.DS_Store
-.idea
-.vscode
-.vim
-.claude/
