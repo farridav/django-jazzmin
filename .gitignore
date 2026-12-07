@@ -23,4 +23,5 @@ tests/test_app/static/
 .ruff_cache
 /*.md
 !README.md
+!AGENTS.md
 .claude
