@@ -12,7 +12,7 @@
                 <thead class="text-nowrap">
                     <tr>
                         {% for header in result_headers %}
-                        <th class="{% header_class header forloop %}" tabindex="0" rowspan="1" colspan="1">
+                        <th scope="col"{{ header.class_attrib }}>
                             <div class="text">
                                 {% if header.sortable %}
                                     <a href="{{ header.url_primary }}">{{ header.text|capfirst }}</a>

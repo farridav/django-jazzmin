@@ -141,8 +141,8 @@
         const $tabs = $('#content-main form #jazzy-tabs');
         const $collapsible = $('#content-main form #jazzy-collapsible');
 
-        // Ensure all raw_id_fields have the search icon in them
-        $('.related-lookup').append('<i class="fa fa-search"></i>');
+        // Give raw_id_fields a search icon; apps that bring their own (django-filer) are left alone
+        $('.related-lookup:empty').append('<i class="fa fa-search"></i>');
 
         // Style the inline fieldset button
         $('.inline-related fieldset.module .add-row a, div.add-row>a').addClass('btn btn-sm btn-outline-secondary');

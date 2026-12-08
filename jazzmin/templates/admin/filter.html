@@ -1,7 +1,7 @@
 {% load i18n %}
 
 <div>
-    <select class="form-select search-filter" data-name="{{ field_name }}">
+    <select form="changelist-search" class="form-select search-filter" data-name="{{ field_name }}">
         <option value="">{{ title|capfirst }}</option>
         <option value="">---------</option>
         {% for choice in choices %}

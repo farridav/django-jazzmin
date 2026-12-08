@@ -14,7 +14,7 @@ from jazzmin.menu import Group, Model
 from jazzmin.settings import Settings
 
 from ..test_app.library.books.models import Book
-from ..test_app.library.extras.models import Publisher, Shelf
+from ..test_app.library.extras.models import Ebook, Order, Publisher, Shelf
 from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, GenreFactory, UserFactory
 from ..test_app.library.loans.admin import BookLoanAdmin
 
@@ -219,6 +219,35 @@ def test_list_filter_filters_changelist(visit: Callable[[str], Page]) -> None:
     page.click("#changelist-search button[type='submit']")
 
     expect(page).to_have_url(re.compile(r"status__exact=a"))
+
+
+@pytest.mark.ignore_template_errors  # rangefilter reads request.csp_nonce
+def test_search_and_filters_submit_beside_third_party_filter_forms(visit: Callable[[str], Page]) -> None:
+    """
+    django-admin-rangefilter's filters bring their own <form>, which stays out of the search form (#621)
+    """
+    Order.objects.create(reference="ORD-1", placed_on="2026-01-01", total=10)
+    page = visit(reverse("admin:extras_order_changelist"))
+
+    expect(page.locator("#changelist-filters > details").first).not_to_have_attribute("open", "")
+    page.click("select[data-name='state'] + .ts-wrapper")
+    page.click(".ts-dropdown .option >> text=new")
+    page.fill("#searchbar", "ORD")
+    page.press("#searchbar", "Enter")
+
+    expect(page).to_have_url(re.compile(r"state=new&q=ORD"))
+
+
+def test_lookup_links_with_their_own_icon_get_no_extra_one(visit: Callable[[str], Page]) -> None:
+    """
+    django-filer's lookup links carry their own icons, so jazzmin's raw-id search icon stays off them (#633)
+    """
+    ebook = Ebook.objects.create(title="The Long Afternoon", file_size_mb=2)
+    page = visit(reverse("admin:extras_ebook_change", args=(ebook.pk,)))
+
+    expect(page.locator("#id_cover_lookup > i.fa-search")).to_have_count(0)
+    expect(page.locator("#id_cover_lookup .choose-file")).to_be_visible()
+    expect(page.locator("#id_cover_change")).to_be_hidden()
 
 
 def test_long_list_filters_cap_what_they_render(visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch) -> None:

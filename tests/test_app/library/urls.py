@@ -22,6 +22,8 @@ urlpatterns = [
     path("admin/doc/", include("django.contrib.admindocs.urls")),
     path("make_messages/", make_messages, name="make_messages"),
     path("i18n/", include("django.conf.urls.i18n")),
+    path("_nested_admin/", include("nested_admin.urls")),
+    path("advanced_filters/", include("advanced_filters.urls")),
 ]
 
 urlpatterns += i18n_patterns(

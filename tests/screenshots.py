@@ -110,6 +110,18 @@ PAGES: dict[str, tuple[str, str | None, Callable[[Page], None] | None]] = {
     "filer": ("/en/admin/filer/folder/", None, None),
     "simple_history": ("/en/admin/extras/shelf/", None, first("history")),
     "reversion_history": ("/en/admin/extras/review/", None, first("history")),
+    "sortable2": ("/en/admin/extras/readinglist/", None, None),
+    "sortable2_inline": ("/en/admin/extras/readinglist/", "single", first()),
+    "nested_admin": ("/en/admin/extras/floor/", "single", first()),
+    "mptt": ("/en/admin/extras/category/", None, None),
+    "treebeard": ("/en/admin/extras/location/", None, None),
+    "polymorphic": ("/en/admin/extras/media/add/", None, None),
+    "filer_widget": ("/en/admin/extras/ebook/", None, first()),
+    "fsm": ("/en/admin/extras/order/", None, first()),
+    "rangefilter": ("/en/admin/extras/order/", None, open_dropdown("#changelist-filters summary")),
+    "parler": ("/en/admin/extras/announcement/", None, first()),
+    "taggit": ("/en/admin/extras/bookmark/", None, None),
+    "advanced_filters": ("/en/admin/extras/bookmark/", None, open_dropdown("a.ajax-popup-link")),
     "rtl_dashboard": ("/ar/admin/", None, None),
 }
 

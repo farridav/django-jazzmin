@@ -60,23 +60,6 @@ register = Library()
 logger = logging.getLogger(__name__)
 
 
-class ChangeListHeader(TypedDict, total=False):
-    """A column header as Django's change list builds it"""
-
-    text: str
-    sortable: bool
-    sorted: bool
-    ascending: bool
-    descending: bool
-    class_attrib: str
-
-
-class ForLoop(TypedDict):
-    """The parts of a template's forloop variable that are used"""
-
-    counter0: int
-
-
 class LogAdded(TypedDict, total=False):
     name: str
     object: str
@@ -502,38 +485,6 @@ def can_view_self(perms: PermWrapper) -> bool:
     """
     view_perm = f"view_{User._meta.model_name}"
     return bool(perms[User._meta.app_label][view_perm])
-
-
-@register.simple_tag
-def header_class(header: ChangeListHeader, forloop: ForLoop) -> str:
-    """
-    Adds CSS classes to header HTML element depending on its attributes
-    """
-    classes = []
-    sorted, asc, desc = (
-        header.get("sorted"),
-        header.get("ascending"),
-        header.get("descending"),
-    )
-
-    is_checkbox_column_conditions = (
-        forloop["counter0"] == 0,
-        header.get("class_attrib") == ' class="action-checkbox-column"',
-    )
-    if all(is_checkbox_column_conditions):
-        classes.append("djn-checkbox-select-all")
-
-    if not header["sortable"]:
-        return " ".join(classes)
-
-    if sorted and asc:
-        classes.append("sorting_asc")
-    elif sorted and desc:
-        classes.append("sorting_desc")
-    else:
-        classes.append("sorting")
-
-    return " ".join(classes)
 
 
 @register.filter
