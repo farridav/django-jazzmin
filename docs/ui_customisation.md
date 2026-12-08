@@ -7,16 +7,16 @@ themes to structural changes.
 
 Jazzmin has a built-in UI builder for trying out themes, colours and layout options on your own admin.
 
-Set `JAZZMIN_SETTINGS["show_ui_builder"] = True` and a sliders icon appears in the top navbar. It opens a panel beside
+Set `show_ui_builder=True` in `JAZZMIN_SETTINGS` and a sliders icon appears in the top navbar. It opens a panel beside
 the page; each change reloads the page with it applied, so you see exactly what your settings would give you.
 
 Your choices are kept in a cookie and only apply to you, and only while `show_ui_builder` is on. When you're happy,
 press "Show code" and copy the `JAZZMIN_UI_TWEAKS` it shows into your settings. The snippet lists every tweak as it
-currently stands, defaults included. "Reset" clears your choices.
+currently stands, defaults included, as a dict, which works as is. "Reset" clears your choices.
 
 ## Colours and layout
 
-`JAZZMIN_UI_TWEAKS` can be a dict, as below, or a `jazzmin.settings.UITweaks` instance with the same names.
+`JAZZMIN_UI_TWEAKS` is a `jazzmin.settings.UITweaks` instance, as below, or a dict with the same names as keys.
 
 Everything is optional; leave `JAZZMIN_UI_TWEAKS` out and you get a dark sidebar, a header that follows light/dark mode,
 and Bootstrap's blue. The colour names are AdminLTE's palette: the Bootstrap ones (`primary`, `success`, `info`,
@@ -24,21 +24,23 @@ and Bootstrap's blue. The colour names are AdminLTE's palette: the Bootstrap one
 `teal`, `orange`, `purple`, `pink`, `indigo`, `cyan`, `red`, `green`, `yellow` and `gray`.
 
 ```python
-JAZZMIN_UI_TWEAKS = {
-    "accent": "accent-teal",  # primary colour for links, buttons and badges
-    "navbar": "navbar-dark navbar-primary",  # header: colour, and dark or light text
-    "sidebar": "sidebar-dark-teal",  # sidebar: dark or light, and the active item's colour
-    "brand_colour": "navbar-navy",  # background behind the logo
-    "navbar_fixed": True,  # keep the header in view while scrolling
-    "footer_fixed": True,  # keep the footer in view
-    "sidebar_nav_child_indent": True,  # indent child menu items
-    "sidebar_nav_compact_style": True,  # tighter sidebar menu
-    "compact_mode": True,  # denser layout: AdminLTE's compact mode
-    "body_small_text": True,  # small text everywhere
-    "navbar_small_text": True,  # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
-    "no_navbar_border": True,
-    "actions_sticky_top": True,  # keep the change form's save buttons in view
-    "button_classes": {  # solid (btn-x) or outline (btn-outline-x), per button type
+from jazzmin.settings import UITweaks
+
+JAZZMIN_UI_TWEAKS = UITweaks(
+    accent="accent-teal",  # primary colour for links, buttons and badges
+    navbar="navbar-dark navbar-primary",  # header: colour, and dark or light text
+    sidebar="sidebar-dark-teal",  # sidebar: dark or light, and the active item's colour
+    brand_colour="navbar-navy",  # background behind the logo
+    navbar_fixed=True,  # keep the header in view while scrolling
+    footer_fixed=True,  # keep the footer in view
+    sidebar_nav_child_indent=True,  # indent child menu items
+    sidebar_nav_compact_style=True,  # tighter sidebar menu
+    compact_mode=True,  # denser layout: AdminLTE's compact mode
+    body_small_text=True,  # small text everywhere
+    navbar_small_text=True,  # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
+    no_navbar_border=True,
+    actions_sticky_top=True,  # keep the change form's save buttons in view
+    button_classes={  # solid (btn-x) or outline (btn-outline-x), per button type
         "primary": "btn-primary",
         "secondary": "btn-secondary",
         "info": "btn-info",
@@ -46,7 +48,7 @@ JAZZMIN_UI_TWEAKS = {
         "danger": "btn-danger",
         "success": "btn-success",
     },
-}
+)
 ```
 
 Give `button_classes` all six keys if you set it: a partial dict replaces the defaults, so a missing key renders no
@@ -81,27 +83,13 @@ dark colours for the page itself, so jazzmin always shows them in dark mode and 
   browser (`localStorage`, key `lte-theme`) and wins over `default_theme_mode` on that device.
 - You can add your own toggles anywhere with AdminLTE's `data-bs-theme-value="light|dark|auto"` buttons.
 
-Example: default to dark, with one theme for everyone:
+Example: one theme for everyone, defaulting to dark:
 
 ```python
-JAZZMIN_UI_TWEAKS = {
-    ...
-    "theme": "flatly",
-    "default_theme_mode": "dark",
-}
+JAZZMIN_UI_TWEAKS = UITweaks(theme="flatly", default_theme_mode="dark")  # or "auto" to follow the system
 ```
 
-Example: follow system preference:
-
-```python
-JAZZMIN_UI_TWEAKS = {
-    ...
-    "theme": "flatly",
-    "default_theme_mode": "auto",
-}
-```
-
-**Migration from `dark_mode_theme`:** `dark_mode_theme` (e.g. `"darkly"`) is deprecated and no longer used. For the same behaviour (dark when the visitor's system prefers dark), set `"default_theme_mode": "auto"` and remove `dark_mode_theme`. If you don't, jazzmin treats `dark_mode_theme` as `"default_theme_mode": "auto"` and logs a deprecation warning. An explicit `default_theme_mode` always wins.
+**Migration from `dark_mode_theme`:** `dark_mode_theme` (e.g. `"darkly"`) is deprecated and no longer used. For the same behaviour (dark when the visitor's system prefers dark), set `default_theme_mode="auto"` and remove `dark_mode_theme`. If you don't, jazzmin treats `dark_mode_theme` as `default_theme_mode="auto"` and logs a deprecation warning. An explicit `default_theme_mode` always wins.
 
 Right-to-left languages such as Arabic and Hebrew work out of the box: when Django's active language is RTL, jazzmin
 loads the RTL builds of AdminLTE and your Bootswatch theme, so the sidebar, menus and spacing all mirror.
@@ -116,10 +104,7 @@ is the dashboard in every theme. Use the UI customiser (see above) to try them o
 the one you like:
 
 ```python
-JAZZMIN_UI_TWEAKS = {
-    ...
-    "theme": "darkly",
-}
+JAZZMIN_UI_TWEAKS = UITweaks(theme="darkly")
 ```
 
 <table>
@@ -158,11 +143,10 @@ If there are things you need to do with CSS/JS, but want to avoid overriding the
 custom CSS and/or JS file, just pass a relative path to your files e.g:
 
 ```python
-"custom_css": "common/css/main.css",
-"custom_js": "common/js/main.js"
+JAZZMIN_SETTINGS = Settings(custom_css="common/css/main.css", custom_js="common/js/main.js")
 ```
 
-Into your jazzmin settings (Ensure these files can be found by the static file finder)
+Ensure these files can be found by the static file finder.
 
 If you want to manually tweak CSS styles for a particular theme, you can start your CSS rule with
 `body.theme-<themename>` e.g:

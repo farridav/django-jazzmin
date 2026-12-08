@@ -1,2 +1,6 @@
 /* The readthedocs theme keeps table cells on one line, which pushes captioned screenshot grids off the page */
 .wy-table-responsive table td { white-space: normal; }
+
+.lightbox { padding: 0; border: 0; background: none; max-width: 95vw; max-height: 95vh; cursor: zoom-out; }
+.lightbox::backdrop { background: rgb(0 0 0 / 85%); }
+.lightbox img { display: block; max-width: 95vw; max-height: 95vh; }

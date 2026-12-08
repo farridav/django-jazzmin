@@ -1,57 +1,55 @@
 # Configuration
 
-To configure the general behaviour of jazzmin, you can use `JAZZMIN_SETTINGS` within your django settings, below is a
-full example, with some of the more complex items explained below that.
+To configure the general behaviour of jazzmin, set `JAZZMIN_SETTINGS` in your django settings. Below is a full
+example, with some of the more complex items explained below that. The
+[test app's settings](https://github.com/farridav/django-jazzmin/blob/main/tests/test_app/library/settings.py#L161) are
+a working example too.
 
-`JAZZMIN_SETTINGS` can be a plain dict, as in the example, or a `Settings` instance, which gives you autocomplete and
-type checking in your editor, with each setting's default in its signature:
+`JAZZMIN_SETTINGS` is a `Settings` instance, which gives you autocomplete and type checking in your editor, with each
+setting's default in its signature. A plain dict with the same names as keys works too.
 
-```python
-from jazzmin.settings import Settings
+`JAZZMIN_UI_TWEAKS` works the same way, as a `UITweaks` instance or a dict (see [UI customisation](ui_customisation.md)).
 
-JAZZMIN_SETTINGS = Settings(site_title="Library Admin", site_logo="books/img/logo.png", show_ui_builder=True)
-```
-
-`JAZZMIN_UI_TWEAKS` works the same way, as a dict or a `UITweaks` instance (see [UI customisation](ui_customisation.md)).
-
-Either way every setting is optional. `manage.py check` warns (`jazzmin.W002`) about keys in a dict that jazzmin
+Either way every setting is optional. If you use a dict, `manage.py check` warns (`jazzmin.W002`) about keys jazzmin
 doesn't have, which are most likely typos. It also warns about menu entries that won't resolve (`jazzmin.W003`) and
 unknown `changeform_format` layouts (`jazzmin.W004`).
 
 ## Full example
 
 ```python
-JAZZMIN_SETTINGS = {
+from jazzmin.settings import Settings
+
+JAZZMIN_SETTINGS = Settings(
     # title of the window (Will default to current_admin_site.site_title if absent or None)
-    "site_title": "Library Admin",
+    site_title="Library Admin",
     # Title on the login screen (19 chars max) (defaults to current_admin_site.site_header if absent or None)
-    "site_header": "Library",
+    site_header="Library",
     # Title on the brand (19 chars max) (defaults to current_admin_site.site_header if absent or None)
-    "site_brand": "Library",
+    site_brand="Library",
     # Logo to use for your site, must be present in static files, used for brand on top left
-    "site_logo": "books/img/logo.png",
+    site_logo="books/img/logo.png",
     # Logo to use for your site, must be present in static files, used for login form logo (defaults to site_logo)
-    "login_logo": None,
+    login_logo=None,
     # Logo to use when color scheme is dark, must be present in static files (defaults to login_logo)
-    "login_logo_dark": None,
+    login_logo_dark=None,
     # CSS classes that are applied to the logo above
-    "site_logo_classes": "rounded-circle",
+    site_logo_classes="rounded-circle",
     # Relative path to a favicon for your site, will default to site_logo if absent (ideally 32x32 px)
-    "site_icon": None,
+    site_icon=None,
     # Welcome text on the login screen
-    "welcome_sign": "Welcome to the library",
+    welcome_sign="Welcome to the library",
     # Copyright on the footer
-    "copyright": "Acme Library Ltd",
+    copyright="Acme Library Ltd",
     # List of model admins to search from the search bar, search bar omitted if excluded
     # If you want to use a single search field you dont need to use a list, you can use a simple string
-    "search_model": ["auth.User", "auth.Group"],
+    search_model=["auth.User", "auth.Group"],
     # Field name on user model that contains avatar ImageField/URLField/Charfield or a callable that receives the user
-    "user_avatar": None,
+    user_avatar=None,
     ############
     # Top Menu #
     ############
     # Links to put along the top menu
-    "topmenu_links": [
+    topmenu_links=[
         # Url that gets reversed (Permissions can be added)
         {"name": "Home", "url": "admin:index", "permissions": ["auth.view_user"]},
         # external url that opens in a new window (Permissions can be added)
@@ -65,7 +63,7 @@ JAZZMIN_SETTINGS = {
     # User Menu #
     #############
     # Additional links to include in the user menu on the top right
-    "usermenu_links": [
+    usermenu_links=[
         {"name": "Support", "url": "https://github.com/farridav/django-jazzmin/issues", "new_window": True},
         {"model": "auth.user"},
     ],
@@ -74,20 +72,20 @@ JAZZMIN_SETTINGS = {
     #############
     # Replaces the whole side menu, and the dashboard with it (see the menus page). Leave unset to build it from your
     # apps and models
-    "side_menu": None,
+    side_menu=None,
     # Whether to display the side menu
-    "show_sidebar": True,
+    show_sidebar=True,
     # Whether to auto expand the menu
-    "navigation_expanded": True,
+    navigation_expanded=True,
     # Hide these apps when generating side menu e.g (auth)
-    "hide_apps": [],
+    hide_apps=[],
     # Hide these models when generating side menu (e.g auth.user)
-    "hide_models": [],
+    hide_models=[],
     # List of apps (and/or models) to base side menu ordering off of (does not need to contain all apps/models)
-    "order_with_respect_to": ["auth", "books", "books.author", "books.book"],
+    order_with_respect_to=["auth", "books", "books.author", "books.book"],
     # Custom links to append to app groups
     # use the lower case app label to add links to that app, or use a new name to create a new group
-    "custom_links": {
+    custom_links={
         "books": [
             {
                 "name": "Make Messages",
@@ -99,36 +97,36 @@ JAZZMIN_SETTINGS = {
     },
     # Custom icons for side menu apps/models, from the free Font Awesome 7 set
     # See https://fontawesome.com/search?ic=free for the full list of icon classes
-    "icons": {
+    icons={
         "auth": "fas fa-users-cog",
         "auth.user": "fas fa-user",
         "auth.Group": "fas fa-users",
     },
     # Icons that are used when one is not manually specified
-    "default_icon_parents": "fas fa-chevron-circle-right",
-    "default_icon_children": "far fa-circle",
+    default_icon_parents="fas fa-chevron-circle-right",
+    default_icon_children="far fa-circle",
     #############
     # Dashboard #
     #############
     # Models to show record counts for along the top of the dashboard, skipping any the user can't view
-    "dashboard_counts": ["books.book", "auth.user"],
+    dashboard_counts=["books.book", "auth.user"],
     #################
     # Related Modal #
     #################
     # Use modals instead of popups
-    "related_modal_active": False,
+    related_modal_active=False,
     #############
     # UI Tweaks #
     #############
     # Relative paths to custom CSS/JS scripts (must be present in static files)
-    "custom_css": None,
-    "custom_js": None,
+    custom_css=None,
+    custom_js=None,
     # Whether to link font from fonts.googleapis.com (use custom_css to supply font otherwise)
-    "use_google_fonts_cdn": False,
-    # Whether to show the UI customizer on the sidebar
-    "show_ui_builder": False,
+    use_google_fonts_cdn=False,
+    # Whether to show the UI customiser icon in the top navbar
+    show_ui_builder=False,
     # Whether to show the theme chooser dropdown in the top navbar, which also lets visitors pick a change form layout
-    "show_theme_chooser": False,
+    show_theme_chooser=False,
     ###############
     # Change view #
     ###############
@@ -137,12 +135,12 @@ JAZZMIN_SETTINGS = {
     # - horizontal_tabs (default)
     # - vertical_tabs
     # - collapsible
-    "changeform_format": "horizontal_tabs",
+    changeform_format="horizontal_tabs",
     # override change forms on a per modeladmin basis
-    "changeform_format_overrides": {"auth.user": "collapsible", "auth.group": "vertical_tabs"},
+    changeform_format_overrides={"auth.user": "collapsible", "auth.group": "vertical_tabs"},
     # Add a language dropdown into the admin
-    "language_chooser": True,
-}
+    language_chooser=True,
+)
 ```
 
 ## Menus
@@ -156,9 +154,11 @@ globally via `changeform_format`, and overriden on a per model basis using `chan
 a dictionary mapping of model names to changeform templates e.g:
 
 ```python
-    "changeform_format": "horizontal_tabs",
+JAZZMIN_SETTINGS = Settings(
+    changeform_format="horizontal_tabs",
     # override change forms on a per modeladmin basis
-    "changeform_format_overrides": {"auth.user": "collapsible", "auth.group": "vertical_tabs"},
+    changeform_format_overrides={"auth.user": "collapsible", "auth.group": "vertical_tabs"},
+)
 ```
 
 Will use `horizontal_tabs` throughout the admin, but use the `collapsible` template on the user model admin, and
@@ -234,7 +234,7 @@ The number is a leftover from Select2, where it was how many characters to type 
 
 ## Language Chooser
 
-You can enable a language chooser dropdown using `"language_chooser": True` in your `JAZZMIN_SETTINGS`, we mainly use this for
+You can enable a language chooser dropdown using `language_chooser=True` in your `JAZZMIN_SETTINGS`, we mainly use this for
 assisting with translations, but it could be of use to some people in their admin site.
 
 To make proper use of this, please ensure you have internationalisation setup properly, See [https://docs.djangoproject.com/en/stable/topics/i18n/translation/](https://docs.djangoproject.com/en/stable/topics/i18n/translation/)
@@ -253,7 +253,7 @@ for a practical example.
 
 ## Related Modal
 
-Render django related popups inside a modal using `"related_modal_active": True` instead of the old popup window,
+Render django related popups inside a modal using `related_modal_active=True` instead of the old popup window,
 defaults to `False`
 
 The modal loads the admin page in an iframe, so you need `X_FRAME_OPTIONS = "SAMEORIGIN"` in your settings. Django's
