@@ -9,7 +9,7 @@
             {% for fieldset in forms %}{% with slug=fieldset.name|default:general_tab|unicode_slugify errors=fieldset|has_errors %}
                 <li class="nav-item" role="presentation">
                     <a class="nav-link text-nowrap{% if forloop.first %} active{% endif %}" id="{{ slug }}-link" data-bs-toggle="tab" role="tab" aria-controls="{{ slug }}-tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" href="#{{ slug }}-tab">
-                        {{ fieldset.name|default:general_tab }}{% if errors %} <span class="badge text-bg-danger ms-1" title="{% trans 'Please correct the errors below.' %}"><i class="fas fa-exclamation" aria-hidden="true"></i><span class="visually-hidden">{% trans 'Please correct the errors below.' %}</span></span>{% endif %}
+                        {{ fieldset.name|default:general_tab }}{% if errors %}{% blocktrans count counter=errors asvar errors_note %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktrans %} <span class="badge text-bg-danger ms-1" title="{{ errors_note }}"><i class="fas fa-exclamation" aria-hidden="true"></i><span class="visually-hidden">{{ errors_note }}</span></span>{% endif %}
                     </a>
                 </li>
             {% endwith %}{% endfor %}

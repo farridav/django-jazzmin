@@ -14,14 +14,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 2.4.2\n"
 
-#: templates/admin/auth/user/add_form.html:6
-msgid ""
-"First, enter a username and password. Then, you'll be able to edit more user"
-" options."
-msgstr ""
-"Сначала введите имя пользователя и пароль, после чего вы сможете изменить "
-"остальную информацию о пользователе."
-
 #: templates/admin/base.html:169
 msgid "See Profile"
 msgstr "Профиль"
@@ -62,41 +54,11 @@ msgstr "Новый"
 msgid "%(timesince)s ago"
 msgstr "%(timesince) назад"
 
-#: templates/admin/object_history.html:58
-msgid ""
-"This object doesn't have a change history. It probably wasn't added via this"
-" admin site."
-msgstr ""
-"У этого объекта нет истории изменений. Вероятно, он был добавлен не через "
-"эту админ-панель."
-
-#: templates/admin_doc/template_filter_index.html:37
-#: templates/admin_doc/view_index.html:49
-#, python-format
-msgid ""
-"View function: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
-msgstr ""
-"Функция представления: <code>%(full_name)s</code>. Название: "
-"<code>%(url_name)s</code>."
-
 #: templates/includes/carousel.html:4 templates/includes/collapsible.html:2
 #: templates/includes/horizontal_tabs.html:2
 #: templates/includes/vertical_tabs.html:2
 msgid "General"
 msgstr "Основная информация"
-
-#: templates/registration/password_change_form.html:28
-msgid ""
-"Please enter your old password, for security's sake, and then enter your new"
-" password twice so we can verify you typed it in correctly."
-msgstr ""
-"В целях безопасности введите свой старый пароль, а затем дважды введите "
-"новый пароль, чтобы мы могли убедиться, что вы ввели его правильно."
-
-#: templatetags/jazzmin.py:439
-#, python-brace-format
-msgid "Deleted “{object}”."
-msgstr "Удалено “{object}”."
 
 #: templates/admin/import_export/export.html
 msgid "Export"

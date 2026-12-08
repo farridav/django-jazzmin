@@ -25,22 +25,26 @@ and Bootstrap's blue. The colour names are AdminLTE's palette: the Bootstrap one
 
 ```python
 JAZZMIN_UI_TWEAKS = {
-    "accent": "accent-teal",                  # primary colour for links, buttons and badges
-    "navbar": "navbar-dark navbar-primary",   # header: colour, and dark or light text
-    "sidebar": "sidebar-dark-teal",           # sidebar: dark or light, and the active item's colour
-    "brand_colour": "navbar-navy",            # background behind the logo
-    "navbar_fixed": True,                     # keep the header in view while scrolling
-    "footer_fixed": True,                     # keep the footer in view
-    "sidebar_nav_child_indent": True,         # indent child menu items
-    "sidebar_nav_compact_style": True,        # tighter sidebar menu
-    "compact_mode": True,                     # denser layout: AdminLTE's compact mode
-    "body_small_text": True,                  # small text everywhere
-    "navbar_small_text": True,                # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
+    "accent": "accent-teal",  # primary colour for links, buttons and badges
+    "navbar": "navbar-dark navbar-primary",  # header: colour, and dark or light text
+    "sidebar": "sidebar-dark-teal",  # sidebar: dark or light, and the active item's colour
+    "brand_colour": "navbar-navy",  # background behind the logo
+    "navbar_fixed": True,  # keep the header in view while scrolling
+    "footer_fixed": True,  # keep the footer in view
+    "sidebar_nav_child_indent": True,  # indent child menu items
+    "sidebar_nav_compact_style": True,  # tighter sidebar menu
+    "compact_mode": True,  # denser layout: AdminLTE's compact mode
+    "body_small_text": True,  # small text everywhere
+    "navbar_small_text": True,  # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
     "no_navbar_border": True,
-    "actions_sticky_top": True,               # keep the change form's save buttons in view
-    "button_classes": {                       # solid (btn-x) or outline (btn-outline-x), per button type
-        "primary": "btn-primary", "secondary": "btn-secondary", "info": "btn-info",
-        "warning": "btn-warning", "danger": "btn-danger", "success": "btn-success",
+    "actions_sticky_top": True,  # keep the change form's save buttons in view
+    "button_classes": {  # solid (btn-x) or outline (btn-outline-x), per button type
+        "primary": "btn-primary",
+        "secondary": "btn-secondary",
+        "info": "btn-info",
+        "warning": "btn-warning",
+        "danger": "btn-danger",
+        "success": "btn-success",
     },
 }
 ```

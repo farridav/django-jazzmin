@@ -71,11 +71,11 @@ A few examples of `order_with_respect_to`:
 
 ```python
 # Auth before books, then everything else
-order_with_respect_to=["auth", "books"]
+order_with_respect_to = ["auth", "books"]
 # The same, with authors and books first inside the books app
-order_with_respect_to=["auth", "books", "books.author", "books.book"]
+order_with_respect_to = ["auth", "books", "books.author", "books.book"]
 # Apps in Django's order, but authors and our custom link first inside books (custom links are matched on name)
-order_with_respect_to=["books.author", "Make Messages"]
+order_with_respect_to = ["books.author", "Make Messages"]
 ```
 
 ## 3. Full control
@@ -98,11 +98,15 @@ from jazzmin.settings import Settings
 
 JAZZMIN_SETTINGS = Settings(
     side_menu=[
-        Group("Catalogue", [
-            Model("books.book"),
-            Model("books.author"),
-            Group("Lending", [Model("loans.bookloan"), Model("loans.library")]),
-        ], icon="fas fa-book"),
+        Group(
+            "Catalogue",
+            [
+                Model("books.book"),
+                Model("books.author"),
+                Group("Lending", [Model("loans.bookloan"), Model("loans.library")]),
+            ],
+            icon="fas fa-book",
+        ),
         Group("Staff", [Model("auth.user"), Link("Rota", "/rota/")], permissions=["auth.view_user"]),
     ],
 )

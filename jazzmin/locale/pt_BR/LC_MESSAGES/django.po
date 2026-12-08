@@ -13,14 +13,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: jazzmin/templates/admin/auth/user/add_form.html:6
-msgid ""
-"First, enter a username and password. Then, you'll be able to edit more user"
-" options."
-msgstr ""
-"Primeiro, informe um nome de usuário e senha. Depois você poderá editar mais"
-" opções do usuário."
-
 #: jazzmin/templates/admin/base.html:175
 msgid "See Profile"
 msgstr "Ver perfil"
@@ -72,47 +64,9 @@ msgstr "Importar"
 msgid "%(timesince)s ago"
 msgstr "%(timesince)s atrás"
 
-#: jazzmin/templates/admin/object_history.html:58
-msgid ""
-"This object doesn't have a change history. It probably wasn't added via this"
-" admin site."
-msgstr ""
-"Este objeto não tem um histórico de alteração. Provavelmente não foi "
-"adicionado no site admin."
-
-#: jazzmin/templates/admin_doc/missing_docutils.html:15
-#, python-format
-msgid ""
-"The admin documentation system requires Python's <a "
-"href=\"%(link)s\">docutils</a> library."
-msgstr ""
-"A documentação do sistema admin requer a biblioteca python <a "
-"href=\"%(link)s\">docutils</a>."
-
-#: jazzmin/templates/admin_doc/template_filter_index.html:37
-#: jazzmin/templates/admin_doc/view_index.html:49
-#, python-format
-msgid ""
-"View function: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
-msgstr ""
-"Ver função: <code>%(full_name)s</code>. Nome: <code>%(url_name)s</code>."
-
 #: jazzmin/templates/jazzmin/includes/carousel.html:4
 #: jazzmin/templates/jazzmin/includes/collapsible.html:2
 #: jazzmin/templates/jazzmin/includes/horizontal_tabs.html:2
 #: jazzmin/templates/jazzmin/includes/vertical_tabs.html:2
 msgid "General"
 msgstr "Geral"
-
-#: jazzmin/templates/registration/password_change_form.html:28
-msgid ""
-"Please enter your old password, for security's sake, and then enter your new"
-" password twice so we can verify you typed it in correctly."
-msgstr ""
-"Por favor informe sua senha antiga, por segurança, e depois entre sua nova "
-"senha duas vezes para que possamos verificar se você a digitou corretamente."
-
-#: jazzmin/templatetags/jazzmin.py:514
-#, python-brace-format
-msgid "Deleted “{object}”."
-msgstr "Excluiu “{object}”."

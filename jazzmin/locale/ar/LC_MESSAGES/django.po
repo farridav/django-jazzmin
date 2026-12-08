@@ -13,24 +13,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
 
-#: templates/admin/auth/user/add_form.html:6
-msgid ""
-"First, enter a username and password. Then, you'll be able to edit more user"
-" options."
-msgstr ""
-"أولاً، أدخل اسم مستخدم وكلمة مرور. بعد ذلك يمكن تعديل المزيد من خيارات "
-"المستخدم."
-
-#: templates/admin/auth/user/add_form.html:8
-msgid "Enter a username and password."
-msgstr "أدخل اسم مستخدم وكلمة مرور."
-
-#: templates/admin/auth/user/change_password.html:33
-#: templates/admin/change_form.html:57 templates/admin/change_list.html:98
-#: templates/registration/password_change_form.html:38
-msgid "Please correct the errors below."
-msgstr "يرجى تصحيح الأخطاء أدناه."
-
 #: templates/admin/base.html:139 templates/admin/base.html:143
 msgid "Theme"
 msgstr "السمة"
@@ -100,51 +82,9 @@ msgstr "استيراد"
 msgid "%(timesince)s ago"
 msgstr "منذ %(timesince)s"
 
-#: templates/admin/login.html:58
-msgid "Forgotten your password or username?"
-msgstr "نسيت كلمة المرور أو اسم المستخدم؟"
-
-#: templates/admin/object_history.html:58
-msgid ""
-"This object doesn't have a change history. It probably wasn't added via this"
-" admin site."
-msgstr ""
-"لا يحتوي هذا الكائن على سجل تغييرات. ربما لم تتم إضافته عبر موقع الإدارة "
-"هذا."
-
-#: templates/admin_doc/missing_docutils.html:15
-#, python-format
-msgid ""
-"The admin documentation system requires Python's <a "
-"href=\"%(link)s\">docutils</a> library."
-msgstr ""
-"يتطلب نظام توثيق الإدارة مكتبة <a href=\"%(link)s\">docutils</a> الخاصة بلغة"
-" Python."
-
-#: templates/admin_doc/template_filter_index.html:37
-#: templates/admin_doc/view_index.html:49
-#, python-format
-msgid ""
-"View function: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
-msgstr ""
-"دالة العرض: <code>%(full_name)s</code>. الاسم: <code>%(url_name)s</code>."
-
 #: templates/jazzmin/includes/carousel.html:4
 #: templates/jazzmin/includes/collapsible.html:2
 #: templates/jazzmin/includes/horizontal_tabs.html:2
 #: templates/jazzmin/includes/vertical_tabs.html:2
 msgid "General"
 msgstr "عام"
-
-#: templates/registration/password_change_form.html:28
-msgid ""
-"Please enter your old password, for security's sake, and then enter your new"
-" password twice so we can verify you typed it in correctly."
-msgstr ""
-"لأسباب أمنية، يرجى إدخال كلمة المرور القديمة، ثم إدخال كلمة المرور الجديدة "
-"مرتين للتحقق من كتابتها بشكل صحيح."
-
-#: templatetags/jazzmin.py:534
-#, python-brace-format
-msgid "Deleted “{object}”."
-msgstr "تم حذف “{object}”."

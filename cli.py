@@ -31,7 +31,9 @@ def locales(prune: str):
     django_translated = {
         (x.msgctxt, x.msgid)
         for app in ("admin", "admindocs")
-        if os.path.isfile(path := os.path.join(DJANGO_PATH, "contrib", app, "locale", prune, "LC_MESSAGES", "django.po"))
+        if os.path.isfile(
+            path := os.path.join(DJANGO_PATH, "contrib", app, "locale", prune, "LC_MESSAGES", "django.po")
+        )
         for x in polib.pofile(path)
         if x.translated()
     }

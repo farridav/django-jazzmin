@@ -36,6 +36,6 @@
     </form>
     {% url 'admin_password_reset' as password_reset_url %}
     {% if password_reset_url %}
-        <p class="mb-0"><a href="{{ password_reset_url }}">{% trans 'Forgotten your password or username?' %}</a></p>
+        <p class="mb-0"><a href="{{ password_reset_url }}">{% trans 'Forgotten your login credentials?' %}</a></p>
     {% endif %}
 {% endblock %}

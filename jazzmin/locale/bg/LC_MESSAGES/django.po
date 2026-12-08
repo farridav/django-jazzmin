@@ -18,34 +18,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: jazzmin/templates/admin/actions.html:10
-msgid "Run the selected action"
-msgstr "Изпълни избраното действие"
-
-#: jazzmin/templates/admin/actions.html:11
-#: jazzmin/templates/admin/index.html:48
-msgid "Go"
-msgstr "Изпълни"
-
-#: jazzmin/templates/admin/auth/user/add_form.html:6
-msgid ""
-"First, enter a username and password. Then, you'll be able to edit more user"
-" options."
-msgstr ""
-"Първо въведете потребителско име и парола. След това ще можете да "
-"редактирате още потребителски настройки."
-
-#: jazzmin/templates/admin/auth/user/add_form.html:8
-msgid "Enter a username and password."
-msgstr "Въведете потребител и парола."
-
-#: jazzmin/templates/admin/auth/user/change_password.html:33
-#: jazzmin/templates/admin/change_form.html:57
-#: jazzmin/templates/admin/change_list.html:59
-#: jazzmin/templates/registration/password_change_form.html:38
-msgid "Please correct the errors below."
-msgstr "Моля поправете грешките по-долу."
-
 #: jazzmin/templates/admin/base.html:169
 msgid "See Profile"
 msgstr "Виж профила"
@@ -81,41 +53,3 @@ msgstr ""
 #, python-format
 msgid "%(timesince)s ago"
 msgstr "преди %(timesince)s"
-
-#: jazzmin/templates/admin/object_history.html:58
-msgid ""
-"This object doesn't have a change history. It probably wasn't added via this"
-" admin site."
-msgstr ""
-"Този обект няма история на промените. Вероятно не е добавян чрез този "
-"администраторски сайт."
-
-#: jazzmin/templates/admin_doc/missing_docutils.html:15
-#, python-format
-msgid ""
-"The admin documentation system requires Python's <a "
-"href=\"%(link)s\">docutils</a> library."
-msgstr ""
-"Документацията на административния сайт изисква Python <a "
-"href=\"%(link)s\">docutils</a> библиотеката."
-
-#: jazzmin/templates/admin_doc/template_filter_index.html:37
-#: jazzmin/templates/admin_doc/view_index.html:49
-#, python-format
-msgid ""
-"View function: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
-msgstr ""
-"View-Функция: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
-
-#: jazzmin/templates/registration/password_change_form.html:28
-msgid ""
-"Please enter your old password, for security's sake, and then enter your new"
-" password twice so we can verify you typed it in correctly."
-msgstr ""
-"Моля въведете старата си парола, за потвърждение, след това въведете новата "
-"си парола два пъти, за да се уверим, че е написана коректно."
-
-#: jazzmin/templatetags/jazzmin.py:493
-#, python-brace-format
-msgid "Deleted “{object}”."
-msgstr "Изтрит “{object}”"
