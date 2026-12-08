@@ -2,6 +2,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
+import django
 import polib
 import pytest
 
@@ -45,3 +46,21 @@ def test_translations_compile(po_path: Path) -> None:
         problems.append(".mo is out of date with .po, run make messages")
 
     assert not problems
+
+
+@pytest.mark.parametrize("po_path", PO_FILES, ids=lambda p: p.parts[-3])
+def test_no_strings_django_already_translates(po_path: Path) -> None:
+    """
+    Django's own translation is used instead, so ours would only drift from it (#202), run ./cli.py locales --prune
+    """
+    django_admin = Path(django.__file__).parent / "contrib"
+    lang = po_path.parts[-3]
+    django_translated = {
+        (e.msgctxt, e.msgid)
+        for app in ("admin", "admindocs")
+        if (path := django_admin / app / "locale" / lang / "LC_MESSAGES" / "django.po").exists()
+        for e in polib.pofile(str(path))
+        if e.translated()
+    }
+
+    assert [e.msgid for e in polib.pofile(str(po_path)) if (e.msgctxt, e.msgid) in django_translated] == []

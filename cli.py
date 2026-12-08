@@ -2,7 +2,6 @@
 
 import os
 import subprocess
-from itertools import chain
 
 import click
 import django
@@ -23,28 +22,24 @@ def main():
 @click.option("--prune", type=click.Choice(LOCALES), help="locale to prune", required=True)
 def locales(prune: str):
     """
-    Remove the django provided strings
+    Remove obsolete strings, and those Django already translates for this language
 
     e.g - ./cli.py locales --prune de
     """
     our_po = polib.pofile(os.path.join(LOCALE_DIR, prune, "LC_MESSAGES", "django.po"))
-    admin_po = polib.pofile(os.path.join(DJANGO_PATH, "contrib", "admin", "locale", "en", "LC_MESSAGES", "django.po"))
-    admindocs_po = polib.pofile(
-        os.path.join(
-            DJANGO_PATH,
-            "contrib",
-            "admindocs",
-            "locale",
-            "en",
-            "LC_MESSAGES",
-            "django.po",
-        )
-    )
-    existing_strings = {x.msgid for x in chain(admin_po, admindocs_po)}
+    # Only strings Django actually translates for this language; English msgids alone would drop gaps in its catalogues
+    django_translated = {
+        (x.msgctxt, x.msgid)
+        for app in ("admin", "admindocs")
+        if os.path.isfile(path := os.path.join(DJANGO_PATH, "contrib", app, "locale", prune, "LC_MESSAGES", "django.po"))
+        for x in polib.pofile(path)
+        if x.translated()
+    }
     new_po = polib.POFile()
     new_po.metadata = our_po.metadata
     for po in our_po:
-        if po.msgid not in existing_strings:
+        # makemessages marks strings jazzmin no longer uses as obsolete
+        if not po.obsolete and (po.msgctxt, po.msgid) not in django_translated:
             new_po.append(po)
 
     new_po.save(os.path.join(LOCALE_DIR, prune, "LC_MESSAGES", "django.po"))

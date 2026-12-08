@@ -12,7 +12,6 @@ from django.db.models.base import Model, ModelBase
 from django.db.models.options import Options
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
-from django.utils.translation import gettext
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import AbstractUser
@@ -101,7 +100,7 @@ def get_admin_url(
     except (NoReverseMatch, ValueError):
         # If we are not walking through the models within an app, let the user know this url cant be reversed
         if not from_app:
-            logger.warning(gettext("Could not reverse url from {instance}".format(instance=instance)))
+            logger.warning("Could not reverse url from %s", instance)
 
     if kwargs:
         url += f"?{urlencode(kwargs)}"

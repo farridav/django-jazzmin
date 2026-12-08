@@ -14,10 +14,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 2.2.1\n"
 
-#: templates/admin/base.html:125
-msgid "Account"
-msgstr "Konto"
-
 #: templates/admin/base.html:143
 msgid "See Profile"
 msgstr "Profil anzeigen"
@@ -54,21 +50,6 @@ msgstr ""
 msgid "%(timesince)s ago"
 msgstr "%(timesince)s vor"
 
-#: templates/admin/submit_line.html:8
-msgid "Actions"
-msgstr "Aktionen"
-
-#: templates/admin_doc/template_detail.html:13
-#, python-format
-msgid "Template: <q>%(name)s</q>"
-msgstr "Vorlage: <q>%(name)s</q>"
-
-#. Translators: Search is not a verb here, it qualifies path (a search path)
-#: templates/admin_doc/template_detail.html:17
-#, python-format
-msgid "Search path for template <q>%(name)s</q>:"
-msgstr "Suchpfad für Vorlage <q>%(name)s</q>:"
-
 #: templates/admin_doc/template_filter_index.html:37
 #: templates/admin_doc/view_index.html:43
 #, python-format
@@ -77,17 +58,7 @@ msgid ""
 msgstr ""
 "View-Funktion: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
 
-#: templatetags/jazzmin.py:390
-#, python-brace-format
-msgid "Added {name} “{object}”."
-msgstr "{name} “{object}” hinzugefügt."
-
 #: templatetags/jazzmin.py:406
 #, python-brace-format
 msgid "Deleted “{object}”."
 msgstr "“{object}” gelöscht."
-
-#: utils.py:66
-#, python-brace-format
-msgid "Could not reverse url from {instance}"
-msgstr "Url für {instance} könnte nicht gefunden werden"

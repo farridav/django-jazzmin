@@ -13,10 +13,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: templates/admin/base.html:125
-msgid "Account"
-msgstr "帳戶"
-
 #: templates/admin/base.html:143
 msgid "See Profile"
 msgstr "查看個人資料"
@@ -51,10 +47,6 @@ msgstr "將此信息複製到您的設置文件以保留這些UI更改"
 msgid "%(timesince)s ago"
 msgstr "%(timesince)s 前"
 
-#: templates/admin/submit_line.html:8
-msgid "Actions"
-msgstr "動作"
-
 #: templates/admin_doc/template_filter_index.html:37
 #: templates/admin_doc/view_index.html:43
 #, python-format
@@ -62,17 +54,7 @@ msgid ""
 "View function: <code>%(full_name)s</code>. Name: <code>%(url_name)s</code>."
 msgstr "視圖函式：<code>%(full_name)s</code>，名稱：<code>%(url_name)s</code>。"
 
-#: templatetags/jazzmin.py:390
-#, fuzzy, python-brace-format
-msgid "Added {name} “{object}”."
-msgstr "{name} “{object}” 已新增。"
-
 #: templatetags/jazzmin.py:406
 #, python-brace-format
 msgid "Deleted “{object}”."
 msgstr "“{object}” 已刪除。"
-
-#: utils.py:66
-#, python-brace-format
-msgid "Could not reverse url from {instance}"
-msgstr "無法從{instance}中反轉URL"
