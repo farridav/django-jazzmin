@@ -584,6 +584,23 @@ def test_admin_docs_pages_render_inside_jazzmin(admin_client: Client, url_name: 
 
 
 @pytest.mark.django_db
+@pytest.mark.ignore_template_errors  # admindocs views don't set request.current_app, which the user menu defaults
+def test_admin_docs_take_branding_from_the_admin_site(
+    admin_client: Client, custom_jazzmin_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Admin docs, which aren't served by an admin site, fall back to the default site's branding (#404)
+    """
+    monkeypatch.setattr(site, "site_header", "Acme admin")
+    custom_jazzmin_settings.site_header = custom_jazzmin_settings.site_brand = None
+
+    response = admin_client.get(reverse("django-admindocs-docroot"))
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    assert as_tag(soup.select_one(".brand-text")).get_text(strip=True) == "Acme admin"
+
+
+@pytest.mark.django_db
 def test_add_book_save_buttons(admin_client: Client) -> None:
     """
     Saving a new book lands on the changelist with a success message, save and add another returns to the add form,

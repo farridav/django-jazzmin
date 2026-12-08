@@ -3,11 +3,14 @@ from collections.abc import Callable
 
 import django
 import pytest
+from django import forms
+from django.contrib.admin.helpers import ActionForm
 from django.contrib.auth.models import AbstractUser, Permission
 from django.templatetags.static import static
 from django.test import Client
 from django.urls import reverse
 from django.utils import translation
+from django.utils.safestring import mark_safe
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings as DjangoSettings
 from pytest_django.live_server_helper import LiveServer
@@ -26,7 +29,7 @@ from ..test_app.library.factories import (
     LibraryFactory,
     UserFactory,
 )
-from ..test_app.library.loans.admin import BookLoanAdmin, LibraryBooksInline
+from ..test_app.library.loans.admin import BookLoanAdmin, BookLoanInline, LibraryBooksInline
 
 pytestmark = pytest.mark.browser
 
@@ -874,3 +877,105 @@ def test_inline_filter_widgets_fit(visit: Callable[[str], Page], monkeypatch: py
         assert available["x"] + available["width"] <= chosen["x"]
     else:
         assert available["y"] + available["height"] <= chosen["y"]
+
+
+class ExtraActionForm(ActionForm):
+    quantity_days = forms.IntegerField(required=False)
+
+
+def test_action_form_fields_show_their_labels(visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Extra fields on a custom action_form show their labels; only the action select's is visually hidden (#598)
+    """
+    monkeypatch.setattr(BookLoanAdmin, "action_form", ExtraActionForm)
+    BookLoanFactory.create()
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    expect(page.get_by_label("Quantity days").first).to_be_visible()
+    expect(page.get_by_label("Action:").first).to_be_visible()
+    expect(page.locator(".actions label span.visually-hidden").first).to_have_text("Action:")
+
+
+@pytest.mark.parametrize("template", ["admin/edit_inline/stacked.html", "admin/edit_inline/tabular.html"])
+def test_html_tables_in_inlines_get_no_inline_controls(
+    visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch, template: str
+) -> None:
+    """
+    A table inside a read-only field (rich text, say) is left alone by the inline's add and remove controls (#402)
+    """
+    monkeypatch.setattr(
+        BookLoanInline, "notes", lambda self, obj: mark_safe("<table><tr><td>A</td></tr></table>"), raising=False
+    )
+    monkeypatch.setattr(BookLoanInline, "readonly_fields", ("notes",))
+    monkeypatch.setattr(BookLoanInline, "fields", ("imprint", "notes"))
+    monkeypatch.setattr(BookLoanInline, "template", template)
+    loan = BookLoanFactory.create()
+    assert loan.book
+    page = visit(reverse("admin:books_book_change", args=(loan.book.pk,)))
+    page.locator("#jazzy-tabs a", has_text="Book loans").click()
+
+    expect(page.locator(".field-notes table").first).to_be_visible()
+    expect(page.locator(".field-notes table :is(a, button)")).to_have_count(0)
+
+
+def test_date_picker_opens_by_its_field_in_a_tabular_inline(
+    visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    The calendar for a date in a tabular inline opens under its field, not across the page (#385)
+    """
+    monkeypatch.setattr(BookLoanInline, "template", "admin/edit_inline/tabular.html")
+    loan = BookLoanFactory.create()
+    assert loan.book
+    page = visit(reverse("admin:books_book_change", args=(loan.book.pk,)))
+    page.locator("#jazzy-tabs a", has_text="Book loans").click()
+    field = page.locator("#id_bookloan_set-0-due_back")
+    field.click()
+    expect(page.locator(".flatpickr-calendar.open")).to_be_visible()
+
+    # flatpickr slides the calendar in, so wait until it settles below the field
+    page.wait_for_function(
+        """() => {
+            const field = document.querySelector('#id_bookloan_set-0-due_back').getBoundingClientRect();
+            const calendar = document.querySelector('.flatpickr-calendar.open').getBoundingClientRect();
+            const gap = calendar.top - field.bottom;
+            return Math.abs(calendar.left - field.left) < 20 && gap >= 0 && gap < 20;
+        }"""
+    )
+
+
+def test_save_buttons_fit_their_text_at_every_width(visit: Callable[[str], Page], book: Book) -> None:
+    """
+    The change form's save buttons never clip their text as the window narrows (#449)
+    """
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    clipped = {}
+    for width in range(576, 1500, 48):
+        page.set_viewport_size({"width": width, "height": 800})
+        clipped[width] = page.evaluate(
+            "[...document.querySelectorAll('#jazzy-actions :is(.btn, input[type=submit])')]"
+            ".filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map(b => b.value || b.textContent)"
+        )
+
+    assert {width: buttons for width, buttons in clipped.items() if buttons} == {}
+
+
+def test_brand_icons_show_in_the_side_menu(visit: Callable[[str], Page], custom_jazzmin_settings: Settings) -> None:
+    """
+    Font Awesome brand icons work for models and as the default icon (#600)
+    """
+    custom_jazzmin_settings.icons = {"books.book": "fab fa-microsoft"}
+    custom_jazzmin_settings.default_icon_children = "fab fa-github"
+    page = visit(reverse("admin:index"))
+
+    for icon in (
+        ".app-sidebar a[href$='/books/book/'] i.fa-microsoft",
+        ".app-sidebar a[href$='/books/author/'] i.fa-github",
+    ):
+        assert "Brands" in page.locator(icon).evaluate("i => getComputedStyle(i).fontFamily")
+        assert page.locator(icon).evaluate("i => getComputedStyle(i, '::before').content") not in (
+            "none",
+            "normal",
+            '""',
+        )
