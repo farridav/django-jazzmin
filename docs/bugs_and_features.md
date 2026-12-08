@@ -1,5 +1,10 @@
 # Bugs & Features
 
+## Asking questions
+
+For "how do I…" questions, ask in [Discussions](https://github.com/farridav/django-jazzmin/discussions) under Q&A.
+Ideas you'd like to talk through before raising an issue go there too.
+
 ## Reporting bugs
 
 [Raise an issue](https://github.com/farridav/django-jazzmin/issues) with what you expected, what happened, and your
