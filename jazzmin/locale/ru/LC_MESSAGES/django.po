@@ -63,3 +63,7 @@ msgstr "Основная информация"
 #: templates/admin/import_export/export.html
 msgid "Export"
 msgstr "Экспорт"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "Совпадений не найдено"

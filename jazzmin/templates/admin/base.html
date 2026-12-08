@@ -57,7 +57,7 @@
     <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-select2"|add:min_css %}">
     {% endwith %}
 </head>
-<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg sidebar-mini{% else %} no-sidebar{% endif %} bg-body-tertiary {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}">
+<body class="layout-fixed{% if jazzmin_settings.show_sidebar %} sidebar-expand-lg sidebar-mini{% else %} no-sidebar{% endif %} bg-body-tertiary {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %} {{ jazzmin_ui.body_classes }}" data-admin-utc-offset="{% now "Z" %}" data-no-results="{% translate "No results found" %}">
 
     <div class="app-wrapper">
 

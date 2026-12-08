@@ -375,6 +375,61 @@ def test_multi_select_picks_and_saves(visit: Callable[[str], Page], book: Book) 
     assert Shelf.objects.get(name="Fiction").books.get() == book
 
 
+def test_autocomplete_field_searches_and_picks(visit: Callable[[str], Page]) -> None:
+    """
+    An autocomplete_fields search lists its matches, and picking one selects it (#410)
+    """
+    GenreFactory.create(name="Science Fiction")
+    GenreFactory.create(name="Romance")
+    page = visit(reverse("admin:books_book_add"))
+
+    page.locator("#jazzy-tabs a", has_text="Other").click()
+    page.locator(".field-genre .select2-selection").click()
+    page.locator(".select2-search__field").fill("Scien")
+    expect(page.locator(".select2-results__option")).to_have_text(["Science Fiction"])
+    page.locator(".select2-results__option").click()
+
+    expect(page.locator("#id_genre option:checked")).to_have_text("Science Fiction")
+
+
+def test_select_no_results_message_is_translated(visit: Callable[[str], Page]) -> None:
+    """
+    Tom Select's "No results found" follows the page's language, in filters and in form selects (#601)
+    """
+    with translation.override("de"):
+        changelist = reverse("admin:loans_bookloan_changelist")
+        shelf_add = reverse("admin:extras_shelf_add")
+
+    page = visit(changelist)
+    page.click("select[data-name='status'] + .ts-wrapper")
+    page.locator(".ts-dropdown:visible .dropdown-input").fill("zzz")
+    expect(page.locator(".ts-dropdown:visible .no-results")).to_have_text("Keine Übereinstimmungen gefunden")
+
+    page = visit(shelf_add)
+    page.locator("#id_books-ts-control").fill("zzz")
+    expect(page.locator(".ts-dropdown:visible .no-results")).to_have_text("Keine Übereinstimmungen gefunden")
+
+
+def test_list_editable_selects_follow_dark_mode(
+    visit: Callable[[str], Page], page: Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Editable selects in the change list get dark mode's colours, not white on white (#471)
+    """
+    monkeypatch.setattr(BookLoanAdmin, "list_display", ("id", "book", "status"))
+    monkeypatch.setattr(BookLoanAdmin, "list_editable", ("book", "status"))
+    BookLoanFactory.create()
+    page.add_init_script("localStorage.setItem('lte-theme', 'dark')")
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    colours = page.evaluate(
+        "[...document.querySelectorAll('#result_list select')]"
+        ".map(s => [getComputedStyle(s).color, getComputedStyle(s).backgroundColor])"
+    )
+
+    assert colours and all(colour != background != "rgb(255, 255, 255)" for colour, background in colours)
+
+
 def test_colour_mode_switch_applies_to_native_controls(
     visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: Settings
 ) -> None:

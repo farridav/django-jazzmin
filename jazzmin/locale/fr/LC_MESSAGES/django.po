@@ -48,3 +48,7 @@ msgstr "Depuis %(timesince)s"
 
 msgid "General"
 msgstr "Général"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "Aucun résultat trouvé"

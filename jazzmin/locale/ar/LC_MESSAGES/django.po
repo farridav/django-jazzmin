@@ -88,3 +88,7 @@ msgstr "منذ %(timesince)s"
 #: templates/jazzmin/includes/vertical_tabs.html:2
 msgid "General"
 msgstr "عام"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "لم يتم العثور على أي نتائج"

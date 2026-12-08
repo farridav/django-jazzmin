@@ -36,7 +36,7 @@
                 // Keep the search box (inside the dropdown) open even when nothing matches yet
                 shouldOpen: true,
                 plugins: ['dropdown_input'],
-                render: { option: renderOption },
+                render: { ...window.jazzminTomSelectRender, option: renderOption },
             });
         });
     }

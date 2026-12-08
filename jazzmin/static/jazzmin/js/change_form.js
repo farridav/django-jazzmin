@@ -91,7 +91,7 @@
         root.querySelectorAll('select[multiple]').forEach(function (select) {
             if (select.tomselect || select.matches(noTomSelect)) return;
             select.classList.add('form-select');
-            new TomSelect(select, { plugins: ['remove_button'] });
+            new TomSelect(select, { plugins: ['remove_button'], render: window.jazzminTomSelectRender });
         });
     }
 

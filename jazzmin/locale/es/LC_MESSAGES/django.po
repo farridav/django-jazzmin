@@ -48,3 +48,7 @@ msgstr ""
 #| msgid "%(entry.action_time|timesince)s ago"
 msgid "%(timesince)s ago"
 msgstr "Hace %(timesince)s"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "No se encontraron resultados"
