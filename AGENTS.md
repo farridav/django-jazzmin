@@ -13,7 +13,7 @@ These are commitments made publicly to jazzmin's users (see #691 and
 - `wontfix` is only for work that is genuinely out of scope, usually a third-party app where a fix needs heavy changes
   that add weight for everyone who doesn't use it. "Nobody has written a fix" or "it's another project's templates" is
   not a reason on its own. Check what jazzmin's own templates and CSS contribute first.
-- If you can't reproduce something, say what you tried and ask for what's missing. Leave it open.
+- If you can't reproduce something, say what you tried, ask for what's missing and label it `needs-info`. Leave it open.
 - Don't close issues in bulk to cut the count. Each closure needs its own fix link or reason.
 - If someone says their issue was closed without one of these outcomes, reopen it.
 
