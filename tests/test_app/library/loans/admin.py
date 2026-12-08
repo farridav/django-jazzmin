@@ -50,6 +50,20 @@ class BookLoanAdmin(admin.ModelAdmin[BookLoan]):
         return ret
 
 
+class LibraryBooksInline(admin.StackedInline[Book, Library]):
+    """
+    Exercises raw_id_fields, prepopulated_fields and filter_horizontal inside an inline
+    """
+
+    model = Book
+    extra = 1
+    fields = ("title", "isbn", "author", "genre", "published_on", "summary")
+    raw_id_fields = ("author",)
+    prepopulated_fields = {"isbn": ("title",)}
+    filter_horizontal = ("genre",)
+
+
 @admin.register(Library)
 class LibraryAdmin(admin.ModelAdmin[Library]):
     list_display = ("name", "address", "librarian")
+    inlines = (LibraryBooksInline,)
