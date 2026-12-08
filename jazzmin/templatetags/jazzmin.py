@@ -298,34 +298,19 @@ def jazzmin_list_filter(cl: ChangeList, spec: ListFilter) -> str:
     tpl = get_template(spec.template)
     choices = [dict(choice) for choice in spec.choices(cl)]
     field_key = get_filter_id(spec)
-    matched_key = field_key
+    # Only this filter's own parameters, so a filter on "book" ignores "book__author__id__exact" (#479)
+    parameters = set(spec.expected_parameters())
 
     for choice in choices:
         qs = choice.get("query_string")
         if not qs or not isinstance(qs, str):
             continue
 
-        value = ""
-        matches = {}
-        query_parts = urllib.parse.parse_qs(qs[1:])
-        for key in query_parts.keys():
-            if key == field_key:
-                value = query_parts[key][0]
-                matched_key = key
-            elif key.startswith(field_key + "__") or "__" + field_key + "__" in key:
-                value = query_parts[key][0]
-                matched_key = key
-
-            if value:
-                matches[matched_key] = value
-
-        # Iterate matches, use original as actual values, additional for hidden
-        i = 0
-        for key, value in matches.items():
-            if i == 0:
+        for key, values in urllib.parse.parse_qs(qs[1:]).items():
+            if key in parameters:
                 choice["name"] = key
-                choice["value"] = value
-            i += 1
+                choice["value"] = values[0]
+                break
 
     return tpl.render(
         {"field_name": field_key, "title": getattr(spec, "title", None) or "", "choices": choices, "spec": spec}
