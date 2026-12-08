@@ -2,6 +2,16 @@
 window.django = window.django || {};
 django.jQuery = django.jQuery || jQuery;
 
+// Tom Select's only text of its own, in the page's language
+window.jazzminTomSelectRender = {
+    no_results: function () {
+        const message = document.createElement('div');
+        message.className = 'no-results';
+        message.textContent = document.body.dataset.noResults;
+        return message;
+    },
+};
+
 (function($) {
     'use strict';
 

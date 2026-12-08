@@ -53,3 +53,7 @@ msgstr ""
 #, python-format
 msgid "%(timesince)s ago"
 msgstr "преди %(timesince)s"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "Няма намерени съвпадения"

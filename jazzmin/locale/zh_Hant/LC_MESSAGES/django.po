@@ -46,3 +46,7 @@ msgstr "將此信息複製到您的設置文件以保留這些UI更改"
 #| msgid "%(entry.action_time|timesince)s ago"
 msgid "%(timesince)s ago"
 msgstr "%(timesince)s 前"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "沒有找到相符的項目"

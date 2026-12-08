@@ -70,3 +70,7 @@ msgstr "%(timesince)s ezelőtt"
 #: templates/jazzmin/includes/vertical_tabs.html:2
 msgid "General"
 msgstr "Általános"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "Nincs találat"

@@ -49,3 +49,7 @@ msgstr ""
 #| msgid "%(entry.action_time|timesince)s ago"
 msgid "%(timesince)s ago"
 msgstr "%(timesince)s vor"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "Keine Übereinstimmungen gefunden"

@@ -70,3 +70,7 @@ msgstr "%(timesince)s atrás"
 #: jazzmin/templates/jazzmin/includes/vertical_tabs.html:2
 msgid "General"
 msgstr "Geral"
+
+#: templates/admin/base.html
+msgid "No results found"
+msgstr "Nenhum resultado encontrado"
