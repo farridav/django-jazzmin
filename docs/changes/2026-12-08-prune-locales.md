@@ -19,7 +19,7 @@ flowchart LR
 
 | File | Change | Reason |
 | --- | --- | --- |
-| `jazzmin/locale/*/LC_MESSAGES/django.po`, `.mo` | Removed 334 entries across 10 languages | Django's translations win anyway, and dead strings only cost translators time |
+| `jazzmin/locale/*/LC_MESSAGES/django.po`, `.mo` | Removed 212 entries across 10 languages | Django's translations win anyway, and dead strings only cost translators time |
 | `cli.py` | Match on context, compare with the same language, drop obsolete entries | Matching English msgids would drop strings Django hasn't translated for that language |
 | `tests/test_locale.py` | `test_no_strings_django_already_translates` | Translation PRs (e.g. Arabic, #705) brought Django's strings back in |
 | `jazzmin/utils.py` | Log warning no longer wrapped in `gettext` | `.format()` ran inside `gettext()`, so the lookup never matched, and Django doesn't translate logs |
