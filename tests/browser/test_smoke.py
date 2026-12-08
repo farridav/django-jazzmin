@@ -3,16 +3,19 @@ from collections.abc import Callable
 
 import django
 import pytest
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, Permission
 from django.templatetags.static import static
+from django.test import Client
 from django.urls import reverse
 from django.utils import translation
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings as DjangoSettings
+from pytest_django.live_server_helper import LiveServer
 
 from jazzmin.menu import Group, Model
 from jazzmin.settings import Settings
 
+from ..test_app.library.books.admin import BookAdmin
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Ebook, Order, Publisher, Shelf
 from ..test_app.library.factories import (
@@ -226,6 +229,92 @@ def test_list_filter_filters_changelist(visit: Callable[[str], Page]) -> None:
     page.click("#changelist-search button[type='submit']")
 
     expect(page).to_have_url(re.compile(r"status__exact=a"))
+
+
+def pick_filter(page: Page, name: str, value: object) -> None:
+    page.click(f"select[data-name='{name}'] + .ts-wrapper")
+    page.click(f".ts-dropdown:visible .option[data-value='{value}']")
+    page.click("#changelist-search button[type='submit']")
+
+
+def test_related_filters_sharing_a_prefix_keep_their_own_parameters(
+    visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    Filtering on "book__author" leaves the "book" filter alone, so filtering again doesn't repeat the parameter
+    (#479, #298)
+    """
+    monkeypatch.setattr(BookLoanAdmin, "list_filter", ("book", "book__author"))
+    first, second = AuthorFactory.create_batch(2)
+    BookLoanFactory.create(book__author=first)
+    book = BookFactory.create(author=second)
+    BookLoanFactory.create(book=book)
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    pick_filter(page, "book__author", first.pk)
+    expect(page).to_have_url(re.compile(rf"\?book__author__id__exact={first.pk}&q="))
+    pick_filter(page, "book__author", second.pk)
+    expect(page).to_have_url(re.compile(rf"\?book__author__id__exact={second.pk}&q="))
+    pick_filter(page, "book", book.pk)
+
+    expect(page).to_have_url(re.compile(rf"\?book__id__exact={book.pk}&book__author__id__exact={second.pk}&q="))
+    expect(page.locator("#result_list tbody tr")).to_have_count(1)
+
+
+def test_raw_id_field_filters_changelist(visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    A foreign key that's a raw_id_field still works as a list filter (#582)
+    """
+    monkeypatch.setattr(BookAdmin, "list_filter", ("author",))
+    author = AuthorFactory.create()
+    BookFactory.create(author=author)
+    BookFactory.create()
+    page = visit(reverse("admin:books_book_changelist"))
+
+    pick_filter(page, "author", author.pk)
+
+    expect(page).to_have_url(re.compile(rf"author__id__exact={author.pk}"))
+    expect(page.locator("#result_list tbody tr")).to_have_count(1)
+
+
+def test_list_filters_stay_compact(visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Filter selects size to their title rather than their longest option (#346)
+    """
+    monkeypatch.setattr(BookLoanAdmin, "list_filter", ("book", "status", "due_back"))
+    BookLoanFactory.create_batch(3)
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+
+    widths = page.evaluate(
+        "[...document.querySelectorAll('select.search-filter + .ts-wrapper')].map(w => w.offsetWidth)"
+    )
+
+    assert len(widths) == 3 and max(widths) < 200
+
+
+def test_list_editable_foreign_key_fills_its_cell_without_add_permission(
+    visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch, admin_page: Page, live_server: LiveServer
+) -> None:
+    """
+    An editable foreign key column leaves no gap for the add/change icons a user can't see (#368)
+    """
+    monkeypatch.setattr(BookLoanAdmin, "list_display", ("id", "book", "status"))
+    monkeypatch.setattr(BookLoanAdmin, "list_editable", ("book", "status"))
+    BookLoanFactory.create()
+    user = UserFactory.create(is_staff=True)
+    user.user_permissions.set(Permission.objects.filter(codename__in=["view_bookloan", "change_bookloan"]))
+    client = Client()
+    client.force_login(user)
+    admin_page.context.clear_cookies()
+    admin_page.context.add_cookies(
+        [{"name": "sessionid", "value": client.cookies["sessionid"].value, "url": live_server.url}]
+    )
+    page = visit(reverse("admin:loans_bookloan_changelist"))
+    cell = page.locator("#result_list td.field-book")
+
+    expect(cell.locator(".related-widget-wrapper-link")).to_have_count(0)
+    select_width = cell.locator("select").evaluate("el => el.offsetWidth")
+    assert select_width >= cell.evaluate("el => el.clientWidth") * 0.8
 
 
 @pytest.mark.ignore_template_errors  # rangefilter reads request.csp_nonce
