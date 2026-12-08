@@ -24,7 +24,7 @@ Then add `"jazzmin"` to `INSTALLED_APPS` above `django.contrib.admin`. See the [
 
 ## Documentation
 
-See [Documentation](https://django-jazzmin.readthedocs.io) or the [Test App settings](https://github.com/farridav/django-jazzmin/blob/main/tests/test_app/library/settings.py)
+See [Documentation](https://django-jazzmin.readthedocs.io) or the [Test App settings](https://github.com/farridav/django-jazzmin/blob/main/tests/test_app/library/settings.py#L161)
 
 ## Demo
 
@@ -62,25 +62,17 @@ Every page in light and dark, at desktop, tablet and phone sizes, is in the [scr
 
 ## Project status
 
-This project is being actively maintained, and we are looking for contributors to help
-maintain and improve it. Please get in touch if you would like to help.
+Actively maintained. The quickest way to get something fixed is to
+[raise an issue](https://github.com/farridav/django-jazzmin/issues): we reproduce it in the test app, then fix,
+review and test it as we go. See [how we handle issues](https://django-jazzmin.readthedocs.io/bugs_and_features/#how-we-handle-issues).
 
-Help needed with:
-
-- Triaging issues
-- Frontend fixes and UI improvements
-- Testing
-- Documentation
-
-Pull requests are welcome. Reviews can be slow, as I'm busy with other projects, but I'm working through them.
+Pull requests are welcome too, but issues generally move faster. For "how do I…" questions, use
+[Discussions](https://github.com/farridav/django-jazzmin/discussions).
 
 ## Thanks
 
 This was initially a Fork of <https://github.com/wuyue92tree/django-adminlte-ui> that we refactored so much we thought it
-deserved its own package, big thanks to @wuyue92tree for all of his initial hard work, we are still patching into that
-project were possible, but this project has taken a different direction.
-
-The javascript modal implementation uses some code from [django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface/blob/main/admin_interface/static/admin/js/popup_response.js), so thanks to @fabiocaccamo for original work
+deserved its own package, big thanks to @wuyue92tree for all of his initial hard work.
 
 - Based on AdminLTE 4: <https://adminlte.io/>
 - Using Bootstrap 5: <https://getbootstrap.com/>

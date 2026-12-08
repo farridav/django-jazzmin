@@ -1,2 +1,2 @@
 theme: jekyll-theme-slate
-exclude: [changes, css]
+exclude: [changes, css, js]

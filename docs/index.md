@@ -52,8 +52,7 @@ uv run python tests/test_app/manage.py reset  # in a second terminal, to add dem
 ## Thanks
 
 This was initially a Fork of <https://github.com/wuyue92tree/django-adminlte-ui> that we refactored so much we thought it
-deserved its own package, big thanks to @wuyue92tree for all of his initial hard work, we are still patching into that
-project where possible, but this project is taking a slightly different direction.
+deserved its own package, big thanks to @wuyue92tree for all of his initial hard work.
 
 - Based on AdminLTE 4: <https://adminlte.io/>
 - Using Bootstrap 5: <https://getbootstrap.com/>

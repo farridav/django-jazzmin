@@ -97,7 +97,7 @@ class Settings:
     side_menu: MenuSetting | None = None
     # Whether to display the side menu
     show_sidebar: bool = True
-    # Whether to aut expand the menu
+    # Whether to auto expand the menu
     navigation_expanded: bool = True
     # Hide these apps when generating side menu e.g (auth)
     hide_apps: str | list[str] = field(default_factory=list)
@@ -133,7 +133,7 @@ class Settings:
     custom_js: str | None = None
     # Whether to link font from fonts.googleapis.com (use custom_css to supply font otherwise)
     use_google_fonts_cdn: bool = False
-    # Whether to show the UI customizer on the sidebar
+    # Whether to show the UI customiser icon in the top navbar
     show_ui_builder: bool = False
     # Whether to show the theme chooser dropdown in the top navbar, which also lets visitors pick a change form layout
     show_theme_chooser: bool = False

@@ -22,3 +22,6 @@ exclude_docs: |
 
 extra_css:
   - css/extra.css
+
+extra_javascript:
+  - js/lightbox.js

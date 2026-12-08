@@ -67,6 +67,9 @@ page per device. A maintainer uploads them.
 
 ## Contribution guidelines
 
+Pull requests are welcome, but if you've found a bug, [raising an issue](./bugs_and_features.md#reporting-bugs) is
+usually quicker: we reproduce, fix and test it as we go. For a pull request:
+
 - Fork the project
 - Make a pull request against this repository's `main` branch
 - Link the issue it fixes; see [how we handle issues](./bugs_and_features.md#how-we-handle-issues)
