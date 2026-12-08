@@ -371,7 +371,7 @@ def test_sections_with_errors_are_flagged(
     flagged = [
         el.get_text(strip=True) for el in page.select(":is(#jazzy-tabs, #jazzy-collapsible) :has(> .text-bg-danger)")
     ]
-    assert flagged == ["otherPlease correct the errors below."], flagged
+    assert flagged == ["otherPlease correct the error below."], flagged
 
 
 @pytest.mark.django_db
@@ -516,7 +516,7 @@ def test_user_add_form_creates_user(admin_client: Client) -> None:
     assert response.status_code == 200
     assert "admin/auth/user/add_form.html" in templates_used(response)
     assert as_tag(soup.find(id="jazzy-sidebar"))
-    assert "First, enter a username and password" in as_tag(soup.find(id="user_form")).text
+    assert "After you’ve created a user" in as_tag(soup.find(id="user_form")).text
 
     response = admin_client.post(
         url, data={"username": "newreader", "password1": "PickleRick123!!", "password2": "PickleRick123!!"}

@@ -9,6 +9,7 @@ import pprint
 import urllib.parse
 from typing import TypedDict
 
+import django
 from django.conf import settings
 from django.contrib.admin import ListFilter, ModelAdmin
 from django.contrib.admin.helpers import AdminForm, Fieldset, InlineAdminFormSet
@@ -157,6 +158,14 @@ def get_user_menu(context: Context, user: AbstractUser, admin_site: str = "admin
     options = get_settings()
     request = context.get("request")
     return render_menu(resolve_menu(options.usermenu_links, request), user, request, options, admin_site=admin_site)
+
+
+@register.simple_tag
+def action_button_label() -> str:
+    """
+    Django 6.0 renamed the actions button from "Go" to "Run"; use the one the installed Django translates
+    """
+    return gettext("Run") if django.VERSION >= (6, 0) else gettext("Go")
 
 
 @register.simple_tag
@@ -359,13 +368,13 @@ def get_sections(
 
 
 @register.filter
-def has_errors(section: Fieldset | InlineAdminFormSet) -> bool:
+def has_errors(section: Fieldset | InlineAdminFormSet) -> int:
     """
-    Whether a change form section (a fieldset or an inline) has validation errors, so its tab can say so
+    How many validation errors a change form section (a fieldset or an inline) has, so its tab can say so
     """
     if isinstance(section, InlineAdminFormSet):
-        return bool(section.formset.total_error_count())
-    return any(name in section.form.errors for name in flatten(getattr(section, "fields")))
+        return int(section.formset.total_error_count())
+    return sum(name in section.form.errors for name in flatten(getattr(section, "fields")))
 
 
 @register.filter
@@ -552,7 +561,7 @@ def action_message_to_list(action: LogEntry) -> list[ActionMessage]:  # noqa: C9
 
                 elif "deleted" in sub_message:
                     sub_message["deleted"]["name"] = gettext(sub_message["deleted"]["name"])
-                    messages.append(deleted(gettext("Deleted “{object}”.").format(**sub_message["deleted"])))
+                    messages.append(deleted(gettext("Deleted {name} “{object}”.").format(**sub_message["deleted"])))
         except (ValueError, RecursionError, KeyError, TypeError, AttributeError):
             # Custom log_change() code can write any JSON; show what doesn't fit Django's shape as raw text
             return [changed(action.change_message)]

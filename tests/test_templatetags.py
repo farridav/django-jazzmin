@@ -39,7 +39,7 @@ def test_action_message_to_list(admin_user: User) -> None:
     assert jazzmin.action_message_to_list(log_entry) == [
         {"msg": "Changed Owner, Text, Pub date and Active.", "icon": "edit", "colour": "primary"},
         {"msg": "Added choice “More random choices”.", "icon": "plus", "colour": "success"},
-        {"msg": "Deleted “Person serious choose tea”.", "icon": "trash", "colour": "danger"},
+        {"msg": "Deleted choice “Person serious choose tea”.", "icon": "trash", "colour": "danger"},
     ]
 
 
@@ -166,3 +166,14 @@ def test_action_message_to_list_is_empty_when_nothing_changed(admin_user: User) 
     log_entry = LogEntry.objects.create(user=admin_user, action_flag=CHANGE, change_message="[]")
 
     assert jazzmin.action_message_to_list(log_entry) == []
+
+
+@pytest.mark.parametrize("version, label", [((5, 2), "Go"), ((6, 0), "Run")])
+def test_action_button_label_follows_django(
+    monkeypatch: pytest.MonkeyPatch, version: tuple[int, int], label: str
+) -> None:
+    """
+    The actions button uses the installed Django's own wording, so Django's translation applies
+    """
+    monkeypatch.setattr("django.VERSION", version)
+    assert jazzmin.action_button_label() == label
