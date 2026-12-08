@@ -26,7 +26,7 @@ from django.template import Context, Library
 from django.template.defaultfilters import capfirst
 from django.template.loader import get_template
 from django.templatetags.static import static
-from django.utils import formats
+from django.utils import formats, translation
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 from django.utils.text import get_text_list, slugify
@@ -574,3 +574,12 @@ def style_bold_first_word(message: str) -> str:
 @register.filter
 def unicode_slugify(message: str) -> str:
     return str(slugify(message, allow_unicode=True))
+
+
+@register.filter
+def section_slug(section: Fieldset | InlineAdminFormSet) -> str:
+    """
+    The id for a change form section, from its untranslated name, so links to a tab work in every language (#361)
+    """
+    with translation.override(None):
+        return unicode_slugify(str(getattr(section, "name", None) or "General"))

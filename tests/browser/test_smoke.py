@@ -11,6 +11,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import translation
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext_lazy
 from playwright.sync_api import Page, expect
 from pytest_django.fixtures import Settings as DjangoSettings
 from pytest_django.live_server_helper import LiveServer
@@ -608,6 +609,33 @@ def test_changeform_opens_unicode_section_from_url_hash(
 
     expect(page.locator("#id_isbn")).to_be_visible()
     expect(page.locator("#id_title")).to_be_hidden()
+
+
+@pytest.mark.parametrize("changeform_format", ["horizontal_tabs", "vertical_tabs", "collapsible"])
+def test_changeform_section_links_work_in_every_language(
+    visit: Callable[[str], Page],
+    book: Book,
+    custom_jazzmin_settings: Settings,
+    changeform_format: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Section ids come from the untranslated fieldset name, so a link copied in English opens that section in German
+    (#361)
+    """
+    custom_jazzmin_settings.changeform_format = changeform_format
+    monkeypatch.setattr(
+        BookAdmin,
+        "fieldsets",
+        ((gettext_lazy("Personal info"), {"fields": ("title",)}), (gettext_lazy("Permissions"), {"fields": ("isbn",)})),
+    )
+    with translation.override("de"):
+        url = reverse("admin:books_book_change", args=(book.pk,))
+    page = visit(url + "#permissions-tab")
+
+    expect(page.locator("#id_isbn")).to_be_visible()
+    expect(page.locator("#id_title")).to_be_hidden()
+    expect(page.get_by_text("Berechtigungen").first).to_be_visible()
 
 
 @pytest.mark.ignore_template_errors
