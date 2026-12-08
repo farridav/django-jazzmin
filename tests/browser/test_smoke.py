@@ -15,8 +15,15 @@ from jazzmin.settings import Settings
 
 from ..test_app.library.books.models import Book
 from ..test_app.library.extras.models import Ebook, Order, Publisher, Shelf
-from ..test_app.library.factories import AuthorFactory, BookFactory, BookLoanFactory, GenreFactory, UserFactory
-from ..test_app.library.loans.admin import BookLoanAdmin
+from ..test_app.library.factories import (
+    AuthorFactory,
+    BookFactory,
+    BookLoanFactory,
+    GenreFactory,
+    LibraryFactory,
+    UserFactory,
+)
+from ..test_app.library.loans.admin import BookLoanAdmin, LibraryBooksInline
 
 pytestmark = pytest.mark.browser
 
@@ -641,3 +648,85 @@ def test_autocomplete_field_selects_and_saves(visit: Callable[[str], Page], book
 
     expect(page.locator(".alert-success")).to_be_visible()
     assert book.genre.filter(pk=genre.pk).exists()
+
+
+def test_inline_extra_form_saves(visit: Callable[[str], Page]) -> None:
+    """
+    An inline's extra form is counted by the formset and saves (#590), with raw_id, prepopulated and
+    filter_horizontal fields filled in that new form (#296, #123, #305)
+    """
+    library = LibraryFactory.create()
+    genre = GenreFactory.create()
+    author = AuthorFactory.create()
+    page = visit(reverse("admin:loans_library_change", args=(library.pk,)))
+    page.locator("#jazzy-tabs a", has_text="Books").click()
+    form = page.locator("#books-0")
+
+    expect(page.locator("#id_books-TOTAL_FORMS")).to_have_value("1")
+    form.locator("#id_books-0-title").press_sequentially("A Tale of Two Cities")
+    expect(form.locator("#id_books-0-isbn")).to_have_value("a-tale-of-two")
+    form.locator("#id_books-0-published_on").fill("2020-01-01")
+    form.locator("#id_books-0-summary").fill("It was the best of times")
+    form.locator(f"#id_books-0-genre_from option[value='{genre.pk}']").dblclick()
+    form.locator("#id_books-0-author").fill(str(author.pk))
+    page.locator("input[name=_save]").click()
+
+    expect(page.locator(".alert-success")).to_be_visible()
+    assert library.books.get().genre.get() == genre
+
+
+def test_inline_added_row_prepopulates(visit: Callable[[str], Page]) -> None:
+    """
+    prepopulated_fields work in inline forms added with "Add another" (#123)
+    """
+    library = LibraryFactory.create()
+    page = visit(reverse("admin:loans_library_change", args=(library.pk,)))
+
+    page.locator("#jazzy-tabs a", has_text="Books").click()
+    page.locator("#books-group .add-row a").click()
+    page.locator("#id_books-1-title").press_sequentially("Bleak House")
+
+    expect(page.locator("#id_books-1-isbn")).to_have_value("bleak-house")
+
+
+def test_related_modal_lookup_fills_raw_id_in_added_inline_row(
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
+) -> None:
+    """
+    The raw_id lookup in an inline form added with "Add another" fills that form's field (#296)
+    """
+    custom_jazzmin_settings.related_modal_active = True
+    library = LibraryFactory.create()
+    author = AuthorFactory.create()
+    page = visit(reverse("admin:loans_library_change", args=(library.pk,)))
+
+    page.locator("#jazzy-tabs a", has_text="Books").click()
+    page.locator("#books-group .add-row a").click()
+    page.click("#lookup_id_books-1-author")
+    page.wait_for_function("document.querySelector('.modal.show iframe')?.contentWindow.opener === window")
+    page.frame_locator(".modal.show iframe").locator(f"a[data-popup-opener='{author.pk}']").click()
+
+    expect(page.locator(".modal.show")).to_have_count(0)
+    expect(page.locator("#id_books-1-author")).to_have_value(str(author.pk))
+
+
+@pytest.mark.parametrize("widget", ["filter_horizontal", "filter_vertical"])
+def test_inline_filter_widgets_fit(visit: Callable[[str], Page], monkeypatch: pytest.MonkeyPatch, widget: str) -> None:
+    """
+    filter_horizontal puts its boxes side by side and filter_vertical stacks them, inside the inline (#305, #122)
+    """
+    monkeypatch.setattr(LibraryBooksInline, "filter_horizontal", ())
+    monkeypatch.setattr(LibraryBooksInline, widget, ("genre",))
+    library = LibraryFactory.create()
+    page = visit(reverse("admin:loans_library_change", args=(library.pk,)))
+    page.locator("#jazzy-tabs a", has_text="Books").click()
+
+    form = page.locator("#books-0").bounding_box()
+    available = page.locator("#books-0 .selector-available").bounding_box()
+    chosen = page.locator("#books-0 .selector-chosen").bounding_box()
+    assert form and available and chosen
+    assert form["x"] <= available["x"] and chosen["x"] + chosen["width"] <= form["x"] + form["width"]
+    if widget == "filter_horizontal":
+        assert available["x"] + available["width"] <= chosen["x"]
+    else:
+        assert available["y"] + available["height"] <= chosen["y"]
