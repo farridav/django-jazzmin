@@ -21,7 +21,8 @@ Every issue ends up one of three ways:
 - **Won't fix** (`wontfix`). Closed as not planned, with the reason written on the issue.
 
 We reproduce issues ourselves in the test app against `main`, rather than asking you to re-test. If we can't reproduce
-something, we'll say what we tried and ask for whatever's missing.
+something, we'll say what we tried and ask for whatever's missing. Those issues are labelled `needs-info` and stay open
+until we can reproduce them.
 
 `wontfix` is for things that are genuinely out of scope. Mostly that means a fix for a third-party package that would
 need heavy changes and add weight for everyone who doesn't use it (see [third-party apps](./third_party_apps.md)). "Nobody has written a fix
