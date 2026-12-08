@@ -4,7 +4,7 @@
 <div class="actions d-flex flex-wrap align-items-center gap-2">
     {% block actions %}
         {% block actions-form %}
-            {% for field in action_form %}{% if not field.is_hidden %}<label for="{{ field.id_for_label }}" class="visually-hidden">{{ field.label }}</label>{% endif %}{{ field }}{% endfor %}
+            {% for field in action_form %}{% if field.label %}<label>{% if field.name == "action" %}<span class="visually-hidden">{{ field.label }}</span>{% else %}{{ field.label }}{% endif %} {{ field }}</label>{% else %}{{ field }}{% endif %}{% endfor %}
         {% endblock %}
         {% block actions-submit %}
             <button type="submit" class="btn {{ jazzmin_ui.button_classes.primary }}" name="index" value="{{ action_index|default:0 }}">
