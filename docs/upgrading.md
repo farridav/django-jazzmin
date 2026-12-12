@@ -3,7 +3,7 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
-## Unreleased
+## 4.2
 
 - **List filters sit beside the search form, not inside it.** Some apps' filters bring their own `<form>` (django-admin-rangefilter's do), which broke search when nested in ours. Jazzmin's filter selects now join the search with `form="changelist-search"`. If you override `admin/search_form.html` or its `filters` block, or render your own filter template, give any field that should submit with the search the same attribute.
 
