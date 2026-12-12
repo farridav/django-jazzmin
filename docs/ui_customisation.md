@@ -16,6 +16,7 @@ the page with:
 - **Navbar, sidebar and footer**: a background each, and a colour scheme (Automatic, Light or Dark).
 - **Default colour scheme**, **corners** and **font**.
 - **Layout** and **small text** switches, and solid or outline **buttons**.
+- **Messages as toasts**, and the corner they sit in. This one shows from the next message.
 - **Bootswatch theme**, which swaps Bootstrap's whole look.
 
 Changes show straight away, without leaving the page, and the page is drawn by the same code your settings will use.
@@ -59,6 +60,8 @@ JAZZMIN_UI_TWEAKS = UITweaks(
     navbar_small_text=True,  # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
     no_navbar_border=True,
     actions_sticky_top=True,  # keep the change form's save buttons in view
+    message_toasts=True,  # show messages as toasts in a corner of the screen: see "Messages as toasts" below
+    message_toasts_position="bottom-end",  # or "bottom-start", "top-end" or "top-start"
     button_classes={  # solid (btn-x) or outline (btn-outline-x), per button type
         "primary": "btn-primary",
         "secondary": "btn-secondary",
@@ -89,6 +92,38 @@ equivalent. They're ignored, with a logged warning.
 
 Tweaks written for AdminLTE 3 (`accent`, `navbar-dark navbar-primary`, `sidebar-dark-teal`, `brand_colour`) still
 work for now; see [Upgrading](upgrading.md).
+
+## Messages as toasts
+
+Django's messages ("The book was changed successfully") show as alerts above the content. Turn on `message_toasts` to
+show them as [Bootstrap toasts](https://getbootstrap.com/docs/5.3/components/toasts/) in a corner of the screen instead:
+
+```python
+from jazzmin.settings import UITweaks
+
+JAZZMIN_UI_TWEAKS = UITweaks(
+    message_toasts=True,
+    message_toasts_position="bottom-end",  # the default
+)
+```
+
+- Success and info toasts go after five seconds, pausing while you hover or focus them. Warnings and errors stay until
+  they're closed.
+- On a touch screen, swipe a toast sideways to dismiss it.
+- Form validation errors stay next to the form.
+
+`message_toasts_position` picks the corner:
+
+| Position | Left-to-right languages | Right-to-left languages |
+|---|---|---|
+| `bottom-end` | Bottom right | Bottom left |
+| `bottom-start` | Bottom left | Bottom right |
+| `top-end` | Top right | Top left |
+| `top-start` | Top left | Top right |
+
+The change form's save buttons sit at the top end, so toasts there cover them until they go.
+
+If you override the `messages` block in `admin/base.html`, your own markup is used and these tweaks do nothing.
 
 ## Themes
 
