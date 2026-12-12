@@ -218,6 +218,11 @@ class UITweaks:
     footer_fixed: bool = False
     # Keep the change form's save buttons in view as you scroll
     actions_sticky_top: bool = False
+    # Show messages as toasts in a corner of the screen, rather than alerts above the content
+    message_toasts: bool = False
+    # Corner for the toasts: "bottom-end", "bottom-start", "top-end" or "top-start". End is right, or left in
+    # right-to-left languages
+    message_toasts_position: str = "bottom-end"
     # Sidebar background and data-bs-theme, as for the navbar
     sidebar: str = "bg-body-secondary"
     sidebar_theme: str = "dark"
@@ -290,6 +295,8 @@ class TemplateUITweaks(TypedDict):
     sidebar_theme: str
     body_classes: str
     actions_classes: str
+    # Empty when messages are alerts
+    toast_classes: str
     sidebar_list_classes: str
     brand_classes: str
     footer_classes: str
@@ -477,6 +484,9 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
         "sidebar_theme": _region_theme(raw.sidebar, raw.sidebar_theme),
         "body_classes": classes("body_small_text", "compact_mode", "navbar_fixed", "footer_fixed") + theme_body_classes,
         "actions_classes": classes("actions_sticky_top"),
+        "toast_classes": TOAST_POSITIONS.get(raw.message_toasts_position, TOAST_POSITIONS["bottom-end"])
+        if raw.message_toasts
+        else "",
         "sidebar_list_classes": classes(
             "sidebar_nav_small_text",
             "sidebar_nav_child_indent",
@@ -574,12 +584,21 @@ PRESETS = [
 
 THEME_MODES = ("light", "dark", "auto")
 
+# Bootstrap's classes for each corner. Its RTL stylesheets swap start and end
+TOAST_POSITIONS = {
+    "bottom-end": "bottom-0 end-0",
+    "bottom-start": "bottom-0 start-0",
+    "top-end": "top-0 end-0",
+    "top-start": "top-0 start-0",
+}
+
 BOOLEAN_TWEAKS = {key for key, value in dataclasses.asdict(UITweaks()).items() if isinstance(value, bool)}
 
 # Every value the UI builder can offer, so its cookie can be checked against them
 UI_BUILDER_CHOICES: dict[str, set[str | bool]] = {
     "theme": set(THEMES),
     "default_theme_mode": set(THEME_MODES),
+    "message_toasts_position": set(TOAST_POSITIONS),
     "primary": set(COLOURS),
     **{
         region: {"", *SURFACES, *(f"{kind}-{c}" for kind in ("text-bg", "bg-gradient") for c in COLOURS)}

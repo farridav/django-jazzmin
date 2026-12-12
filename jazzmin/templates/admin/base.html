@@ -324,6 +324,21 @@
             <div class="app-content">
                 <div class="container-fluid">
                     {% block messages %}
+                        {% if jazzmin_ui.toast_classes %}
+                            <div class="toast-container position-fixed {{ jazzmin_ui.toast_classes }} p-3 mh-100 overflow-x-hidden overflow-y-auto" id="jazzy-toasts">
+                                {% for message in messages %}
+                                    {% if message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+                                        {% include "jazzmin/includes/toast.html" with colour="success" icon="fa-check" %}
+                                    {% elif message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+                                        {% include "jazzmin/includes/toast.html" with colour="danger" icon="fa-ban" stays=True %}
+                                    {% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}
+                                        {% include "jazzmin/includes/toast.html" with colour="warning" icon="fa-exclamation-triangle" stays=True %}
+                                    {% elif message.level == DEFAULT_MESSAGE_LEVELS.INFO %}
+                                        {% include "jazzmin/includes/toast.html" with colour="info" icon="fa-info" %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% else %}
                         {% for message in messages %}
                             {% if message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
                                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -347,6 +362,7 @@
                                 </div>
                             {% endif %}
                         {% endfor %}
+                        {% endif %}
                     {% endblock messages %}
                     <div class="row">
                         {% block content %} {% endblock %}
