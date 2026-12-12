@@ -498,19 +498,81 @@ def test_ui_builder_previews_and_prints_tweaks(visit: Callable[[str], Page], cus
     page = visit(reverse("admin:index"))
 
     page.click("#jazzy-navbar [aria-controls='jazzy-ui-builder']")
-    with page.expect_navigation():
-        page.click("#jazzy-ui-builder [data-tweak='navbar'][data-value='navbar-navy']")
+    page.click("#jazzy-ui-builder [data-tweak='navbar'][data-value='text-bg-orange']")
 
-    expect(page.locator("#jazzy-navbar")).to_have_class(re.compile(r"\bbg-navy\b"))
+    expect(page.locator("#jazzy-navbar")).to_have_class(re.compile(r"\btext-bg-orange\b"))
     expect(page.locator("#jazzy-navbar")).to_have_attribute("data-bs-theme", "dark")
+    # Links take text-bg-*'s readable white, not the navbar's translucent one
+    expect(page.locator("#jazzy-navbar .nav-link").first).to_have_css("color", "rgb(255, 255, 255)")
     expect(page.locator("#jazzy-ui-builder")).to_be_visible()
     page.click("#jazzy-ui-builder [data-bs-target='#codeBox']")
-    expect(page.locator("#codeBox code")).to_contain_text("'navbar': 'navbar-navy'")
+    expect(page.locator("#codeBox code")).to_contain_text("'navbar': 'text-bg-orange'")
 
     page.click("#codeBox [data-bs-dismiss='modal']")
     with page.expect_navigation():
         page.click("#jazzy-ui-reset")
-    expect(page.locator("#jazzy-navbar")).not_to_have_class(re.compile(r"\bbg-navy\b"))
+    expect(page.locator("#jazzy-navbar")).not_to_have_class(re.compile(r"\btext-bg-orange\b"))
+
+
+LIVE_PREVIEW_JS = """() => Object.fromEntries(
+    ["html", "body", "#jazzy-navbar", "#jazzy-sidebar", ".app-footer", "#navigation", ".sidebar-brand"].map((s) => {
+        const el = document.querySelector(s)
+        const tweaks = [...el.classList].filter((c) => !["app-loaded", "sidebar-open", "sidebar-collapse"].includes(c))
+        // <html>'s data-bs-theme is the colour mode's, not a tweak
+        const attrs = ["data-lte-primary", "data-jazzmin-brand", "data-jazzmin-radius", "data-jazzmin-font"]
+        if (s !== "html") attrs.push("data-bs-theme")
+        return [s, [tweaks.sort().join(" "), ...attrs.map((a) => el.getAttribute(a))]]
+    })
+)"""
+
+
+def test_ui_builder_previews_without_reloading_and_matches_a_reload(
+    visit: Callable[[str], Page], page: Page, custom_jazzmin_settings: Settings, settings: DjangoSettings
+) -> None:
+    """
+    Under a strict CSP too: the brand colour goes on through CSSOM, and the preview is a same-origin fetch
+    """
+    settings.SECURE_CSP = STRICT_CSP
+    custom_jazzmin_settings.show_ui_builder = True
+    # AdminLTE injects a <style> element when reduced motion is asked for, which only 'unsafe-inline' allows
+    page.emulate_media(reduced_motion="no-preference")
+    page = visit(reverse("admin:books_book_add"))
+    page.fill("#id_title", "Unsaved")
+    page.click("#jazzy-navbar [aria-controls='jazzy-ui-builder']")
+
+    page.click("#jazzy-ui-builder [data-preset='Navy & sky']")
+    expect(page.locator("#jazzy-sidebar")).to_have_class(re.compile(r"\btext-bg-navy\b"))
+    page.locator("#jazzy-ui-builder input[type='color']").fill("#7a1fa2")
+    expect(page.locator("html")).to_have_attribute("data-jazzmin-brand", "#7a1fa2")
+    page.select_option("#jazzy-ui-radius", "none")
+    expect(page.locator("html")).to_have_attribute("data-jazzmin-radius", "none")
+    page.click("#jazzy-ui-builder [data-tweak='footer'][data-value='text-bg-slate']")
+    expect(page.locator(".app-footer")).to_have_attribute("data-bs-theme", "dark")
+
+    # Previewed in place: the form keeps its input, and the brand colour reaches Bootstrap's primary
+    expect(page.locator("#id_title")).to_have_value("Unsaved")
+    assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bs-primary')") == "#7a1fa2"
+    expect(page.locator("#codeBox code")).to_contain_text("'primary': '#7a1fa2'")
+    live = page.evaluate(LIVE_PREVIEW_JS)
+
+    page.reload()
+    expect(page.locator("body")).to_have_class(re.compile(r"\bapp-loaded\b"))
+    assert page.evaluate(LIVE_PREVIEW_JS) == live
+
+
+def test_ui_builder_theme_beats_the_theme_choosers_saved_one(
+    visit: Callable[[str], Page], custom_jazzmin_settings: Settings
+) -> None:
+    custom_jazzmin_settings.show_ui_builder = True
+    custom_jazzmin_settings.show_theme_chooser = True
+    page = visit(reverse("admin:index"))
+    page.evaluate("localStorage.setItem('jazzmin-theme', 'flatly')")
+
+    page.click("#jazzy-navbar [aria-controls='jazzy-ui-builder']")
+    with page.expect_navigation():
+        page.select_option("#jazzy-ui-theme", "lux")
+
+    expect(page.locator("#jazzmin-theme")).to_have_attribute("href", re.compile(r"bootswatch/lux/"))
 
 
 def test_ui_builder_stays_out_of_popups(
@@ -542,6 +604,7 @@ def test_theme_chooser_switches_and_remembers_theme(
     expect(page.locator("#jazzmin-theme")).to_have_attribute(
         "href", re.compile(r"bootswatch/flatly/bootstrap\.min\.css")
     )
+    expect(page.locator("body")).to_have_class(re.compile(r"\btheme-flatly\b"))
 
 
 def test_choosing_a_dark_theme_switches_to_dark_mode(

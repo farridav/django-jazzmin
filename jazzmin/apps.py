@@ -7,7 +7,7 @@ from django.core import checks
 from django.urls import NoReverseMatch, reverse
 
 from jazzmin.menu import App, Group, Link, MenuEntry, Model, resolve_menu
-from jazzmin.settings import CHANGEFORM_TEMPLATES, MenuSetting, Settings, UITweaks, get_settings
+from jazzmin.settings import CHANGEFORM_TEMPLATES, MenuSetting, Settings, UITweaks, get_settings, legacy_ui_tweaks
 from jazzmin.utils import get_model_meta
 
 __all__ = ["JazzminConfig"]
@@ -111,6 +111,22 @@ def check_changeform_formats(app_configs: Sequence[AppConfig] | None, **kwargs: 
     ]
 
 
+def check_legacy_ui_tweaks(app_configs: Sequence[AppConfig] | None, **kwargs: object) -> list[checks.Warning]:
+    """
+    AdminLTE 3 UI tweaks still work, translated on every request, but the UI builder prints their AdminLTE 4 form
+    """
+    legacy = legacy_ui_tweaks()
+    if not legacy:
+        return []
+    return [
+        checks.Warning(
+            f"JAZZMIN_UI_TWEAKS uses AdminLTE 3 tweaks ({', '.join(legacy)}), which are translated for now.",
+            hint="Turn on show_ui_builder and copy its 'Show code' into your settings. See the upgrading docs.",
+            id="jazzmin.W005",
+        )
+    ]
+
+
 class JazzminConfig(AppConfig):
     name = "jazzmin"
     label = "jazzmin"
@@ -121,3 +137,4 @@ class JazzminConfig(AppConfig):
         checks.register(check_unknown_settings)
         checks.register(check_menus)
         checks.register(check_changeform_formats)
+        checks.register(check_legacy_ui_tweaks)

@@ -589,53 +589,78 @@ select:not(.form-select):not([multiple])[aria-invalid="true"] {
     border-radius: var(--bs-border-radius);
 }
 
-.jazzy-swatches button.active {
+.jazzy-swatches button.active,
+.jazzy-preset.active {
     outline: 2px solid var(--bs-emphasis-color);
     outline-offset: 2px;
 }
 
+.jazzy-swatches .form-control-color {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.125rem;
+}
+
+/* A preset's sidebar and navbar colours */
+.jazzy-preset span {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.875rem;
+    margin-inline-end: 0.125rem;
+    vertical-align: -0.125rem;
+    border: 1px solid var(--bs-border-color);
+}
+
+.jazzy-preset span + span {
+    margin-inline-end: 0.375rem;
+}
+
 /* ============================================================================
-   SIDEBAR ACTIVE ITEM - colour chosen by the "sidebar" UI tweak
+   COLOURED HEADER AND SIDEBAR - text-bg-<colour> from the navbar and sidebar UI tweaks
    ========================================================================== */
-#jazzy-sidebar[class*="sidebar-active-"] {
-    --lte-sidebar-menu-active-color: #fff;
+/* text-bg-* picks a readable text colour, but navbar links and the sidebar menu use their own translucent ones */
+.app-header[class*="text-bg-"],
+.app-header[class*="bg-gradient-"] {
+    --bs-navbar-color: currentColor;
+    --bs-navbar-hover-color: currentColor;
+    --bs-navbar-active-color: currentColor;
+    --bs-navbar-brand-color: currentColor;
 }
 
-#jazzy-sidebar.sidebar-active-white,
-#jazzy-sidebar.sidebar-active-yellow,
-#jazzy-sidebar.sidebar-active-lime {
-    --lte-sidebar-menu-active-color: #1f2d3d;
+.app-sidebar[class*="text-bg-"],
+.app-sidebar[class*="bg-gradient-"] {
+    --lte-sidebar-color: currentColor;
+    --lte-sidebar-hover-color: currentColor;
+    --lte-sidebar-menu-active-color: currentColor;
 }
 
-/* Theme colours change with every Bootswatch theme, so white text on them can be unreadable (Brite's lime primary);
-   Bootstrap's subtle background and emphasis text are made to be read together, in light and dark */
-#jazzy-sidebar.sidebar-active-primary { --lte-sidebar-menu-active-bg: var(--bs-primary-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-primary-text-emphasis); }
-#jazzy-sidebar.sidebar-active-secondary { --lte-sidebar-menu-active-bg: var(--bs-secondary-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-secondary-text-emphasis); }
-#jazzy-sidebar.sidebar-active-info { --lte-sidebar-menu-active-bg: var(--bs-info-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-info-text-emphasis); }
-#jazzy-sidebar.sidebar-active-success { --lte-sidebar-menu-active-bg: var(--bs-success-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-success-text-emphasis); }
-#jazzy-sidebar.sidebar-active-warning { --lte-sidebar-menu-active-bg: var(--bs-warning-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-warning-text-emphasis); }
-#jazzy-sidebar.sidebar-active-danger { --lte-sidebar-menu-active-bg: var(--bs-danger-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-danger-text-emphasis); }
-#jazzy-sidebar.sidebar-active-dark { --lte-sidebar-menu-active-bg: var(--bs-dark-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-dark-text-emphasis); }
-#jazzy-sidebar.sidebar-active-light { --lte-sidebar-menu-active-bg: var(--bs-light-bg-subtle); --lte-sidebar-menu-active-color: var(--bs-light-text-emphasis); }
+/* ============================================================================
+   CORNERS AND FONT - the border_radius and font UI tweaks, over the theme's own
+   ========================================================================== */
+/* Bootstrap's radius scale, from one size */
+html[data-jazzmin-radius] {
+    --bs-border-radius: var(--jazzmin-radius);
+    --bs-border-radius-sm: calc(var(--jazzmin-radius) * 0.67);
+    --bs-border-radius-lg: calc(var(--jazzmin-radius) * 1.33);
+    --bs-border-radius-xl: calc(var(--jazzmin-radius) * 2.67);
+    --bs-border-radius-xxl: calc(var(--jazzmin-radius) * 5.33);
+}
 
-/* AdminLTE's own palette colours are fixed, so solid with the text colours above reads fine */
-#jazzy-sidebar.sidebar-active-navy { --lte-sidebar-menu-active-bg: var(--bs-navy); }
-#jazzy-sidebar.sidebar-active-lightblue { --lte-sidebar-menu-active-bg: var(--bs-lightblue); }
-#jazzy-sidebar.sidebar-active-indigo { --lte-sidebar-menu-active-bg: var(--bs-indigo); }
-#jazzy-sidebar.sidebar-active-purple { --lte-sidebar-menu-active-bg: var(--bs-purple); }
-#jazzy-sidebar.sidebar-active-fuchsia { --lte-sidebar-menu-active-bg: var(--bs-fuchsia); }
-#jazzy-sidebar.sidebar-active-pink { --lte-sidebar-menu-active-bg: var(--bs-pink); }
-#jazzy-sidebar.sidebar-active-maroon { --lte-sidebar-menu-active-bg: var(--bs-maroon); }
-#jazzy-sidebar.sidebar-active-red { --lte-sidebar-menu-active-bg: var(--bs-red); }
-#jazzy-sidebar.sidebar-active-orange { --lte-sidebar-menu-active-bg: var(--bs-orange); }
-#jazzy-sidebar.sidebar-active-yellow { --lte-sidebar-menu-active-bg: var(--bs-yellow); }
-#jazzy-sidebar.sidebar-active-lime { --lte-sidebar-menu-active-bg: var(--bs-lime); }
-#jazzy-sidebar.sidebar-active-olive { --lte-sidebar-menu-active-bg: var(--bs-olive); }
-#jazzy-sidebar.sidebar-active-green { --lte-sidebar-menu-active-bg: var(--bs-green); }
-#jazzy-sidebar.sidebar-active-teal { --lte-sidebar-menu-active-bg: var(--bs-teal); }
-#jazzy-sidebar.sidebar-active-cyan { --lte-sidebar-menu-active-bg: var(--bs-cyan); }
-#jazzy-sidebar.sidebar-active-gray { --lte-sidebar-menu-active-bg: var(--bs-gray); }
-#jazzy-sidebar.sidebar-active-white { --lte-sidebar-menu-active-bg: var(--bs-white); }
+html[data-jazzmin-radius="none"] { --jazzmin-radius: 0rem; }
+html[data-jazzmin-radius="small"] { --jazzmin-radius: 0.2rem; }
+html[data-jazzmin-radius="large"] { --jazzmin-radius: 0.75rem; }
+
+html[data-jazzmin-font="system"] {
+    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html[data-jazzmin-font="serif"] {
+    --bs-body-font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+html[data-jazzmin-font="mono"] {
+    --bs-body-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
 
 /* ============================================================================
    SMALL LAYOUT TWEAKS
