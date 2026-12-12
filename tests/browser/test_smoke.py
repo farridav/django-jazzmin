@@ -218,6 +218,16 @@ def test_navbar_colour_classes_apply(visit: Callable[[str], Page], settings: Dja
     expect(page.locator("#jazzy-navbar")).to_have_css("background-color", danger)
 
 
+def test_coloured_sidebar_headings_match_its_text(visit: Callable[[str], Page], settings: DjangoSettings) -> None:
+    """
+    Group headings take the readable text colour text-bg-* gives, not the sidebar's own faded one
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"sidebar": "text-bg-warning", "sidebar_theme": "auto", "default_theme_mode": "dark"}
+    page = visit(reverse("admin:index"))
+
+    expect(page.locator("#jazzy-sidebar .nav-header").first).to_have_css("color", "rgb(0, 0, 0)")
+
+
 def test_hidden_class_hides_elements(visit: Callable[[str], Page]) -> None:
     page = visit(reverse("admin:index"))
     page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div id=probe class=hidden>Probe</div>')")

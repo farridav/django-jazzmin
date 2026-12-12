@@ -630,6 +630,7 @@ select:not(.form-select):not([multiple])[aria-invalid="true"] {
 .app-sidebar[class*="text-bg-"],
 .app-sidebar[class*="bg-gradient-"] {
     --lte-sidebar-color: currentColor;
+    --lte-sidebar-header-color: currentColor;
     --lte-sidebar-hover-color: currentColor;
     --lte-sidebar-menu-active-color: currentColor;
 }

@@ -47,7 +47,8 @@ JAZZMIN_UI_TWEAKS = UITweaks(
     navbar_theme="auto",  # "light", "dark", or "auto" to have it worked out for you
     sidebar="bg-body-secondary",  # sidebar background, as for the header
     sidebar_theme="dark",
-    footer="bg-body-tertiary",  # footer background, as for the header
+    footer="bg-body-tertiary",  # footer background and colour scheme, as for the header
+    footer_theme="auto",
     navbar_fixed=True,  # keep the header in view while scrolling
     footer_fixed=True,  # keep the footer in view
     sidebar_nav_child_indent=True,  # indent child menu items
@@ -56,7 +57,10 @@ JAZZMIN_UI_TWEAKS = UITweaks(
     border_radius="small",  # corners: "none", "small" or "large"; leave out for the theme's own
     font="system",  # "system", "serif" or "mono"; leave out for the theme's own
     body_small_text=True,  # small text everywhere
-    navbar_small_text=True,  # or per part: navbar_, footer_, brand_ and sidebar_nav_small_text
+    navbar_small_text=True,  # or just one part
+    footer_small_text=True,
+    brand_small_text=True,
+    sidebar_nav_small_text=True,
     no_navbar_border=True,
     actions_sticky_top=True,  # keep the change form's save buttons in view
     button_classes={  # solid (btn-x) or outline (btn-outline-x), per button type
@@ -178,6 +182,8 @@ If there are things you need to do with CSS/JS, but want to avoid overriding the
 custom CSS and/or JS file, just pass a relative path to your files e.g:
 
 ```python
+from jazzmin.settings import Settings
+
 JAZZMIN_SETTINGS = Settings(custom_css="common/css/main.css", custom_js="common/js/main.js")
 ```
 
