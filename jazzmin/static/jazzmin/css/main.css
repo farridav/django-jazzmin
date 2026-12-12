@@ -670,6 +670,27 @@ html[data-jazzmin-font="mono"] {
     padding-top: 20px;
 }
 
+/* Bootstrap expects a black close icon and inverts it in dark mode, but some Bootswatch themes ship a white one.
+   These give black on light and white on dark from either */
+:root,
+[data-bs-theme="light"] {
+    --bs-btn-close-filter: brightness(0);
+}
+
+[data-bs-theme="dark"] {
+    --bs-btn-close-filter: brightness(0) invert(1);
+}
+
+/* Clears the navbar, over the p-3 utility */
+#jazzy-toasts.top-0 {
+    padding-top: 5rem !important;
+}
+
+/* Leaves sideways swipes to main.js, which dismisses the toast */
+#jazzy-toasts .toast {
+    touch-action: pan-y pinch-zoom;
+}
+
 div.actions span.clear {
     display: none;
 }

@@ -1,5 +1,6 @@
 import pytest
 from bs4 import BeautifulSoup
+from django.contrib import messages
 from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings as DjangoSettings
@@ -270,3 +271,45 @@ def test_presets_only_use_choices_the_ui_builder_accepts(preset: dict[str, objec
     tweaks = preset["tweaks"]
     assert isinstance(tweaks, dict)
     assert all(value in UI_BUILDER_CHOICES[key] for key, value in tweaks.items())
+
+
+@pytest.mark.django_db
+def test_message_toasts(admin_client: Client, settings: DjangoSettings) -> None:
+    """
+    Messages become toasts, styled by level whatever MESSAGE_TAGS calls it, and only warnings and errors stay put
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"message_toasts": True}
+    settings.MESSAGE_TAGS = {messages.SUCCESS: "ok"}
+
+    soup = BeautifulSoup(admin_client.get(reverse("make_messages"), follow=True).content, "html.parser")
+
+    toasts = soup.select("#jazzy-toasts .toast")
+    assert [(toast.get_text(strip=True), toast.get("data-bs-autohide"), toast["role"]) for toast in toasts] == [
+        ("Info message", None, "status"),
+        ("Error message", "false", "alert"),
+        ("Warning message", "false", "alert"),
+        ("Success message", None, "status"),
+    ]
+    assert "bg-success-subtle" in toasts[-1]["class"]
+    assert not soup.select(".alert")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("position", "classes"),
+    [(None, {"bottom-0", "end-0"}), ("top-start", {"top-0", "start-0"}), ("middle", {"bottom-0", "end-0"})],
+)
+def test_message_toasts_position(
+    admin_client: Client, settings: DjangoSettings, position: str | None, classes: set[str]
+) -> None:
+    """
+    Toasts go in the chosen corner, and in the default one if it's left out or isn't a corner
+    """
+    settings.JAZZMIN_UI_TWEAKS = {
+        "message_toasts": True,
+        **({"message_toasts_position": position} if position else {}),
+    }
+
+    container = as_tag(render_index(admin_client).select_one("#jazzy-toasts"))
+
+    assert classes <= set(container["class"])

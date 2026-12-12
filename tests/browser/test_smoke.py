@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import translation
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy
-from playwright.sync_api import Page, expect
+from playwright.sync_api import CDPSession, Page, expect
 from pytest_django.fixtures import Settings as DjangoSettings
 from pytest_django.live_server_helper import LiveServer
 
@@ -1070,3 +1070,117 @@ def test_brand_icons_show_in_the_side_menu(visit: Callable[[str], Page], custom_
             "normal",
             '""',
         )
+
+
+def drag(touch: CDPSession, x: float, y: float, dx: float = 0, dy: float = 0) -> None:
+    """Put a finger down and move it, without lifting it. Real touches, so the browser may take them to scroll"""
+    touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for step in range(1, 6):
+        point = {"x": x + dx * step / 5, "y": y + dy * step / 5}
+        touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [point]})
+
+
+def test_message_toasts_hide_by_level(visit: Callable[[str], Page], settings: DjangoSettings, page: Page) -> None:
+    """
+    Success and info toasts go after five seconds, and errors stay until they're closed
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"message_toasts": True}
+    page.clock.install()
+    visit(reverse("make_messages"))
+    success = page.locator(".toast", has_text="Success message")
+    error = page.locator(".toast", has_text="Error message")
+
+    expect(success).to_be_in_viewport(ratio=1)
+    expect(error).to_be_in_viewport(ratio=1)
+    page.clock.run_for(4000)
+    expect(success).to_be_visible()
+    page.clock.run_for(2000)
+    expect(success).to_be_hidden()
+    page.clock.run_for(60_000)
+    expect(error).to_be_visible()
+
+    error.get_by_role("button", name="Close").click()
+    expect(error).to_be_hidden()
+
+
+@pytest.mark.parametrize(("distance", "dismissed"), [(-150, True), (150, True), (40, False)])
+def test_message_toasts_swipe_away(
+    visit: Callable[[str], Page], settings: DjangoSettings, page: Page, distance: int, dismissed: bool
+) -> None:
+    """
+    A long sideways swipe dismisses a toast, either way, and a short one puts it back
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"message_toasts": True}
+    page.set_viewport_size({"width": 375, "height": 667})
+    visit(reverse("make_messages"))
+    error = page.locator(".toast", has_text="Error message")
+    box = error.bounding_box()
+    assert box
+
+    touch = page.context.new_cdp_session(page)
+    drag(touch, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, dx=distance)
+    expect(error).to_have_css("translate", f"{distance}px")
+    touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+    expect(error).to_be_visible(visible=not dismissed)
+    assert error.evaluate("el => el.style.translate") == ""
+
+
+def test_tall_stack_of_toasts_scrolls_by_touch(
+    visit: Callable[[str], Page], settings: DjangoSettings, page: Page
+) -> None:
+    """
+    Dragging up on more toasts than fit the screen scrolls them, not the page behind
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"message_toasts": True}
+    page.set_viewport_size({"width": 375, "height": 200})
+    visit(reverse("make_messages"))
+
+    drag(page.context.new_cdp_session(page), 150, 150, dy=-100)
+
+    page.wait_for_function("document.getElementById('jazzy-toasts').scrollTop > 0")
+    assert page.evaluate("window.scrollY") == 0
+
+
+def test_close_buttons_show_in_themes_with_a_white_icon(visit: Callable[[str], Page], settings: DjangoSettings) -> None:
+    """
+    Cyborg's close icon is already white, so Bootstrap's dark mode filter would turn it black on black
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"theme": "cyborg"}
+    page = visit(reverse("make_messages"))
+
+    expect(page.locator(".alert .btn-close").first).to_have_css("filter", "brightness(0) invert(1)")
+
+
+@pytest.mark.parametrize(
+    ("language", "position", "right", "bottom"),
+    [
+        ("en", "bottom-end", True, True),
+        ("ar", "bottom-end", False, True),
+        ("en", "top-start", False, False),
+        ("ar", "top-start", True, False),
+    ],
+)
+def test_message_toasts_corner_follows_text_direction(
+    visit: Callable[[str], Page],
+    settings: DjangoSettings,
+    page: Page,
+    base_url: str,
+    language: str,
+    position: str,
+    right: bool,
+    bottom: bool,
+) -> None:
+    """
+    End is the right, and the left in a right-to-left language, and toasts at the top clear the navbar
+    """
+    settings.JAZZMIN_UI_TWEAKS = {"message_toasts": True, "message_toasts_position": position}
+    page.context.add_cookies([{"name": settings.LANGUAGE_COOKIE_NAME, "value": language, "url": base_url}])
+    visit(reverse("make_messages"))
+    box = page.locator(".toast").first.bounding_box()
+    navbar = page.locator("#jazzy-navbar").bounding_box()
+    assert box and navbar and page.viewport_size
+
+    assert (box["x"] > page.viewport_size["width"] / 2) is right
+    assert (box["y"] > page.viewport_size["height"] / 2) is bottom
+    assert box["y"] >= navbar["y"] + navbar["height"]
