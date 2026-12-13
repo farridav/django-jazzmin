@@ -7,6 +7,7 @@ Most upgrades need nothing from you. This page lists the ones that do.
 
 - **`save_on_top` works.** Jazzmin used to ignore Django's `ModelAdmin.save_on_top`. If you've set it, those change forms now have a row of save buttons above the form, as well as the ones beside it. Remove it if you don't want them.
 - **Save buttons can go below the form.** Nothing to do here: beside the form is still the default. Set the `actions_below_form` UI tweak to move them (see [Where the save buttons sit](ui_customisation.md#where-the-save-buttons-sit)). Thanks to [@FerdinaKusumah](https://github.com/FerdinaKusumah) for [suggesting it](https://github.com/farridav/django-jazzmin/discussions/645).
+- **Sticky save buttons stick.** The `actions_sticky_top` UI tweak had no effect beside the sidebar, and with `show_sidebar` off the buttons stuck whether you'd set it or not. Now they stick only when it's on, so set it if you run without the sidebar and want to keep that.
 - **If you override `admin/change_form.html` or `admin/submit_line.html`:** compare yours with the new ones. The first has a `submit_buttons_top` block, as Django's does, and the second lays the buttons out in a row when they sit above or below the form.
 
 ## 4.3

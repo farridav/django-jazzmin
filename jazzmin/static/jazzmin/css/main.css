@@ -393,9 +393,13 @@ p.datetime {
 /* ============================================================================
    ACTIONS PANEL - Detail page sidebar (save, delete, history, etc.)
    ========================================================================== */
-#jazzy-actions {
-    position: sticky;
+#jazzy-actions.sticky-top {
     top: 4rem;
+}
+
+/* AdminLTE's fixed layout makes .app-main a scroll container, but it's the window that scrolls, so nothing in it sticks */
+.app-main:has(#jazzy-actions.sticky-top) {
+    overflow: visible;
 }
 
 /* Third-party apps (import-export, solo, reversion) add their object tools as <li><a>; in the actions card they match the list-group rows */
