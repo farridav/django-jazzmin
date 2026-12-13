@@ -286,6 +286,7 @@ JAZZMIN_UI_TWEAKS = UITweaks(
     no_navbar_border=False,
     navbar_fixed=False,
     footer_fixed=False,
+    actions_below_form=False,
     message_toasts=False,
     message_toasts_position="bottom-end",
     sidebar="bg-body-secondary",

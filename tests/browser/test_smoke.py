@@ -17,7 +17,7 @@ from pytest_django.fixtures import Settings as DjangoSettings
 from pytest_django.live_server_helper import LiveServer
 
 from jazzmin.menu import Group, Model
-from jazzmin.settings import Settings
+from jazzmin.settings import Settings, UITweaks
 
 from ..test_app.library.books.admin import BookAdmin
 from ..test_app.library.books.models import Book
@@ -1060,6 +1060,49 @@ def test_save_buttons_fit_their_text_at_every_width(visit: Callable[[str], Page]
         )
 
     assert {width: buttons for width, buttons in clipped.items() if buttons} == {}
+
+
+@pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible"])
+def test_save_buttons_sit_below_a_full_width_form(
+    visit: Callable[[str], Page],
+    book: Book,
+    custom_jazzmin_settings: Settings,
+    settings: DjangoSettings,
+    changeform_format: str,
+) -> None:
+    """
+    actions_below_form puts the save buttons in a row under the form, in every layout and on a phone (#645)
+    """
+    settings.JAZZMIN_UI_TWEAKS = UITweaks(actions_below_form=True)
+    custom_jazzmin_settings.changeform_format = changeform_format
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+
+    fields = page.locator("#book_form > .row > div").first.bounding_box()
+    actions = page.locator("#jazzy-actions").bounding_box()
+    assert fields and actions
+    assert actions["y"] >= fields["y"] + fields["height"]
+    assert actions["width"] > 900  # of a 1280px page, beside the sidebar
+    page.set_viewport_size({"width": 375, "height": 800})
+    # The page takes a moment to settle after a resize
+    page.wait_for_function("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+    page.locator("#jazzy-actions [name=_save]").click()
+    expect(page.locator(".alert-success")).to_be_visible()
+
+
+def test_ui_builder_moves_the_save_buttons(
+    visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
+) -> None:
+    custom_jazzmin_settings.show_ui_builder = True
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+    expect(page.locator("#jazzy-actions .d-grid")).to_be_visible()
+
+    page.click("#jazzy-navbar [aria-controls='jazzy-ui-builder']")
+    with page.expect_navigation():
+        page.get_by_label("Save buttons below the form").check()
+
+    expect(page.locator("#jazzy-actions .d-flex [name=_save]")).to_be_visible()
+    expect(page.locator("#codeBox code")).to_contain_text("'actions_below_form': True")
 
 
 def test_brand_icons_show_in_the_side_menu(visit: Callable[[str], Page], custom_jazzmin_settings: Settings) -> None:

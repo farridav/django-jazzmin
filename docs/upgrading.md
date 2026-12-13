@@ -3,6 +3,12 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
+## Next release
+
+- **`save_on_top` works.** Jazzmin used to ignore Django's `ModelAdmin.save_on_top`. If you've set it, those change forms now have a row of save buttons above the form, as well as the ones beside it. Remove it if you don't want them.
+- **Save buttons can go below the form.** Nothing to do here: beside the form is still the default. Set the `actions_below_form` UI tweak to move them (see [Where the save buttons sit](ui_customisation.md#where-the-save-buttons-sit)). Thanks to [@FerdinaKusumah](https://github.com/FerdinaKusumah) for [suggesting it](https://github.com/farridav/django-jazzmin/discussions/645).
+- **If you override `admin/change_form.html` or `admin/submit_line.html`:** compare yours with the new ones. The first has a `submit_buttons_top` block, as Django's does, and the second lays the buttons out in a row when they sit above or below the form.
+
 ## 4.3
 
 - **UI tweaks use AdminLTE 4's own names.** Jazzmin's colour tweaks were AdminLTE 3 classes, translated behind the scenes. They're now what [AdminLTE 4's theme generator](https://adminlte.io/themes/v4/generate/theme.html) uses: a background and a colour scheme for each of the navbar, sidebar and footer, and `primary` for the main colour. Your old tweaks still work, translated as before, and `manage.py check` warns (`jazzmin.W005`) until you update them. The quickest way: turn on `show_ui_builder`, open the customiser, press "Show code" and paste what it prints over your `JAZZMIN_UI_TWEAKS`. By hand:
