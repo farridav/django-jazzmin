@@ -1,0 +1,9 @@
+{% load i18n %}
+{# No animation: Bootstrap's show() would blink a toast that's already visible #}
+<div class="toast show bg-{{ colour }}-subtle text-{{ colour }}-emphasis border-{{ colour }}-subtle" data-bs-animation="false" {% if stays %}role="alert" data-bs-autohide="false"{% else %}role="status"{% endif %}>
+    <div class="toast-body d-flex gap-2">
+        <i class="fa {{ icon }} mt-1" aria-hidden="true"></i>
+        <div class="flex-grow-1 text-break">{{ message|capfirst }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="{% trans 'Close' %}"></button>
+    </div>
+</div>

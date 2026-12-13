@@ -70,7 +70,46 @@ window.jazzminTomSelectRender = {
         });
     }
 
+    function initToasts() {
+        document.querySelectorAll('#jazzy-toasts .toast').forEach(function (el) {
+            const toast = bootstrap.Toast.getOrCreateInstance(el);
+            let startX = null;
+
+            // Already visible; this starts the timer that hides it
+            toast.show();
+
+            // Swipe sideways to dismiss, which Bootstrap's toasts don't do
+            el.addEventListener('pointerdown', function (e) {
+                if (e.pointerType === 'touch' && e.isPrimary) {
+                    startX = e.clientX;
+                }
+            });
+            el.addEventListener('pointermove', function (e) {
+                if (startX !== null && e.isPrimary) {
+                    el.style.translate = (e.clientX - startX) + 'px';
+                }
+            });
+            el.addEventListener('pointerup', function (e) {
+                if (startX === null || !e.isPrimary) {
+                    return;
+                }
+                if (Math.abs(e.clientX - startX) > 80) {
+                    toast.hide();
+                }
+                startX = null;
+                el.style.translate = '';
+            });
+            // The browser took the touch over, to scroll or zoom
+            el.addEventListener('pointercancel', function () {
+                startX = null;
+                el.style.translate = '';
+            });
+        });
+    }
+
     $(document).ready(function () {
+        initToasts();
+
         // Theme chooser (navbar dropdown)
         initThemeChooser();
         initChangeformChooser();

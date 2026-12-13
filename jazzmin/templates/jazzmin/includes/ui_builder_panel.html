@@ -59,6 +59,13 @@
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-navbar-fixed" data-tweak="navbar_fixed"><label class="form-check-label" for="jazzy-ui-navbar-fixed">{% trans 'Fixed navbar' %}</label></div>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-footer-fixed" data-tweak="footer_fixed"><label class="form-check-label" for="jazzy-ui-footer-fixed">{% trans 'Fixed footer' %}</label></div>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-actions-fixed" data-tweak="actions_sticky_top"><label class="form-check-label" for="jazzy-ui-actions-fixed">{% trans 'Sticky save buttons' %}</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-toasts" data-tweak="message_toasts"><label class="form-check-label" for="jazzy-ui-toasts">{% trans 'Messages as toasts (from the next message)' %}</label></div>
+        <select class="form-select form-select-sm my-1" data-tweak="message_toasts_position" aria-label="{% trans 'Toast position' %}">
+            <option value="bottom-end">{% if LANGUAGE_BIDI %}{% trans 'Bottom left' %}{% else %}{% trans 'Bottom right' %}{% endif %}</option>
+            <option value="bottom-start">{% if LANGUAGE_BIDI %}{% trans 'Bottom right' %}{% else %}{% trans 'Bottom left' %}{% endif %}</option>
+            <option value="top-end">{% if LANGUAGE_BIDI %}{% trans 'Top left' %}{% else %}{% trans 'Top right' %}{% endif %}</option>
+            <option value="top-start">{% if LANGUAGE_BIDI %}{% trans 'Top right' %}{% else %}{% trans 'Top left' %}{% endif %}</option>
+        </select>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-no-navbar-border" data-tweak="no_navbar_border"><label class="form-check-label" for="jazzy-ui-no-navbar-border">{% trans 'No navbar border' %}</label></div>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-child-indent" data-tweak="sidebar_nav_child_indent"><label class="form-check-label" for="jazzy-ui-child-indent">{% trans 'Indent sidebar children' %}</label></div>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="jazzy-ui-compact" data-tweak="sidebar_nav_compact_style"><label class="form-check-label" for="jazzy-ui-compact">{% trans 'Compact sidebar' %}</label></div>
