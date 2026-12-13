@@ -3,7 +3,7 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
-## Next release
+## 4.3
 
 - **UI tweaks use AdminLTE 4's own names.** Jazzmin's colour tweaks were AdminLTE 3 classes, translated behind the scenes. They're now what [AdminLTE 4's theme generator](https://adminlte.io/themes/v4/generate/theme.html) uses: a background and a colour scheme for each of the navbar, sidebar and footer, and `primary` for the main colour. Your old tweaks still work, translated as before, and `manage.py check` warns (`jazzmin.W005`) until you update them. The quickest way: turn on `show_ui_builder`, open the customiser, press "Show code" and paste what it prints over your `JAZZMIN_UI_TWEAKS`. By hand:
 
@@ -24,6 +24,7 @@ Most upgrades need nothing from you. This page lists the ones that do.
     - **The footer can be coloured** with `footer` and `footer_theme`.
 - **If you override `admin/base.html`:** `jazzmin_ui.accent` is now `jazzmin_ui.primary`, the sidebar's classes are `jazzmin_ui.sidebar_classes`, the footer has `jazzmin_ui.footer_theme`, and `jazzmin_ui.sidebar_active_class` and `jazzmin_ui.brand_theme` have gone. `<html>` also carries `data-jazzmin-brand`, `data-jazzmin-radius` and `data-jazzmin-font` for the new `primary` colour of your own, `border_radius` and `font` tweaks, so copy those across.
 - **`adminlte-colors-v3.css` is no longer shipped.** Jazzmin loads `vendor/adminlte/css/adminlte-colors.css`, AdminLTE's designed palette. If your own templates or CSS use AdminLTE 3 colour classes (`bg-lightblue`, `card-maroon`, `text-bg-lime`), switch to the new names, or load [AdminLTE's v3 palette](https://adminlte.io/themes/v4/docs/colors.html) yourself through `custom_css`.
+- **Messages can be toasts.** Nothing to do here: alerts are still the default. Set the `message_toasts` UI tweak to show Django's messages in a corner of the screen instead (see [Messages as toasts](ui_customisation.md#messages-as-toasts)). Thanks to [@hqms](https://github.com/hqms) for [suggesting it](https://github.com/farridav/django-jazzmin/discussions/657) and sharing a working branch.
 
 ## 4.2
 
