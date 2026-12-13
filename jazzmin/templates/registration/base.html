@@ -6,7 +6,7 @@
 
 <!DOCTYPE html>
 {# default_theme_mode is the declared default; a visitor's own choice, stored by AdminLTE's ColorMode, wins #}
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.theme.dark %} data-bs-theme="dark" data-lte-color-mode="off"{% elif jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.accent %} data-lte-primary="{{ jazzmin_ui.accent }}"{% endif %}>
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}"{% if jazzmin_ui.theme.dark %} data-bs-theme="dark" data-lte-color-mode="off"{% elif jazzmin_ui.default_theme_mode != "auto" %} data-bs-theme="{{ jazzmin_ui.default_theme_mode }}"{% endif %} {% if LANGUAGE_BIDI %}dir="rtl"{% endif %}{% if jazzmin_ui.primary %} data-lte-primary="{{ jazzmin_ui.primary }}"{% endif %}{% if jazzmin_ui.brand %} data-jazzmin-brand="{{ jazzmin_ui.brand }}"{% endif %}{% if jazzmin_ui.border_radius %} data-jazzmin-radius="{{ jazzmin_ui.border_radius }}"{% endif %}{% if jazzmin_ui.font %} data-jazzmin-font="{{ jazzmin_ui.font }}"{% endif %}>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,8 +25,8 @@
     {% if jazzmin_ui.theme.name != 'default' %}
         <link rel="stylesheet" href="{% static "vendor/bootswatch/"|add:jazzmin_ui.theme.name|add:"/bootstrap"|add:min_css %}" id="jazzmin-theme" />
     {% endif %}
-    {# AdminLTE 3's colour names (navy, lightblue, olive...), used by the UI tweaks #}
-    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors-v3"|add:min_css %}">
+    {# AdminLTE 4's designed palette (navy, sky, amber...), used by the UI tweaks #}
+    <link rel="stylesheet" href="{% static "vendor/adminlte/css/adminlte-colors"|add:min_css %}">
     {% endwith %}
 
     <!-- Custom fixes for django -->

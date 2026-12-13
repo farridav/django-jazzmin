@@ -1,0 +1,11 @@
+{% load i18n %}
+<h6>{{ title }}</h6>
+<div class="jazzy-swatches mb-2">
+    {% for surface in jazzmin_ui.surfaces %}<button type="button" class="{{ surface }} border" title="{{ surface }}" data-tweak="{{ region }}" data-value="{{ surface }}"></button>{% endfor %}
+    {% for colour in jazzmin_ui.colours %}<button type="button" class="text-bg-{{ colour }}" title="{{ colour }}" data-tweak="{{ region }}" data-value="text-bg-{{ colour }}"></button>{% endfor %}
+</div>
+<select class="form-select form-select-sm mb-3" id="jazzy-ui-{{ region }}-theme" data-tweak="{{ region }}_theme" aria-label="{% blocktrans %}{{ title }} colour scheme{% endblocktrans %}">
+    <option value="auto">{% trans 'Automatic' %}</option>
+    <option value="light">{% trans 'Light' %}</option>
+    <option value="dark">{% trans 'Dark' %}</option>
+</select>

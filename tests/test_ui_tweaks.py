@@ -4,7 +4,8 @@ from django.test import Client
 from django.urls import reverse
 from pytest_django.fixtures import Settings as DjangoSettings
 
-from jazzmin.settings import Settings, get_ui_tweaks
+from jazzmin.apps import check_legacy_ui_tweaks
+from jazzmin.settings import PRESETS, UI_BUILDER_CHOICES, Settings, UIBuilderTweaks, get_ui_tweaks
 
 from .utils import as_tag
 
@@ -16,7 +17,8 @@ def render_index(client: Client) -> BeautifulSoup:
 @pytest.mark.django_db
 def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: DjangoSettings) -> None:
     """
-    UI tweaks written for AdminLTE 3 (as the UI builder generated them) still colour and arrange the admin
+    UI tweaks written for AdminLTE 3 (as the UI builder generated them) still colour and arrange the admin, in their
+    nearest AdminLTE 4 form
     """
     settings.JAZZMIN_UI_TWEAKS = {
         "navbar": "navbar-dark navbar-primary",
@@ -36,14 +38,105 @@ def test_adminlte_3_tweaks_carry_over(admin_client: Client, settings: DjangoSett
     assert {"fixed-header", "fixed-footer", "text-sm"} <= set(as_tag(page.body)["class"])
     navbar = as_tag(page.select_one("#jazzy-navbar"))
     assert navbar["data-bs-theme"] == "dark"
-    assert "bg-primary" in navbar["class"]
+    assert "text-bg-primary" in navbar["class"]
     sidebar = as_tag(page.select_one("#jazzy-sidebar"))
     assert not sidebar.has_attr("data-bs-theme")
-    assert "sidebar-active-teal" in sidebar["class"]
-    brand = as_tag(page.select_one(".sidebar-brand"))
-    assert "bg-navy" in brand["class"]
-    assert brand["data-bs-theme"] == "dark"
+    assert "bg-body-secondary" in sidebar["class"]
     assert {"nav-indent", "nav-compact"} <= set(as_tag(page.select_one("#navigation"))["class"])
+    assert [w.id for w in check_legacy_ui_tweaks(None)] == ["jazzmin.W005"]
+
+
+@pytest.mark.parametrize(
+    ("legacy", "upgraded"),
+    [
+        ({"accent": "accent-lightblue"}, {"primary": "sky"}),
+        ({"navbar": "navbar-light navbar-maroon"}, {"navbar": "text-bg-pink"}),
+        ({"navbar": "navbar-dark"}, {"navbar": "", "navbar_theme": "dark"}),
+        ({"sidebar": "sidebar-light-lime"}, {"sidebar": "bg-body-secondary", "sidebar_theme": "auto"}),
+    ],
+)
+def test_adminlte_3_tweaks_show_as_their_adminlte_4_form(
+    settings: DjangoSettings, legacy: dict[str, str], upgraded: dict[str, str]
+) -> None:
+    """
+    The UI builder's "Show code" prints the translated tweaks, so it doubles as the upgrade path
+    """
+    settings.JAZZMIN_UI_TWEAKS = legacy
+
+    raw = get_ui_tweaks()["raw"]
+
+    assert raw.items() >= upgraded.items()
+    assert not {"accent", "brand_colour"} & raw.keys()
+
+
+@pytest.mark.parametrize(
+    ("tweaks", "builder"),
+    [
+        ({"sidebar": "sidebar-light-teal"}, {}),
+        ({}, {"sidebar": "text-bg-sky", "sidebar_theme": "auto"}),
+        ({}, {"navbar": "text-bg-amber", "navbar_theme": "auto", "footer": "bg-body-tertiary", "footer_theme": "dark"}),
+        ({}, {"primary": "#7a1fa2", "sidebar": "bg-gradient-teal", "border_radius": "none", "font": "serif"}),
+    ],
+)
+def test_show_code_gives_what_the_preview_shows(
+    settings: DjangoSettings, tweaks: dict[str, str], builder: UIBuilderTweaks
+) -> None:
+    """
+    Pasting the UI builder's "Show code" into settings renders the same as the preview it came from
+    """
+    settings.JAZZMIN_UI_TWEAKS = tweaks
+    preview = get_ui_tweaks(builder)
+
+    settings.JAZZMIN_UI_TWEAKS = preview["raw"]
+    pasted = get_ui_tweaks()
+
+    keys = (
+        *("navbar_classes", "navbar_theme", "sidebar_classes", "sidebar_theme", "footer_classes", "footer_theme"),
+        *("primary", "brand", "border_radius", "font"),
+    )
+    assert {k: pasted[k] for k in keys} == {k: preview[k] for k in keys}  # type: ignore[literal-required]
+
+
+def test_old_default_tweaks_need_no_warning(settings: DjangoSettings) -> None:
+    settings.JAZZMIN_UI_TWEAKS = {
+        "accent": "accent-primary",
+        "navbar": "navbar-white navbar-light",
+        "sidebar": "sidebar-dark-primary",
+        "brand_colour": False,
+    }
+
+    assert check_legacy_ui_tweaks(None) == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("tweaks", "theme"),
+    [
+        ({"navbar": "text-bg-amber"}, "dark"),
+        ({"navbar": "text-bg-warning"}, "light"),
+        ({"navbar": "text-bg-amber", "navbar_theme": "light"}, "light"),
+        ({"navbar": "bg-body-tertiary", "navbar_theme": "dark"}, "dark"),
+    ],
+)
+def test_coloured_regions_default_to_a_readable_colour_scheme(
+    admin_client: Client, settings: DjangoSettings, tweaks: dict[str, str], theme: str
+) -> None:
+    settings.JAZZMIN_UI_TWEAKS = tweaks
+
+    navbar = as_tag(render_index(admin_client).select_one("#jazzy-navbar"))
+
+    assert tweaks["navbar"] in navbar["class"]
+    assert navbar["data-bs-theme"] == theme
+
+
+@pytest.mark.django_db
+def test_footer_takes_a_background_and_colour_scheme(admin_client: Client, settings: DjangoSettings) -> None:
+    settings.JAZZMIN_UI_TWEAKS = {"footer": "text-bg-navy"}
+
+    footer = as_tag(render_index(admin_client).select_one(".app-footer"))
+
+    assert "text-bg-navy" in footer["class"]
+    assert footer["data-bs-theme"] == "dark"
 
 
 @pytest.mark.django_db
@@ -110,10 +203,11 @@ def test_tweaks_without_an_adminlte_4_equivalent_warn(
 @pytest.mark.parametrize(
     "show_ui_builder,cookie,applied",
     [
-        (True, '{"navbar": "navbar-navy"}', True),
-        (False, '{"navbar": "navbar-navy"}', False),
+        (True, '{"navbar": "text-bg-navy"}', True),
+        (False, '{"navbar": "text-bg-navy"}', False),
         (True, "not json", False),
-        (True, '{"navbar": "navbar-navy evil-class", "theme": []}', False),
+        (True, '{"navbar": "text-bg-navy evil-class", "theme": []}', False),
+        (True, '{"navbar": "text-bg-navy", "primary": "#12345g", "font": "comic"}', True),
         # Nested deep enough to raise RecursionError on every supported Python
         (True, "[" * 100_000 + "]" * 100_000, False),
     ],
@@ -126,7 +220,7 @@ def test_ui_builder_cookie_previews_tweaks(
 
     navbar = as_tag(render_index(admin_client).select_one("#jazzy-navbar"))
 
-    assert ("bg-navy" in navbar["class"]) is applied
+    assert ("text-bg-navy" in navbar["class"]) is applied
 
 
 @pytest.mark.django_db
@@ -145,3 +239,34 @@ def test_ui_builder_cookie_cannot_inject_script(
     content = admin_client.get(reverse("admin:index")).content.decode()
 
     assert "<script>window.pwned" not in content
+
+
+@pytest.mark.django_db
+def test_own_primary_colour_radius_and_font_go_on_html(admin_client: Client, settings: DjangoSettings) -> None:
+    settings.JAZZMIN_UI_TWEAKS = {"primary": "#7a1fa2", "border_radius": "large", "font": "mono"}
+
+    content = admin_client.get(reverse("admin:index")).content.decode()
+    html = as_tag(BeautifulSoup(content, "html.parser").html)
+
+    assert html["data-lte-primary"] == "brand"
+    assert html["data-jazzmin-brand"] == "#7a1fa2"
+    assert html["data-jazzmin-radius"] == "large"
+    assert html["data-jazzmin-font"] == "mono"
+    # Under a strict CSP the colour goes on through CSSOM, never a style attribute
+    assert "style=" not in content
+
+
+@pytest.mark.parametrize("primary", ["#12345g", "red; color: x", "#fff"])
+def test_primary_that_is_neither_a_colour_name_nor_rrggbb_is_not_a_brand(
+    settings: DjangoSettings, primary: str
+) -> None:
+    settings.JAZZMIN_UI_TWEAKS = {"primary": primary}
+
+    assert get_ui_tweaks()["brand"] == ""
+
+
+@pytest.mark.parametrize("preset", PRESETS, ids=lambda preset: preset["name"])
+def test_presets_only_use_choices_the_ui_builder_accepts(preset: dict[str, object]) -> None:
+    tweaks = preset["tweaks"]
+    assert isinstance(tweaks, dict)
+    assert all(value in UI_BUILDER_CHOICES[key] for key, value in tweaks.items())

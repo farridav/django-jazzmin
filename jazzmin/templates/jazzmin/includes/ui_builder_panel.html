@@ -8,10 +8,24 @@
     <div class="offcanvas-body">
         <p class="small text-body-secondary">{% trans 'Changes apply to you only, until you copy the code into your settings.' %}</p>
 
-        <label class="form-label" for="jazzy-ui-theme">{% trans 'Theme' %}</label>
-        <select class="form-select form-select-sm mb-2" id="jazzy-ui-theme" data-tweak="theme">
-            {% for name in jazzmin_ui.theme_list %}<option>{{ name }}</option>{% endfor %}
-        </select>
+        <h6>{% trans 'Presets' %}</h6>
+        {% regroup jazzmin_ui.presets by group as preset_groups %}
+        {% for group in preset_groups %}
+            <div class="small text-body-secondary">{{ group.grouper }}</div>
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                {% for preset in group.list %}<button type="button" class="btn btn-sm btn-outline-secondary jazzy-preset" data-preset="{{ preset.name }}"><span class="{{ preset.tweaks.sidebar }}"></span><span class="{{ preset.tweaks.navbar }}"></span>{{ preset.name }}</button>{% endfor %}
+            </div>
+        {% endfor %}
+
+        <h6 class="mt-3">{% trans 'Primary colour' %}</h6>
+        <div class="jazzy-swatches mb-3">
+            {% for colour in jazzmin_ui.colours %}<button type="button" class="bg-{{ colour }}" title="{{ colour }}" data-tweak="primary" data-value="{{ colour }}"></button>{% endfor %}
+            <input type="color" class="form-control form-control-color" title="{% trans 'Your own colour' %}" aria-label="{% trans 'Your own colour' %}" data-tweak="primary">
+        </div>
+
+        {% include "jazzmin/includes/ui_builder_region.html" with region="navbar" title=_("Navbar") %}
+        {% include "jazzmin/includes/ui_builder_region.html" with region="sidebar" title=_("Sidebar") %}
+        {% include "jazzmin/includes/ui_builder_region.html" with region="footer" title=_("Footer") %}
 
         <label class="form-label" for="jazzy-ui-mode">{% trans 'Default colour scheme' %}</label>
         <select class="form-select form-select-sm mb-3" id="jazzy-ui-mode" data-tweak="default_theme_mode">
@@ -20,30 +34,25 @@
             <option value="auto">{% trans 'Auto' %}</option>
         </select>
 
-        <h6>{% trans 'Primary colour' %}</h6>
-        <div class="jazzy-swatches mb-3">
-            {% for colour in jazzmin_ui.colours %}<button type="button" class="bg-{{ colour }}" title="{{ colour }}" data-tweak="accent" data-value="accent-{{ colour }}"></button>{% endfor %}
-        </div>
-
-        <h6>{% trans 'Navbar' %}</h6>
-        <div class="jazzy-swatches mb-3">
-            <button type="button" class="bg-body" title="{% trans 'Default' %}" data-tweak="navbar" data-value="navbar-white navbar-light"></button>
-            {% for colour in jazzmin_ui.colours %}<button type="button" class="bg-{{ colour }}" title="{{ colour }}" data-tweak="navbar" data-value="navbar-{{ colour }}"></button>{% endfor %}
-        </div>
-
-        <h6>{% trans 'Sidebar, dark' %}</h6>
-        <div class="jazzy-swatches mb-2">
-            {% for colour in jazzmin_ui.colours %}<button type="button" class="bg-{{ colour }}" title="{{ colour }}" data-tweak="sidebar" data-value="sidebar-dark-{{ colour }}"></button>{% endfor %}
-        </div>
-        <h6>{% trans 'Sidebar, light' %}</h6>
-        <div class="jazzy-swatches mb-3">
-            {% for colour in jazzmin_ui.colours %}<button type="button" class="bg-{{ colour }}" title="{{ colour }}" data-tweak="sidebar" data-value="sidebar-light-{{ colour }}"></button>{% endfor %}
-        </div>
-
-        <h6>{% trans 'Brand logo' %}</h6>
-        <div class="jazzy-swatches mb-3">
-            <button type="button" class="bg-body" title="{% trans 'None' %}" data-tweak="brand_colour" data-value=""></button>
-            {% for colour in jazzmin_ui.colours %}<button type="button" class="bg-{{ colour }}" title="{{ colour }}" data-tweak="brand_colour" data-value="navbar-{{ colour }}"></button>{% endfor %}
+        <div class="row g-2 mb-3">
+            <div class="col">
+                <label class="form-label" for="jazzy-ui-radius">{% trans 'Corners' %}</label>
+                <select class="form-select form-select-sm" id="jazzy-ui-radius" data-tweak="border_radius">
+                    <option value="">{% trans "Theme's own" %}</option>
+                    <option value="none">{% trans 'Square' %}</option>
+                    <option value="small">{% trans 'Small' %}</option>
+                    <option value="large">{% trans 'Large' %}</option>
+                </select>
+            </div>
+            <div class="col">
+                <label class="form-label" for="jazzy-ui-font">{% trans 'Font' %}</label>
+                <select class="form-select form-select-sm" id="jazzy-ui-font" data-tweak="font">
+                    <option value="">{% trans "Theme's own" %}</option>
+                    <option value="system">{% trans 'System' %}</option>
+                    <option value="serif">{% trans 'Serif' %}</option>
+                    <option value="mono">{% trans 'Monospace' %}</option>
+                </select>
+            </div>
         </div>
 
         <h6>{% trans 'Layout' %}</h6>
@@ -73,6 +82,12 @@
             </div>
         {% endfor %}
 
+        <h6 class="mt-3">{% trans 'Bootswatch theme' %}</h6>
+        <p class="small text-body-secondary mb-1">{% trans "A Bootswatch theme swaps Bootstrap's whole look: fonts, shapes and colours. The choices above still apply, but some themes keep their own button colours." %}</p>
+        <select class="form-select form-select-sm" id="jazzy-ui-theme" data-tweak="theme" aria-label="{% trans 'Bootswatch theme' %}">
+            {% for name in jazzmin_ui.theme_list %}<option>{{ name }}</option>{% endfor %}
+        </select>
+
         <div class="d-flex gap-2 mt-3">
             <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#codeBox">{% trans 'Show code' %}</button>
             <button type="button" class="btn btn-outline-secondary btn-sm" id="jazzy-ui-reset">{% trans 'Reset' %}</button>
@@ -99,4 +114,5 @@
 </div>
 
 {{ jazzmin_ui.raw|json_script:"jazzy-ui-tweaks" }}
+{{ jazzmin_ui.presets|json_script:"jazzy-ui-presets" }}
 <script src="{% static "jazzmin/js/ui-builder.js" %}"></script>

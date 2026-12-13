@@ -12,7 +12,7 @@ setting's default in its signature. A plain dict with the same names as keys wor
 
 Either way every setting is optional. If you use a dict, `manage.py check` warns (`jazzmin.W002`) about keys jazzmin
 doesn't have, which are most likely typos. It also warns about menu entries that won't resolve (`jazzmin.W003`) and
-unknown `changeform_format` layouts (`jazzmin.W004`).
+unknown `changeform_format` layouts (`jazzmin.W004`), and UI tweaks still written for AdminLTE 3 (`jazzmin.W005`).
 
 ## Full example
 

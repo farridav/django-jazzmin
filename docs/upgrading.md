@@ -3,6 +3,28 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
+## Next release
+
+- **UI tweaks use AdminLTE 4's own names.** Jazzmin's colour tweaks were AdminLTE 3 classes, translated behind the scenes. They're now what [AdminLTE 4's theme generator](https://adminlte.io/themes/v4/generate/theme.html) uses: a background and a colour scheme for each of the navbar, sidebar and footer, and `primary` for the main colour. Your old tweaks still work, translated as before, and `manage.py check` warns (`jazzmin.W005`) until you update them. The quickest way: turn on `show_ui_builder`, open the customiser, press "Show code" and paste what it prints over your `JAZZMIN_UI_TWEAKS`. By hand:
+
+    | AdminLTE 3 | AdminLTE 4 |
+    |---|---|
+    | `"accent": "accent-teal"` | `"primary": "teal"` |
+    | `"navbar": "navbar-white navbar-light"` | Drop it: AdminLTE's own header is the default |
+    | `"navbar": "navbar-dark navbar-primary"` | `"navbar": "text-bg-primary"` |
+    | `"sidebar": "sidebar-dark-primary"` | `"sidebar": "bg-body-secondary", "sidebar_theme": "dark"` (the default) |
+    | `"sidebar": "sidebar-light-teal"` | `"sidebar": "bg-body-secondary", "sidebar_theme": "auto"` (follows light/dark mode), or `"sidebar_theme": "light"` to stay light |
+    | `"brand_colour": "navbar-navy"` | Gone: the logo sits on the sidebar's background |
+
+    What looks different:
+
+    - **AdminLTE's designed palette replaces its AdminLTE 3 one.** The colours are redrawn to read well with white text, and a few are renamed: `lightblue` is `sky`, `maroon` is `pink`, `purple` is `violet`, and `lime` has gone (`olive` is the nearest). `red`, `green`, `yellow`, `cyan`, `gray` and `blue` are Bootstrap's `danger`, `success`, `warning`, `info`, `secondary` and `primary`. Old names are translated for you.
+    - **Coloured navbars have readable links.** They were Bootstrap's translucent white, which failed contrast on most colours.
+    - **The sidebar's active item is AdminLTE's.** The active menu item used to be a pill in the sidebar tweak's colour (primary, by default). AdminLTE 4 highlights it with a translucent wash over the sidebar's own colour, and jazzmin now does the same, for everyone. The `.sidebar-active-<colour>` classes have gone.
+    - **The footer can be coloured** with `footer` and `footer_theme`.
+- **If you override `admin/base.html`:** `jazzmin_ui.accent` is now `jazzmin_ui.primary`, the sidebar's classes are `jazzmin_ui.sidebar_classes`, the footer has `jazzmin_ui.footer_theme`, and `jazzmin_ui.sidebar_active_class` and `jazzmin_ui.brand_theme` have gone. `<html>` also carries `data-jazzmin-brand`, `data-jazzmin-radius` and `data-jazzmin-font` for the new `primary` colour of your own, `border_radius` and `font` tweaks, so copy those across.
+- **`adminlte-colors-v3.css` is no longer shipped.** Jazzmin loads `vendor/adminlte/css/adminlte-colors.css`, AdminLTE's designed palette. If your own templates or CSS use AdminLTE 3 colour classes (`bg-lightblue`, `card-maroon`, `text-bg-lime`), switch to the new names, or load [AdminLTE's v3 palette](https://adminlte.io/themes/v4/docs/colors.html) yourself through `custom_css`.
+
 ## 4.2
 
 - **List filters sit beside the search form, not inside it.** Some apps' filters bring their own `<form>` (django-admin-rangefilter's do), which broke search when nested in ours. Jazzmin's filter selects now join the search with `form="changelist-search"`. If you override `admin/search_form.html` or its `filters` block, or render your own filter template, give any field that should submit with the search the same attribute.
