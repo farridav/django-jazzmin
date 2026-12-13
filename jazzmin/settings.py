@@ -218,6 +218,8 @@ class UITweaks:
     footer_fixed: bool = False
     # Keep the change form's save buttons in view as you scroll
     actions_sticky_top: bool = False
+    # Put the change form's save buttons below the form, rather than beside it
+    actions_below_form: bool = False
     # Show messages as toasts in a corner of the screen, rather than alerts above the content
     message_toasts: bool = False
     # Corner for the toasts: "bottom-end", "bottom-start", "top-end" or "top-start". End is right, or left in
@@ -295,6 +297,7 @@ class TemplateUITweaks(TypedDict):
     sidebar_theme: str
     body_classes: str
     actions_classes: str
+    actions_below_form: bool
     # Empty when messages are alerts
     toast_classes: str
     sidebar_list_classes: str
@@ -484,6 +487,7 @@ def get_ui_tweaks(overrides: UIBuilderTweaks | None = None) -> TemplateUITweaks:
         "sidebar_theme": _region_theme(raw.sidebar, raw.sidebar_theme),
         "body_classes": classes("body_small_text", "compact_mode", "navbar_fixed", "footer_fixed") + theme_body_classes,
         "actions_classes": classes("actions_sticky_top"),
+        "actions_below_form": raw.actions_below_form,
         "toast_classes": TOAST_POSITIONS.get(raw.message_toasts_position, TOAST_POSITIONS["bottom-end"])
         if raw.message_toasts
         else "",

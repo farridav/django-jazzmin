@@ -20,7 +20,7 @@ the page with:
 - **Bootswatch theme**, which swaps Bootstrap's whole look.
 
 Changes show straight away, without leaving the page, and the page is drawn by the same code your settings will use.
-A Bootswatch theme, the default colour scheme and button styles reload the page instead.
+A Bootswatch theme, the default colour scheme, button styles and moving the save buttons reload the page instead.
 
 Your choices are kept in a cookie and only apply to you, and only while `show_ui_builder` is on. When you're happy,
 press "Show code" and copy the `JAZZMIN_UI_TWEAKS` it shows into your settings. The snippet lists every tweak as it
@@ -64,6 +64,7 @@ JAZZMIN_UI_TWEAKS = UITweaks(
     sidebar_nav_small_text=True,
     no_navbar_border=True,
     actions_sticky_top=True,  # keep the change form's save buttons in view
+    actions_below_form=True,  # put them below the form instead: see "Where the save buttons sit" below
     message_toasts=True,  # show messages as toasts in a corner of the screen: see "Messages as toasts" below
     message_toasts_position="bottom-end",  # or "bottom-start", "top-end" or "top-start"
     button_classes={  # solid (btn-x) or outline (btn-outline-x), per button type
@@ -97,6 +98,29 @@ equivalent. They're ignored, with a logged warning.
 Tweaks written for AdminLTE 3 (`accent`, `navbar-dark navbar-primary`, `sidebar-dark-teal`, `brand_colour`) still
 work for now; see [Upgrading](upgrading.md).
 
+## Where the save buttons sit
+
+The change form's save buttons sit beside the form, or below it on a narrow screen. Two options change that:
+
+- **Below the form:** the `actions_below_form` UI tweak gives the form the full width and puts the buttons, with History
+  and any other links, underneath.
+- **Above the form too:** Django's own
+  [`save_on_top`](https://docs.djangoproject.com/en/stable/ref/contrib/admin/#django.contrib.admin.ModelAdmin.save_on_top),
+  set per model admin, adds a second row of save buttons above the form.
+
+Use both for Django's own layout, with buttons above and below:
+
+```python
+# settings.py
+from jazzmin.settings import UITweaks
+
+JAZZMIN_UI_TWEAKS = UITweaks(actions_below_form=True)
+
+# admin.py
+class BookAdmin(admin.ModelAdmin):
+    save_on_top = True
+```
+
 ## Messages as toasts
 
 Django's messages ("The book was changed successfully") show as alerts above the content. Turn on `message_toasts` to
@@ -125,7 +149,7 @@ JAZZMIN_UI_TWEAKS = UITweaks(
 | `top-end` | Top right | Top left |
 | `top-start` | Top left | Top right |
 
-The change form's save buttons sit at the top end, so toasts there cover them until they go.
+The change form's save buttons sit at the top end by default, so toasts there cover them until they go.
 
 If you override the `messages` block in `admin/base.html`, your own markup is used and these tweaks do nothing.
 

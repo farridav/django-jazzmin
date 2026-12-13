@@ -16,6 +16,7 @@ from pytest_django.fixtures import Settings as DjangoSettings
 
 from jazzmin.settings import Settings
 
+from .test_app.library.books.admin import BookAdmin
 from .test_app.library.books.models import Book
 from .test_app.library.factories import BookFactory, BookLoanFactory, UserFactory
 from .utils import as_tag, form_data, templates_used
@@ -406,8 +407,6 @@ def test_list_filter_input_length_reaches_the_page(admin_client: Client, monkeyp
     """
     filter_input_length on a ModelAdmin is handed to the page as JSON, and left out when unset
     """
-    from .test_app.library.books.admin import BookAdmin
-
     url = reverse("admin:books_book_changelist")
     assert BeautifulSoup(admin_client.get(url).content, "html.parser").find(id="jazzmin-filter-input-length") is None
 
@@ -790,3 +789,22 @@ def test_date_hierarchy_timeline(admin_client: Client) -> None:
     assert period == "1953"
     assert len(months) == 12
     assert [label for label, linked in months if linked] == ["Nov"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("save_on_top", [True, False])
+def test_save_on_top_adds_buttons_above_the_form(
+    admin_client: Client, monkeypatch: pytest.MonkeyPatch, save_on_top: bool
+) -> None:
+    """
+    Django's ModelAdmin.save_on_top adds a row of save buttons above the fields, and the usual ones stay
+    """
+    monkeypatch.setattr(BookAdmin, "save_on_top", save_on_top)
+    book = BookFactory.create()
+
+    response = admin_client.get(reverse("admin:books_book_change", args=(book.pk,)))
+    form = as_tag(BeautifulSoup(response.content, "html.parser").select_one("#book_form"))
+
+    names = [field.get("name") for field in form.select(".d-flex > [name=_save], .d-grid > [name=_save], [name=title]")]
+    assert names == ["_save"] * save_on_top + ["title", "_save"]
+    assert form.select_one("#jazzy-actions .d-grid > [name=_save]")

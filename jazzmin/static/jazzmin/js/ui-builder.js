@@ -8,8 +8,8 @@
     const OPEN = 'jazzy-ui-builder-open';
     // What the navbar's colour mode buttons and theme chooser keep in localStorage
     const SAVED_IN_BROWSER = {default_theme_mode: 'lte-theme', theme: 'jazzmin-theme'};
-    // These swap stylesheets or restyle every button, so the page reloads instead
-    const RELOAD = ['theme', 'default_theme_mode', 'button_classes'];
+    // These swap stylesheets, restyle every button or rearrange the change form, so the page reloads instead
+    const RELOAD = ['theme', 'default_theme_mode', 'button_classes', 'actions_below_form'];
     // The elements the tweaks style, and the attributes they set. <html>'s data-bs-theme is the colour mode's.
     const TARGETS = {
         html: ['data-lte-primary', 'data-jazzmin-brand', 'data-jazzmin-radius', 'data-jazzmin-font'],
