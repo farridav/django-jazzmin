@@ -27,4 +27,3 @@ flowchart TD
 ## Not acted on
 
 - The four change form layouts are listed inline in several browser tests. Worth a shared constant if a layout is added.
-- The test app's books set `save_on_top`, so the docs' change form screenshots are out of date.
