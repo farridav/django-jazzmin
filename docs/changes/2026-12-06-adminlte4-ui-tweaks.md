@@ -18,7 +18,7 @@
   `text-bg-*`'s text colour (orange links went from 1.67:1 to 4.61:1).
 - Fixed the theme chooser beating the customiser, and `body.theme-<name>` going stale when the chooser switched.
 - Zero-config pages look as before, apart from the active menu item, now AdminLTE's translucent wash rather than a
-  primary-tinted pill. Upgrade guide in `docs/upgrading.md` under "Next release".
+  primary-tinted pill. Upgrade guide in `docs/upgrading.md` under "4.3".
 
 ## Behaviour
 
