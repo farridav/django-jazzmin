@@ -1047,19 +1047,26 @@ def test_date_picker_opens_by_its_field_in_a_tabular_inline(
 
 def test_save_buttons_fit_their_text_at_every_width(visit: Callable[[str], Page], book: Book) -> None:
     """
-    The change form's save buttons never clip their text as the window narrows (#449)
+    The change form's save buttons never clip their text or leave their card as the window narrows (#449)
     """
     page = visit(reverse("admin:books_book_change", args=(book.pk,)))
 
-    clipped = {}
+    misfits = {}
     for width in range(576, 1500, 48):
         page.set_viewport_size({"width": width, "height": 800})
-        clipped[width] = page.evaluate(
-            "[...document.querySelectorAll('#jazzy-actions :is(.btn, input[type=submit])')]"
-            ".filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map(b => b.value || b.textContent)"
+        # AdminLTE's layout transitions take a few frames to reach the new width, even with reduced motion
+        page.wait_for_function("!document.getAnimations().some(a => a.playState === 'running')")
+        misfits[width] = page.evaluate(
+            """() => {
+                const edge = document.querySelector('#jazzy-actions').getBoundingClientRect().right;
+                return [...document.querySelectorAll('#jazzy-actions :is(.btn, input[type=submit])')]
+                    .filter(b => b.offsetParent)
+                    .filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > edge)
+                    .map(b => b.value || b.textContent);
+            }"""
         )
 
-    assert {width: buttons for width, buttons in clipped.items() if buttons} == {}
+    assert {width: buttons for width, buttons in misfits.items() if buttons} == {}
 
 
 @pytest.mark.parametrize("changeform_format", ["single", "horizontal_tabs", "vertical_tabs", "collapsible"])
