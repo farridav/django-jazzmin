@@ -63,7 +63,7 @@ JAZZMIN_UI_TWEAKS = UITweaks(
     brand_small_text=True,
     sidebar_nav_small_text=True,
     no_navbar_border=True,
-    actions_sticky_top=True,  # keep the change form's save buttons in view
+    actions_sticky_top=True,  # keep the save buttons beside the change form in view as you scroll
     actions_below_form=True,  # put them below the form instead: see "Where the save buttons sit" below
     message_toasts=True,  # show messages as toasts in a corner of the screen: see "Messages as toasts" below
     message_toasts_position="bottom-end",  # or "bottom-start", "top-end" or "top-start"
@@ -107,6 +107,9 @@ The change form's save buttons sit beside the form, or below it on a narrow scre
 - **Above the form too:** Django's own
   [`save_on_top`](https://docs.djangoproject.com/en/stable/ref/contrib/admin/#django.contrib.admin.ModelAdmin.save_on_top),
   set per model admin, adds a second row of save buttons above the form.
+
+On a long form, `actions_sticky_top` keeps the buttons beside it in view as you scroll. It does nothing for buttons
+above or below the form.
 
 Use both for Django's own layout, with buttons above and below:
 

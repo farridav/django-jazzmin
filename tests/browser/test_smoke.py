@@ -1090,6 +1090,38 @@ def test_save_buttons_sit_below_a_full_width_form(
     expect(page.locator(".alert-success")).to_be_visible()
 
 
+@pytest.mark.parametrize("show_sidebar", [True, False])
+@pytest.mark.parametrize("sticky", [True, False])
+def test_save_buttons_stay_in_view_only_when_sticky(
+    visit: Callable[[str], Page],
+    book: Book,
+    custom_jazzmin_settings: Settings,
+    settings: DjangoSettings,
+    sticky: bool,
+    show_sidebar: bool,
+) -> None:
+    """
+    actions_sticky_top keeps the save buttons in view, clear of a fixed navbar, as a long form scrolls
+    """
+    # Without the sidebar, the test app's navbar wraps and is taller than the gap left for it
+    settings.JAZZMIN_UI_TWEAKS = UITweaks(actions_sticky_top=sticky, navbar_fixed=show_sidebar)
+    custom_jazzmin_settings.changeform_format = "single"
+    custom_jazzmin_settings.show_sidebar = show_sidebar
+    page = visit(reverse("admin:books_book_change", args=(book.pk,)))
+    page.set_viewport_size({"width": 1280, "height": 500})
+
+    page.evaluate("window.scrollTo({top: 700, behavior: 'instant'})")
+    page.wait_for_function("window.scrollY === 700")
+
+    navbar = page.locator("#jazzy-navbar").bounding_box()
+    actions = page.locator("#jazzy-actions").bounding_box()
+    assert navbar and actions
+    if sticky:
+        assert navbar["y"] + navbar["height"] <= actions["y"] < 100
+    else:
+        assert actions["y"] + actions["height"] < 0
+
+
 def test_ui_builder_moves_the_save_buttons(
     visit: Callable[[str], Page], book: Book, custom_jazzmin_settings: Settings
 ) -> None:
