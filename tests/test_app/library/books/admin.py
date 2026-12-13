@@ -36,7 +36,6 @@ class BookAdmin(admin.ModelAdmin[Book]):
     autocomplete_fields = ("genre",)
     date_hierarchy = "published_on"
     save_as = True
-    save_on_top = True
     inlines = (BookLoanInline,)
 
     actions_on_bottom = True
@@ -95,4 +94,5 @@ class CustomUserAdmin(UserAdmin[User]):
 
 @admin.register(Genre)
 class GenreAdmin(admin.ModelAdmin[Genre]):
+    save_on_top = True
     search_fields = ("name",)
