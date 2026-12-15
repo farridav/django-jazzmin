@@ -1,7 +1,7 @@
 CYAN ?= \033[0;36m
 COFF ?= \033[0m
 
-.PHONY: deps lint check messages test test_browser help test_app test_user build publish publish-test publish-test-only version
+.PHONY: deps lint check messages test test_browser help test_app test_user build version
 .EXPORT_ALL_VARIABLES:
 
 .DEFAULT: help
@@ -47,28 +47,9 @@ test_user: ## Make the test user
 build: ## Build the package
 	uv build --no-sources
 
-publish: ## Publish to PyPI (set PYPI_TOKEN or pass -p)
-	$(MAKE) build
-	uv publish --username __token__ --password "$${PYPI_TOKEN}"
-
-publish-test: ## Publish to Test PyPI (set TEST_PYPI_TOKEN or pass -p)
-	$(MAKE) build
-	uv publish --index testpypi --username __token__ --password "$${TEST_PYPI_TOKEN}"
-
-publish-test-only: ## Publish existing dist/ to Test PyPI (for CI after restoring cached build)
-	uv publish --index testpypi --username __token__ --password "$${TEST_PYPI_TOKEN}"
-
 version: ## Set version (e.g. make version VERSION=3.0.3)
 	@if [ -z "$(VERSION)" ]; then echo "Usage: make version VERSION=x.y.z"; exit 1; fi
 	uv version $(VERSION) --frozen
-
-version-prerelease: ## Bump to next prerelease (for pre-release workflow)
-	@LATEST_RELEASE_TEST_PYPI=$$(curl -s https://test.pypi.org/rss/project/django-jazzmin/releases.xml | sed -n 's/\s*<title>\([{a,b}0-9.]*\).*/\1/p' | head -n 2 | xargs); \
-	LATEST_RELEASE_GITHUB=$$(curl -s "https://api.github.com/repos/farridav/django-jazzmin/tags" | jq -r '.[0].name[1:]'); \
-	LATEST_RELEASE=$$(printf "$${LATEST_RELEASE_GITHUB}\n$${LATEST_RELEASE_TEST_PYPI}" | sort -V -r | head -n 1); \
-	uv version $${LATEST_RELEASE} --frozen; \
-	uv version --bump patch --bump alpha --frozen
-
 
 download_bootswatch_css: ## Download the Bootswatch CSS and source map files
 	for theme in brite cerulean cosmo cyborg darkly flatly journal litera lumen lux materia minty morph pulse quartz sandstone simplex sketchy slate solar spacelab superhero united vapor yeti zephyr; do \
