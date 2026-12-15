@@ -3,7 +3,7 @@
 
 Most upgrades need nothing from you. This page lists the ones that do.
 
-## Next release
+## 4.4
 
 - **`save_on_top` works.** Jazzmin used to ignore Django's `ModelAdmin.save_on_top`. If you've set it, those change forms now have a row of save buttons above the form, as well as the ones beside it. Remove it if you don't want them.
 - **Save buttons can go below the form.** Nothing to do here: beside the form is still the default. Set the `actions_below_form` UI tweak to move them (see [Where the save buttons sit](ui_customisation.md#where-the-save-buttons-sit)). Thanks to [@FerdinaKusumah](https://github.com/FerdinaKusumah) for [suggesting it](https://github.com/farridav/django-jazzmin/discussions/645).
