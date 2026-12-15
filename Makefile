@@ -1,7 +1,7 @@
 CYAN ?= \033[0;36m
 COFF ?= \033[0m
 
-.PHONY: deps lint check messages test test_browser help test_app test_user build publish publish-test publish-test-only version
+.PHONY: deps lint check messages test test_browser help test_app test_user build publish-test publish-test-only version
 .EXPORT_ALL_VARIABLES:
 
 .DEFAULT: help
@@ -46,10 +46,6 @@ test_user: ## Make the test user
 
 build: ## Build the package
 	uv build --no-sources
-
-publish: ## Publish to PyPI (set PYPI_TOKEN or pass -p)
-	$(MAKE) build
-	uv publish --username __token__ --password "$${PYPI_TOKEN}"
 
 publish-test: ## Publish to Test PyPI (set TEST_PYPI_TOKEN or pass -p)
 	$(MAKE) build

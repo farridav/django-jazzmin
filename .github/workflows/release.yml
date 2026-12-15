@@ -4,25 +4,33 @@ on:
   release:
     types: published
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # PyPI trusts this workflow in this environment, so there is no token to keep.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/django-jazzmin/
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.x"
-          cache: "pip"
-
-      - name: Install uv
-        run: pip install uv
+          # A release shouldn't be built from anything another workflow could have cached.
+          enable-cache: false
 
       - name: Set version from tag
-        run: make version VERSION=${GITHUB_REF_NAME#v}
+        run: make version VERSION="${GITHUB_REF_NAME#v}"
 
+      - name: Build
+        run: make build
+
+      # This also signs each file, so PyPI can show which commit and workflow it came from.
       - name: Deploy to pypi.org
-        env:
-          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
-        run: make publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
